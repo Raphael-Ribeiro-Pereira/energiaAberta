@@ -1,0 +1,199 @@
+// Simulador de consumo da casa de exemplo.
+// Gera dados FICTÍCIOS, mas coerentes, a partir de src/data/casa.json.
+// É determinístico: o mesmo dia sempre dá o mesmo número, então os gráficos
+// ficam iguais em todas as apresentações.
+import casa from '../data/casa.json' with { type: 'json' }
+
+export const TARIFA = casa.tarifaExemplo // R$ por kWh. EXEMPLO, não é tarifa real.
+export const aparelhos = casa.aparelhos
+export const comodos = casa.comodos
+export const MEDIA_CASAS_PARECIDAS = casa.mediaCasasParecidasKwh
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+export const nomeMes = (data) => MESES[data.getMonth()]
+
+// Cores dos gráficos, na ordem de quem mais gasta
+const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)', 'var(--g6)']
+
+const soma = (lista) => lista.reduce((a, b) => a + b, 0)
+
+// "Sorteio" fixo entre 0 e 1: a mesma entrada sempre dá o mesmo resultado
+function sorteioFixo(n) {
+  const x = Math.sin(n * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+
+// Quanto um aparelho gasta (kWh) em um dia
+export function kwhDia(ap, data, calor = false) {
+  const base = (ap.potenciaW / 1000) * ap.horasDia // potência (kW) × horas de uso
+  const fimDeSemana = data.getDay() === 0 || data.getDay() === 6 ? (ap.fimDeSemana ?? 1) : 1
+  const estacao = ap.sazonal?.[data.getMonth()] ?? 1 // ex.: mais ar-condicionado no verão
+  const chave = data.getFullYear() * 500 + data.getMonth() * 40 + data.getDate()
+  const variacao = 0.85 + 0.3 * sorteioFixo(chave * 7 + ap.semente) // varia ±15% de um dia pro outro
+  return base * fimDeSemana * estacao * variacao * (calor ? (ap.calor ?? 1) : 1)
+}
+
+// Como o gasto de um aparelho se espalha pelas 24 horas do dia (frações que somam 1)
+export function perfilHora(ap) {
+  const horas = Array.from({ length: 24 }, (_, h) => {
+    if (ap.horarios !== 'sempre') return 0
+    // ligado o tempo todo; a geladeira trabalha um pouco mais à tarde, quando esquenta
+    return ap.id === 'geladeira' ? 1 + 0.3 * Math.sin(((h - 9) / 24) * 2 * Math.PI) : 1
+  })
+  if (ap.horarios !== 'sempre') ap.horarios.forEach((h) => (horas[h] += 1))
+  const total = soma(horas)
+  return horas.map((v) => v / total)
+}
+
+export const ligadoAgora = (ap, hora) => ap.horarios === 'sempre' || ap.horarios.includes(hora)
+
+// Um dia da casa: quanto cada aparelho gastou e o total
+function dia(data, calor, ajuste = 1) {
+  const porAparelho = {}
+  for (const ap of aparelhos) porAparelho[ap.id] = kwhDia(ap, data, calor) * ajuste
+  return { data, total: soma(Object.values(porAparelho)), porAparelho }
+}
+
+// Todos os dias de um mês (o Date ajusta sozinho meses fora de 0–11, ex.: mês -1 = dezembro do ano anterior)
+function diasDoMes(ano, mes, calorDesde = null, ajuste = 1) {
+  const quantidade = new Date(ano, mes + 1, 0).getDate()
+  return Array.from({ length: quantidade }, (_, i) => {
+    const data = new Date(ano, mes, i + 1)
+    return dia(data, calorDesde !== null && data >= calorDesde, ajuste)
+  })
+}
+
+// Calcula tudo o que as telas mostram
+export function calcular({ calor = false, agora = new Date() } = {}) {
+  const ano = agora.getFullYear()
+  const mes = agora.getMonth()
+  const diaHoje = agora.getDate()
+  const horaAgora = agora.getHours()
+  // "Dia de calor" simulado: vale de anteontem em diante (inclui a previsão do resto do mês)
+  const calorDesde = calor ? new Date(ano, mes, diaHoje - 2) : null
+
+  // Mês atual: dias que já passaram + previsão dos que faltam
+  const doMes = diasDoMes(ano, mes, calorDesde)
+  const diasNoMes = doMes.length
+  const kwhAteHoje = soma(doMes.slice(0, diaHoje).map((d) => d.total))
+  const kwhPrevisto = soma(doMes.map((d) => d.total))
+
+  // Mês anterior (fictício: um pouco mais ameno que este)
+  const doMesAnterior = diasDoMes(ano, mes - 1, null, casa.ajusteMesAnterior)
+  const kwhMesAnterior = soma(doMesAnterior.map((d) => d.total))
+  const variacao = kwhPrevisto / kwhMesAnterior - 1
+  const status = variacao <= 0 ? 'bom' : variacao <= 0.15 ? 'atencao' : 'alto'
+
+  // Últimos 30 dias, para os gráficos
+  const ultimos30 = Array.from({ length: 30 }, (_, i) => {
+    const data = new Date(ano, mes, diaHoje - 29 + i)
+    return dia(data, calorDesde !== null && data >= calorDesde)
+  })
+
+  // Por aparelho (previsão do mês), do que mais gasta para o que menos gasta
+  const porAparelho = aparelhos
+    .map((ap) => {
+      const kwhMes = soma(doMes.map((d) => d.porAparelho[ap.id]))
+      const kwhAnterior = soma(doMesAnterior.map((d) => d.porAparelho[ap.id]))
+      return {
+        ...ap,
+        kwhMes,
+        reais: kwhMes * TARIFA,
+        parte: kwhMes / kwhPrevisto,
+        variacao: kwhMes / kwhAnterior - 1,
+        kwhDiaMedio: kwhMes / diasNoMes,
+        ligado: ligadoAgora(ap, horaAgora),
+        serie: ultimos30.map((d) => ({ dia: `${d.data.getDate()}/${d.data.getMonth() + 1}`, kwh: d.porAparelho[ap.id] })),
+      }
+    })
+    .sort((a, b) => b.kwhMes - a.kwhMes)
+    .map((ap, i) => ({ ...ap, cor: CORES[Math.min(i, CORES.length - 1)] }))
+
+  // Por cômodo (a iluminação da casa toda é dividida entre os cômodos)
+  const porComodo = comodos.map((c) => {
+    const itens = porAparelho
+      .filter((ap) => ap.comodo === c.id || ap.comodo === 'todos')
+      .map((ap) =>
+        ap.comodo === 'todos'
+          ? { ...ap, nome: ap.nomeNoComodo ?? ap.nome, kwhMes: ap.kwhMes / comodos.length, reais: ap.reais / comodos.length }
+          : ap,
+      )
+    const kwhMes = soma(itens.map((ap) => ap.kwhMes))
+    return {
+      ...c,
+      itens,
+      kwhMes,
+      reais: kwhMes * TARIFA,
+      parte: kwhMes / kwhPrevisto,
+      ligado: itens.some((ap) => ap.ligado && ap.comodo === c.id && !ap.standby),
+    }
+  })
+
+  // Mapa de calor: média de kWh por dia da semana × hora (últimas 4 semanas)
+  const perfis = Object.fromEntries(aparelhos.map((ap) => [ap.id, perfilHora(ap)]))
+  const mapaCalor = Array.from({ length: 7 }, () => Array(24).fill(0))
+  ultimos30.slice(-28).forEach((d) => {
+    const ds = d.data.getDay()
+    for (const ap of aparelhos) perfis[ap.id].forEach((f, h) => (mapaCalor[ds][h] += (d.porAparelho[ap.id] * f) / 4))
+  })
+  const diaTipico = Array.from({ length: 24 }, (_, h) => ({ hora: h, kwh: soma(mapaCalor.map((linha) => linha[h])) / 7 }))
+  const pico = diaTipico.reduce((a, b) => (b.kwh > a.kwh ? b : a))
+
+  // Consumo fantasma: o que fica ligado 24 h em espera
+  const fantasma = porAparelho.filter((ap) => ap.standby)
+
+  // Acumulado do mês atual × mês anterior (para o gráfico de comparação)
+  let acumulado = 0
+  let acumuladoAnterior = 0
+  const comparativo = Array.from({ length: Math.max(diasNoMes, doMesAnterior.length) }, (_, i) => {
+    const ponto = { dia: i + 1 }
+    if (i < diasNoMes) {
+      acumulado += doMes[i].total
+      if (i < diaHoje) ponto.atual = acumulado
+      if (i >= diaHoje - 1) ponto.previsao = acumulado
+    }
+    if (i < doMesAnterior.length) {
+      acumuladoAnterior += doMesAnterior[i].total
+      ponto.anterior = acumuladoAnterior
+    }
+    return ponto
+  })
+
+  // Histórico de 6 meses para a conta (fatura) fictícia
+  const historico = Array.from({ length: 6 }, (_, i) => {
+    const m = mes - 6 + i
+    return {
+      mes: nomeMes(new Date(ano, m, 1)).slice(0, 3),
+      kwh: soma(diasDoMes(ano, m, null, casa.ajusteMesAnterior).map((d) => d.total)),
+    }
+  })
+
+  return {
+    agora,
+    diaHoje,
+    diasNoMes,
+    horaAgora,
+    mesNome: nomeMes(agora),
+    mesAnteriorNome: nomeMes(new Date(ano, mes - 1, 1)),
+    kwhAteHoje,
+    reaisAteHoje: kwhAteHoje * TARIFA,
+    kwhPrevisto,
+    reaisPrevisto: kwhPrevisto * TARIFA,
+    kwhMesAnterior,
+    reaisMesAnterior: kwhMesAnterior * TARIFA,
+    variacao,
+    status,
+    mediaDiaria: kwhAteHoje / diaHoje,
+    ultimos30,
+    semana: ultimos30.slice(-7),
+    porAparelho,
+    porComodo,
+    mapaCalor,
+    diaTipico,
+    pico,
+    fantasmaW: soma(fantasma.map((ap) => ap.potenciaW)),
+    fantasmaReais: soma(fantasma.map((ap) => ap.reais)),
+    comparativo,
+    historico,
+  }
+}

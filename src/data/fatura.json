@@ -1,0 +1,47 @@
+{
+  "_aviso": "Conta FICTÍCIA. Valores de exemplo, não são tarifas reais.",
+  "distribuidora": "Distribuidora Exemplo (fictícia)",
+  "instalacao": "0000000-0",
+  "classe": "Residencial · Bifásico",
+  "leituraAnterior": 48213,
+  "bandeira": { "cor": "amarela", "valor": 5.0 },
+  "iluminacaoPublica": 15.0,
+  "termos": {
+    "instalacao": {
+      "titulo": "Número da instalação",
+      "texto": "É como o \"CPF\" do seu endereço na distribuidora. Tenha ele em mãos quando for ligar para o atendimento."
+    },
+    "vencimento": {
+      "titulo": "Vencimento",
+      "texto": "Último dia para pagar sem multa e juros. Pagou depois? A diferença costuma vir na próxima conta."
+    },
+    "leitura": {
+      "titulo": "Leituras do medidor",
+      "texto": "São os números do seu relógio de luz (o medidor). A leitura deste mês menos a do mês passado é o quanto você consumiu."
+    },
+    "kwh": {
+      "titulo": "kWh (quilowatt-hora)",
+      "texto": "É a \"unidade\" da energia, como o litro é da água. Exemplo: um chuveiro de 5.500 W ligado por 1 hora gasta 5,5 kWh."
+    },
+    "historico": {
+      "titulo": "Histórico de consumo",
+      "texto": "Mostra quanto você gastou nos últimos meses. Ótimo para ver se a conta subiu por causa do calor, de visita em casa ou de um aparelho novo."
+    },
+    "consumo": {
+      "titulo": "Energia consumida",
+      "texto": "É a energia que sua casa usou no mês vezes o preço de cada kWh. É a parte da conta que você mais consegue controlar."
+    },
+    "bandeira": {
+      "titulo": "Bandeira tarifária",
+      "texto": "Funciona como um semáforo: verde, amarela ou vermelha. Quando produzir energia fica mais caro (por exemplo, pouca chuva para as hidrelétricas), a bandeira muda de cor e cada kWh fica um pouco mais caro."
+    },
+    "iluminacao": {
+      "titulo": "Iluminação pública",
+      "texto": "Taxa da prefeitura para manter acesos os postes da rua. Ela vem cobrada junto com a conta de luz."
+    },
+    "impostos": {
+      "titulo": "Impostos",
+      "texto": "ICMS é imposto do estado; PIS e COFINS são federais. Eles já vêm embutidos no preço de cada kWh."
+    }
+  }
+}

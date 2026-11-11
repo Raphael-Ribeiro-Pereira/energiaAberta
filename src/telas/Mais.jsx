@@ -1,0 +1,85 @@
+import { Bell, ChartColumn, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
+import { useApp } from '../estado.jsx'
+import Tela from '../components/Tela.jsx'
+import Segmentos from '../components/Segmentos.jsx'
+import Chave from '../components/Chave.jsx'
+import Logo from '../components/Logo.jsx'
+import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
+
+// Menu "Mais": atalhos para as outras telas + ajustes (modo, tema, texto maior)
+export default function Mais() {
+  const { ir, naoLidos, modo, setModo, tema, setTema, textoGrande, setTextoGrande } = useApp()
+  const atalhos = [
+    { id: 'caminho', nome: 'Caminho da energia', texto: 'De onde vem e pra onde vai o R$', Icone: Route, cor: 'var(--ciano)' },
+    { id: 'alertas', nome: 'Alertas', texto: naoLidos ? `${naoLidos} novo(s)` : 'Avisos de consumo', Icone: Bell, cor: 'var(--laranja)' },
+    { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Em breve', Icone: Scale, cor: 'var(--marca)' },
+    { id: 'sensor', nome: 'Conectar sensor', texto: 'Como instalar', Icone: Radar, cor: 'var(--amarelo)' },
+    { id: 'interesse', nome: 'Quero usar o app', texto: 'Deixe seu contato para testar', Icone: Users, cor: 'var(--bege-escuro)', largo: true },
+  ]
+
+  return (
+    <Tela titulo="Mais">
+      <div className="grid grid-cols-2 gap-3">
+        {atalhos.map((a) => (
+          <button key={a.id} onClick={() => ir(a.id)} className={`cartao flex flex-col items-start gap-2 text-left ${a.largo ? 'col-span-2' : ''}`}>
+            <span className="grid size-12 place-items-center rounded-2xl" style={{ background: fundoDaCor(a.cor), color: iconeDaCor(a.cor) }}>
+              <a.Icone size={26} aria-hidden="true" />
+            </span>
+            <span className="text-lg leading-tight font-extrabold">{a.nome}</span>
+            <span className="text-sm font-semibold text-suave">{a.texto}</span>
+          </button>
+        ))}
+      </div>
+
+      <section className="cartao mt-5 space-y-5">
+        <h2 className="text-xl font-black">Do seu jeito</h2>
+        <div>
+          <p className="font-extrabold">Jeito de ver o painel</p>
+          <p className="mb-2 text-sm font-semibold text-suave">Simples mostra o essencial. Completo mostra gráficos e análises.</p>
+          <Segmentos
+            cheio
+            rotulo="Jeito de ver o painel"
+            valor={modo}
+            aoMudar={setModo}
+            opcoes={[
+              { id: 'simples', nome: 'Simples', Icone: Sparkles },
+              { id: 'completo', nome: 'Completo', Icone: ChartColumn },
+            ]}
+          />
+        </div>
+        <div>
+          <p className="mb-2 font-extrabold">Tema</p>
+          <Segmentos
+            cheio
+            rotulo="Tema"
+            valor={tema}
+            aoMudar={setTema}
+            opcoes={[
+              { id: 'claro', nome: 'Claro', Icone: Sun },
+              { id: 'escuro', nome: 'Escuro', Icone: Moon },
+            ]}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="font-extrabold">Texto maior</p>
+            <p className="text-sm font-semibold text-suave">Aumenta letras e botões</p>
+          </div>
+          <Chave ligada={textoGrande} aoMudar={setTextoGrande} rotulo="Texto maior" />
+        </div>
+      </section>
+
+      <section className="cartao mt-5 flex items-start gap-3">
+        <Logo tamanho={56} className="shrink-0" />
+        <div>
+          <h2 className="text-xl font-black">Sobre este protótipo</h2>
+          <p className="mt-1 font-semibold text-suave">
+            Projeto da disciplina Inovações para Engenharia (UFABC), Grupo 2. Serve para mostrar a ideia e testar se ela faz sentido. Todos os números são
+            simulados; tarifas, ofertas e fornecedores são fictícios.
+          </p>
+          <p className="mt-2 text-sm font-semibold text-suave">Apresentando? Toque 3 vezes no logo lá em cima para abrir o modo demonstração.</p>
+        </div>
+      </section>
+    </Tela>
+  )
+}

@@ -1,0 +1,42 @@
+{
+  "_aviso": "Mistura de fontes e divisão do dinheiro SIMULADAS (valores ilustrativos).",
+  "fontes": [
+    {
+      "id": "itaipu", "nome": "Itaipu", "tipo": "Hidrelétrica binacional", "icone": "Waves", "paises": ["BR", "PY"], "participacao": 15, "cor": "var(--g5)",
+      "texto": "Usina no Rio Paraná, na fronteira entre Brasil e Paraguai. Cada país é dono de metade, e a parte que o Paraguai não usa é vendida para o Brasil.",
+      "mapa": { "local": "Itaipu · Brasil e Paraguai", "coordenadas": [-54.59, -25.41], "deslocamento": [-16, -11], "uf": "41" }
+    },
+    {
+      "id": "hidro", "nome": "Hidrelétricas do Brasil", "tipo": "Força da água dos rios", "icone": "Droplets", "paises": ["BR"], "participacao": 42, "cor": "var(--ciano)",
+      "texto": "Usinas que usam a força da água dos rios, como Belo Monte, Tucuruí e muitas outras pelo país.",
+      "mapa": { "local": "Belo Monte · PA", "coordenadas": [-51.77, -3.12], "deslocamento": [0, -17], "uf": "15" }
+    },
+    {
+      "id": "eolica", "nome": "Parques eólicos", "tipo": "Força do vento", "icone": "Wind", "paises": ["BR"], "participacao": 17, "cor": "var(--logo-claro)",
+      "texto": "Cata-ventos gigantes, a maioria no Nordeste, onde o vento é forte e constante.",
+      "mapa": { "local": "Parque eólico ilustrativo · RN", "coordenadas": [-36.41, -6.23], "deslocamento": [15, -15], "uf": "24" }
+    },
+    {
+      "id": "solar", "nome": "Usinas solares", "tipo": "Luz do sol", "icone": "Sun", "paises": ["BR"], "participacao": 12, "cor": "var(--amarelo)",
+      "texto": "Placas que transformam a luz do sol em energia. Só produzem durante o dia.",
+      "mapa": { "local": "Usina solar ilustrativa · MG", "coordenadas": [-44.94, -17.35], "deslocamento": [5, -49], "uf": "31" }
+    },
+    {
+      "id": "termica", "nome": "Termelétricas", "tipo": "Queima de combustível", "icone": "Factory", "paises": ["BR"], "participacao": 14, "cor": "var(--laranja)",
+      "texto": "Queimam gás, carvão ou óleo. Costumam ser ligadas quando falta chuva ou vento, e deixam a energia mais cara.",
+      "mapa": { "local": "Termelétrica ilustrativa · RJ", "coordenadas": [-41.03, -21.83], "deslocamento": [47, -46], "uf": "33" }
+    }
+  ],
+  "caminho": [
+    { "id": "transmissao", "nome": "Transmissão", "icone": "Cable", "texto": "Linhas de alta tensão levam a energia por centenas de quilômetros, de torre em torre.", "mapa": { "local": "Rede de alta tensão · SP", "coordenadas": [-50.15, -20.5], "deslocamento": [-29, -33] } },
+    { "id": "distribuicao", "nome": "Distribuição", "icone": "UtilityPole", "texto": "Na sua região, a distribuidora baixa a tensão nas subestações e leva a energia pelos postes até a sua rua.", "mapa": { "local": "Rede local · SP", "coordenadas": [-47.06, -22.91], "deslocamento": [36, -20] } },
+    { "id": "casa", "nome": "Sua casa", "icone": "House", "texto": "A energia passa pelo medidor (o relógio de luz) e chega às tomadas.", "mapa": { "local": "Casa de exemplo · Santo André, SP", "coordenadas": [-46.53, -23.67], "deslocamento": [-8, 53] } }
+  ],
+  "dinheiro": [
+    { "id": "geracao", "nome": "Geração", "icone": "Factory", "pct": 35, "cor": "var(--amarelo)", "texto": "Paga quem produz a energia: as usinas." },
+    { "id": "transmissao", "nome": "Transmissão", "icone": "Cable", "pct": 8, "cor": "var(--logo-claro)", "texto": "Paga as linhas de alta tensão que cruzam o país." },
+    { "id": "distribuicao", "nome": "Distribuição", "icone": "UtilityPole", "pct": 22, "cor": "var(--ciano)", "texto": "Paga a distribuidora: postes, fios, transformadores, leitura e atendimento." },
+    { "id": "encargos", "nome": "Encargos do setor", "icone": "Landmark", "pct": 10, "cor": "var(--bege-escuro)", "texto": "Bancam programas do setor elétrico definidos por lei, como a Tarifa Social e o Luz para Todos." },
+    { "id": "impostos", "nome": "Impostos", "icone": "Coins", "pct": 25, "cor": "var(--laranja)", "texto": "ICMS (do estado) e PIS/COFINS (federais).", "fracaoFederal": 0.2 }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Energia Aberta",
+  "short_name": "Energia Aberta",
+  "description": "Protótipo: entenda e acompanhe sua conta de luz (dados de demonstração).",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6EFE4",
+  "theme_color": "#01617B",
+  "icons": [
+    { "src": "/icons/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
