@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Energia Aberta</title>
+    <meta name="description" content="Protótipo: entenda e acompanhe sua conta de luz. Dados de demonstração." />
+    <meta name="theme-color" content="#01617B" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icone-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Energia Aberta" />
+    <script>
+      // Aplica o tema e o tamanho de texto salvos ANTES de desenhar a tela (evita "piscar" branco)
+      try {
+        var tema = JSON.parse(localStorage.getItem('ea:tema'))
+        if (tema === 'escuro' || (!tema && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+        if (JSON.parse(localStorage.getItem('ea:textoGrande'))) document.documentElement.classList.add('texto-grande')
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

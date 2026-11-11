@@ -1,0 +1,91 @@
+import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useApp } from '../estado.jsx'
+import { perfilHora, TARIFA } from '../lib/simulador'
+import { brl, brl0, capitalizar, faixasHorarias, kwh, num, pct } from '../lib/formato'
+import { dicaGrafico, eixo } from '../lib/graficos'
+import Icone from './Icone.jsx'
+import Faisca from './Faisca.jsx'
+import { fundoDaCor, iconeDaCor } from './LinhaAparelho.jsx'
+
+// Conteúdo do painel de detalhe de um aparelho (abre ao tocar na lista)
+export default function DetalheAparelho({ ap }) {
+  const { modo } = useApp()
+  const porHora = perfilHora(ap).map((fracao, h) => ({ hora: `${h}h`, reais: fracao * ap.kwhDiaMedio * TARIFA }))
+  const custoUso = (ap.potenciaW / 1000) * ap.uso.horas * TARIFA
+  const quando = ap.horarios === 'sempre' ? 'Fica ligado o dia todo' : `Mais usado ${faixasHorarias(ap.horarios)}`
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4">
+        <span className="grid size-16 shrink-0 place-items-center rounded-2xl" style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor) }}>
+          <Icone nome={ap.icone} size={34} />
+        </span>
+        <div>
+          <p className="text-4xl font-black tabular-nums">
+            {brl0(ap.reais)}
+            <span className="text-lg font-bold text-suave"> por mês</span>
+          </p>
+          <p className="font-semibold text-suave">{pct(ap.parte)} da sua conta</p>
+        </div>
+      </div>
+
+      <p className="rounded-2xl bg-fundo-2 p-3 font-semibold">⏰ {quando}.</p>
+      <p className="rounded-2xl bg-fundo-2 p-3 font-semibold">
+        💡 {capitalizar(ap.uso.nome)} custa cerca de <b>{brl(custoUso)}</b> <span className="text-suave">(tarifa de exemplo)</span>.
+      </p>
+
+      <div>
+        <h3 className="text-lg font-extrabold">Quando ele gasta (dia típico)</h3>
+        <div className="mt-1 h-44">
+          <ResponsiveContainer>
+            <BarChart data={porHora} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+              <XAxis dataKey="hora" interval={5} {...eixo} />
+              <Tooltip {...dicaGrafico} cursor={{ fill: 'var(--fundo-2)' }} formatter={(v) => [brl(v), 'Gasto nessa hora']} />
+              <Bar dataKey="reais" fill={ap.cor} radius={[6, 6, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {modo === 'completo' && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <Dado nome="Potência" valor={`${num(ap.potenciaW)} W`} />
+            <Dado nome="Uso médio" valor={`${num(ap.horasDia, 1)} h por dia`} />
+            <Dado nome="Consumo no mês" valor={kwh(ap.kwhMes)} />
+            <Dado nome="vs. mês anterior" valor={`${ap.variacao > 0 ? '▲' : '▼'} ${pct(Math.abs(ap.variacao))}`} />
+          </div>
+          <div>
+            <h3 className="text-lg font-extrabold">Últimos 30 dias (kWh por dia)</h3>
+            <div className="mt-1 h-40">
+              <ResponsiveContainer>
+                <LineChart data={ap.serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <XAxis dataKey="dia" interval={6} {...eixo} />
+                  <YAxis width={34} {...eixo} />
+                  <Tooltip {...dicaGrafico} formatter={(v) => [kwh(v, 1), 'Consumo']} />
+                  <Line dataKey="kwh" type="monotone" stroke={ap.cor} strokeWidth={3} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="flex items-center gap-3 rounded-2xl border-2 border-amarelo/70 bg-amarelo/10 p-3">
+        <Faisca tamanho={40} />
+        <p className="font-semibold">
+          <b>Dica do Faísca:</b> {ap.dica}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function Dado({ nome, valor }) {
+  return (
+    <div className="rounded-2xl bg-fundo-2 p-3">
+      <p className="text-sm font-bold text-suave">{nome}</p>
+      <p className="text-xl font-black tabular-nums">{valor}</p>
+    </div>
+  )
+}

@@ -1,0 +1,30 @@
+{
+  "name": "energia-aberta",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Protótipo de demonstração do Energia Aberta (UFABC, Inovações para Engenharia, Grupo 2). Dados 100% simulados.",
+  "scripts": {
+    "dev": "vite",
+    "celular": "node scripts/qr.js 5173 && vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "aula": "vite build && node scripts/qr.js 4173 && vite preview --host --port 4173",
+    "qr": "node scripts/qr.js 5173",
+    "teste": "node scripts/teste.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.10.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "qrcode-terminal": "^0.12.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.7"
+  }
+}

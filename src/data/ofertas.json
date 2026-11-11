@@ -1,0 +1,18 @@
+{
+  "_aviso": "Ofertas e fornecedores FICTÍCIOS. O mercado livre residencial ainda não abriu.",
+  "hojeKwh": 1.0,
+  "ofertas": [
+    {
+      "id": "a", "nome": "Fornecedora Exemplo A", "selo": "Vento", "icone": "Wind",
+      "origem": "100% eólica (exemplo)", "precoKwh": 0.92, "fidelidadeMeses": 12, "multaSaida": true
+    },
+    {
+      "id": "b", "nome": "Fornecedora Exemplo B", "selo": "Sol", "icone": "Sun",
+      "origem": "100% solar (exemplo)", "precoKwh": 0.95, "fidelidadeMeses": 0, "multaSaida": false
+    },
+    {
+      "id": "c", "nome": "Fornecedora Exemplo C", "selo": "Preço fixo", "icone": "Lock",
+      "origem": "Mistura da rede (exemplo)", "precoKwh": 0.89, "fidelidadeMeses": 24, "multaSaida": true
+    }
+  ]
+}

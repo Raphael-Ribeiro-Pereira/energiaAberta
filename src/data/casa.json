@@ -1,0 +1,66 @@
+{
+  "_aviso": "Dados FICTÍCIOS para demonstração. Não são medições reais nem tarifas reais.",
+  "nome": "Casa de exemplo · família de 4 pessoas",
+  "tarifaExemplo": 1.0,
+  "ajusteMesAnterior": 0.9,
+  "mediaCasasParecidasKwh": 235,
+  "comodos": [
+    { "id": "quarto", "nome": "Quarto", "icone": "BedDouble", "area": "quarto" },
+    { "id": "banheiro", "nome": "Banheiro", "icone": "Bath", "area": "banheiro" },
+    { "id": "sala", "nome": "Sala", "icone": "Sofa", "area": "sala" },
+    { "id": "cozinha", "nome": "Cozinha", "icone": "CookingPot", "area": "cozinha" },
+    { "id": "servico", "nome": "Área de serviço", "icone": "Shirt", "area": "servico" }
+  ],
+  "aparelhos": [
+    {
+      "id": "chuveiro", "nome": "Chuveiro elétrico", "icone": "ShowerHead", "comodo": "banheiro", "semente": 1,
+      "potenciaW": 5500, "horasDia": 0.6, "horarios": [6, 7, 19, 20, 21], "fimDeSemana": 1.1, "calor": 0.8,
+      "sazonal": [0.85, 0.85, 0.9, 1.0, 1.1, 1.2, 1.25, 1.2, 1.05, 1.0, 0.95, 0.9],
+      "uso": { "nome": "um banho de 10 min", "horas": 0.1667 },
+      "dica": "No calor, deixe na posição \"verão\" (morna): ela usa bem menos energia que a \"inverno\"."
+    },
+    {
+      "id": "ar", "nome": "Ar-condicionado", "icone": "AirVent", "comodo": "quarto", "semente": 2,
+      "potenciaW": 1100, "horasDia": 2.2, "horarios": [22, 23, 0, 1, 2], "fimDeSemana": 1.2, "calor": 2.6,
+      "sazonal": [1.5, 1.5, 1.3, 1.0, 0.6, 0.4, 0.35, 0.45, 0.7, 0.85, 1.0, 1.3],
+      "uso": { "nome": "1 hora ligado", "horas": 1 },
+      "dica": "Use o timer do controle e mantenha portas e janelas fechadas. Filtro limpo também ajuda."
+    },
+    {
+      "id": "geladeira", "nome": "Geladeira", "icone": "Refrigerator", "comodo": "cozinha", "semente": 3,
+      "potenciaW": 150, "horasDia": 8, "horarios": "sempre", "calor": 1.15,
+      "uso": { "nome": "um dia inteiro", "horas": 8 },
+      "dica": "Evite abrir a porta muitas vezes e não coloque comida quente lá dentro."
+    },
+    {
+      "id": "tv", "nome": "TV", "icone": "Tv", "comodo": "sala", "semente": 4,
+      "potenciaW": 110, "horasDia": 5, "horarios": [12, 19, 20, 21, 22], "fimDeSemana": 1.4,
+      "uso": { "nome": "um filme de 2 h", "horas": 2 },
+      "dica": "Desligue quando ninguém estiver assistindo. TV ligada \"só de fundo\" também gasta."
+    },
+    {
+      "id": "luzes", "nome": "Iluminação", "nomeCompleto": "Iluminação (casa toda)", "nomeNoComodo": "Luzes", "icone": "Lightbulb", "comodo": "todos", "semente": 5,
+      "potenciaW": 80, "horasDia": 5.5, "horarios": [18, 19, 20, 21, 22, 23],
+      "uso": { "nome": "uma noite (5 h)", "horas": 5 },
+      "dica": "Lâmpadas LED gastam bem menos que as antigas. Apague ao sair do cômodo."
+    },
+    {
+      "id": "standby", "nome": "Aparelhos em espera", "nomeCompleto": "Aparelhos em espera (roteador, carregadores, TV no stand-by)", "icone": "Plug", "comodo": "sala", "semente": 6, "standby": true,
+      "potenciaW": 18, "horasDia": 24, "horarios": "sempre",
+      "uso": { "nome": "um dia inteiro", "horas": 24 },
+      "dica": "É o \"consumo fantasma\": gasta mesmo com tudo \"desligado\". Uma régua com botão corta de vez."
+    },
+    {
+      "id": "lavar", "nome": "Máquina de lavar", "icone": "WashingMachine", "comodo": "servico", "semente": 7,
+      "potenciaW": 600, "horasDia": 0.4, "horarios": [9, 10, 15], "fimDeSemana": 2,
+      "uso": { "nome": "uma lavagem (1 h)", "horas": 1 },
+      "dica": "Junte roupa e lave com a máquina cheia. Menos lavagens, menos gasto."
+    },
+    {
+      "id": "microondas", "nome": "Micro-ondas", "icone": "Microwave", "comodo": "cozinha", "semente": 8,
+      "potenciaW": 1300, "horasDia": 0.2, "horarios": [7, 12, 19],
+      "uso": { "nome": "esquentar um prato (3 min)", "horas": 0.05 },
+      "dica": "Para esquentar pouca comida, ele costuma gastar menos que o forno elétrico."
+    }
+  ]
+}
