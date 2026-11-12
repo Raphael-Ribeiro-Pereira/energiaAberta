@@ -25,19 +25,19 @@
       "nivel": "alto", "aparelho": null,
       "titulo": "Consumo saiu do padrão agora",
       "texto": "Sua casa está usando o dobro do normal para este horário.",
-      "acao": "Veja se ficou algo ligado sem precisar (ferro, aquecedor, forno)."
+      "acao": "Se algo que esquenta ficou ligado (ferro, aquecedor, forno), desligue agora."
     },
     {
       "nivel": "alto", "aparelho": "chuveiro", "minutos": 25,
       "titulo": "Chuveiro ligado há 25 minutos",
       "texto": "Um banho longo assim custa cerca de {custo} (tarifa de exemplo).",
-      "acao": "Avise quem está no banho."
+      "acao": "Se não for você no banho, avise quem está."
     },
     {
       "nivel": "atencao", "aparelho": null,
       "titulo": "Aparelho desconhecido ligado há 40 min",
-      "texto": "Algo de uns 1.000 W está ligado e não reconhecemos o que é.",
-      "acao": "Dê uma volta pela casa e confira tomadas e aparelhos."
+      "texto": "Algo de uns 1.000 W está ligado e o app ainda não sabe o que é.",
+      "acao": "Quando puder, veja o que ficou ligado na tomada. Não precisa abrir o quadro de luz."
     },
     {
       "nivel": "atencao", "aparelho": "ar",

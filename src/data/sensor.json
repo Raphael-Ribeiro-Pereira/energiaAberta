@@ -1,19 +1,55 @@
 {
   "_aviso": "Lista e passos ILUSTRATIVOS. O kit real será definido no projeto.",
-  "materiais": [
-    { "nome": "Sensor de corrente tipo alicate", "detalhe": "Abraça o fio por fora, sem cortar nada (não invasivo).", "icone": "Cable" },
-    { "nome": "Módulo medidor com Wi-Fi", "detalhe": "Recebe a medição dos sensores e manda para o app.", "icone": "Wifi" },
-    { "nome": "Alimentação do módulo", "detalhe": "Ligação no próprio quadro, com disjuntor separado, ou fonte na tomada. O eletricista escolhe.", "icone": "Plug" },
-    { "nome": "Ferramentas isoladas", "detalhe": "Chave de fenda isolada, alicate e abraçadeiras para organizar os fios.", "icone": "Wrench" },
-    { "nome": "Equipamento de proteção (EPI)", "detalhe": "Luvas isolantes, óculos de proteção e calçado adequado.", "icone": "HardHat" },
-    { "nome": "Wi-Fi chegando no quadro", "detalhe": "Muitos sensores só usam a rede 2,4 GHz. Teste o sinal perto do quadro.", "icone": "Radar" }
+  "paraVoce": [
+    {
+      "nome": "Senha do Wi-Fi à mão",
+      "detalhe": "Costuma estar na etiqueta embaixo do roteador. Tire uma foto dela.",
+      "icone": "Lock"
+    },
+    {
+      "nome": "Wi-Fi chegando no quadro",
+      "detalhe": "O sensor usa a rede 2,4 GHz. O eletricista testa o sinal perto do quadro.",
+      "icone": "Radar"
+    },
+    {
+      "nome": "Caminho livre até o quadro",
+      "detalhe": "Tire móveis e objetos da frente do quadro de luz.",
+      "icone": "House"
+    },
+    {
+      "nome": "Cerca de 1 hora sem luz",
+      "detalhe": "Guarde remédios da geladeira numa caixa com gelo. Se alguém usa aparelho de saúde na tomada, avise antes de marcar.",
+      "icone": "Refrigerator"
+    },
+    {
+      "nome": "Bichos em outro cômodo",
+      "detalhe": "Gato e cachorro longe do quadro aberto e das ferramentas.",
+      "icone": "PawPrint"
+    }
+  ],
+  "doEletricista": [
+    {
+      "nome": "Sensor de corrente tipo alicate",
+      "detalhe": "Abraça o fio por fora, sem cortar nada (não invasivo).",
+      "icone": "Cable"
+    },
+    {
+      "nome": "Módulo medidor com Wi-Fi",
+      "detalhe": "Recebe a medição dos sensores e manda para o app. Tem proteção elétrica só dele.",
+      "icone": "Wifi"
+    },
+    {
+      "nome": "Ferramentas isoladas e EPI",
+      "detalhe": "Detector de tensão, luvas isolantes, óculos e ferramentas próprias para eletricidade.",
+      "icone": "HardHat"
+    }
   ],
   "passos": [
-    "O eletricista desliga o disjuntor geral (a casa fica sem luz por alguns minutos).",
-    "Abre a tampa do quadro de distribuição, o quadro dos disjuntores.",
-    "Prende um sensor-alicate em volta de cada fio de fase que chega ao quadro. Nenhum fio é cortado.",
-    "Liga o módulo medidor e organiza os fios com abraçadeiras.",
-    "Fecha o quadro e religa a energia.",
-    "No app, toque em \"Procurar sensor\" e escolha o Wi-Fi da casa."
+    "O eletricista olha o quadro. Se achar fio queimado, fusível antigo ou ligação irregular, ele não instala e explica o motivo.",
+    "Desliga o disjuntor geral, trava, e testa com aparelho se a energia acabou mesmo. A casa fica sem luz por cerca de 1 hora.",
+    "Prende um sensor-alicate em cada fio de fase que sai do disjuntor geral (depois dele, nunca antes). Nenhum fio é cortado e o relógio de luz não é tocado.",
+    "Liga o módulo medidor com uma proteção só dele e prende bem todos os fios.",
+    "Fecha o quadro, religa a energia e testa: o DR, se nada esquentou e se a medição bate com um aparelho conhecido.",
+    "Com você do lado, conecta o sensor ao Wi-Fi da casa pelo app."
   ]
 }

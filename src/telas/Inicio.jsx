@@ -285,7 +285,7 @@ export function montarDicas(d) {
     {
       Icone: Moon,
       titulo: `De madrugada a casa ainda usa ${num(madrugadaW)} W`,
-      texto: `Isso dá cerca de ${brl0(madrugadaReais)} por mês, quase tudo geladeira e aparelhos em espera. Se esse número subir sem motivo, pode ser fuga de energia: desligue tudo e veja se o relógio de luz continua girando. Se continuar, chame um eletricista.`,
+      texto: `Isso dá cerca de ${brl0(madrugadaReais)} por mês, quase tudo geladeira e aparelhos em espera. Se esse número subir sem motivo, tire da tomada o que não precisa ficar ligado e veja se ele cai. Se não cair, chame um eletricista. Não abra o quadro de luz.`,
     },
     {
       Icone: Plug,
