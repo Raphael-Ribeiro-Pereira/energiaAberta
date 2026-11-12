@@ -92,13 +92,13 @@ npx serve dist
 
 | Tempo | Tela | O que mostrar | O que falar |
 |---|---|---|---|
-| 0:00 | Boas-vindas | A porta abre e o raio cai. Escolha **Simples** | "Quem aqui entende a sua conta de luz? A ideia é abrir essa caixa-preta." |
+| 0:00 | Entrar | Toque em **Só quero conhecer o app** (ou crie uma conta), passe o tutorial e escolha **Simples** | "Quem aqui entende a sua conta de luz? A ideia é abrir essa caixa-preta." |
 | 0:20 | Início | Previsão (R$ 272, +11%), "quem mais pesa". Toque no **chuveiro** | "Um banho de 10 minutos custa R$ 0,92. A pessoa vê onde está o dinheiro." |
 | 0:50 | Modo demo | 3 toques no logo → **Simular dia de calor** | "Um dia de calor e a previsão pula pra R$ 362. O app avisa *antes* da conta chegar." |
-| 1:15 | Cômodos | O quarto vira o vilão (ventilador girando) | "Dá pra ver a casa por cômodo, como no app de casa inteligente." |
+| 1:15 | Cômodos | O quarto vira o vilão (ventilador girando). Ao lado, a lista de aparelhos | "Dá pra ver a casa por cômodo, como no app de casa inteligente." |
 | 1:35 | Conta | Ligue **"Mostrar todas as explicações"**. Depois, "Para onde vai o seu dinheiro?" → **Seguir o dinheiro** | "Cada linha da conta em português claro. E o dinheiro: geração, transmissão, distribuidora, impostos." |
-| 2:05 | Caminho (De onde vem) | Toque em **Itaipu** (Brasil + Paraguai) | "A energia se mistura na rede, mas dá pra entender de onde ela pode vir." |
-| 2:25 | Comparador | Faixa "quando o mercado abrir", 3 ofertas fictícias | "Fase 2: em 2028 a pessoa vai poder escolher fornecedor. Com o consumo real, a comparação é honesta." |
+| 2:05 | Energia | O mapa já mostra a sua distribuidora (Itaipu + solares). Toque em ▶ **Seguir o dinheiro**: a moedinha para em cada barreira e mostra quanto ficou ali | "A energia se mistura na rede, mas dá pra entender de onde ela pode vir. E a conta vai somando a cada etapa, até a casa acender." |
+| 2:25 | Comparador | A mesma conta em 5 empresas fictícias; mexa no consumo e nos filtros | "Fase 2: em 2028 a pessoa vai poder escolher fornecedor. Com o consumo real, a comparação é honesta." |
 | 2:45 | Quero usar | Peça para 1 colega preencher no **seu** celular | "Esse é o nosso teste de demanda." |
 
 > Cada celular guarda a **própria** lista de interessados. Para contar a turma toda, passe o mesmo aparelho de mão em mão (ou use o computador).
@@ -119,6 +119,13 @@ npx serve dist
 
 ---
 
+## Novidades
+
+- **Login, cadastro e tutorial**: conta só neste aparelho (a senha não é guardada). Quem cria conta vê um tutorial de 5 passos; dá para rever em Mais → Ver tutorial.
+- **PC**: menu lateral e telas em duas colunas (Início, Cômodos, Comparador, Caminho).
+- **Aparelhos dentro de Cômodos**, com os gráficos e a tabela por aparelho.
+- **Dica da semana** no Início: horário de ponta, bandeira da distribuidora, consumo de madrugada (possível fuga) e stand-by.
+
 ## Como o protótipo foi pensado (UX)
 
 Pessoas de todas as idades e classes sociais vão usar, então o app copia padrões de apps que quase todo mundo já conhece:
@@ -129,10 +136,10 @@ Pessoas de todas as idades e classes sociais vão usar, então o app copia padr�
 | Barra de baixo com ícone + nome | WhatsApp, Nubank, iFood | Navegação |
 | Sininho com bolinha de contagem | Instagram, apps de banco | Alertas |
 | Painel que sobe de baixo | Google Maps, iFood | Detalhes de aparelho, explicações |
-| Mascote simpático e tom leve | Duolingo, Octopus Energy | Faísca ⚡ |
+| Mascote que reage, só em momentos-chave | Duolingo, Octopus Energy | Faísca: boas-vindas, alertas, dia de calor |
 | Escolher o nível no começo | Duolingo | Modo Simples × Completo |
 | Casa por cômodos | Google Home, Apple Casa | Tela Cômodos |
-| Linha do tempo de entrega | iFood, Correios | Caminho da energia |
+| Rota no mapa + etapas da entrega | Google Maps, iFood | Caminho da energia |
 | Gasto por aparelho | Sense, Emporia (monitores de energia) | Aparelhos |
 | Passo a passo de configuração | Google Home | Conectar sensor |
 
@@ -143,6 +150,8 @@ Outras decisões:
 - **Botões grandes** (mínimo 44 px), fáceis de tocar.
 - **Português simples**: kWh aparece só no modo Completo. No Simples, tudo em R$.
 - **Leve**: sem internet depois de aberto, fonte embutida no app, animações em CSS (rodam bem em celular simples).
+- **Visual sério, humor só no movimento**: os textos são diretos, sem emojis nem piadas. O que descontrai são as animações: os ícones dos aparelhos "funcionam" (as gotas do chuveiro caem, o tambor da máquina gira), a lâmpada da dica acende, a conta "sai da impressora", a casa acende quando a energia chega e o Faísca sua no dia de calor.
+- **Cores dos gráficos testadas**: laranja, ciano, azul e amarelo passaram num verificador de daltonismo e de contraste, nos temas claro e escuro. Cada aparelho tem sempre a mesma cor, mesmo quando o ranking muda.
 - **Respeita "reduzir movimento"** do celular: quem ativou vê tudo parado.
 - **Tema claro/escuro** pelo interruptor de luz no topo (acender = claro, apagar = escuro).
 
@@ -152,26 +161,28 @@ Outras decisões:
 src/
 ├─ data/          ← TODOS os dados fictícios (mude aqui!)
 │  ├─ casa.json      aparelhos, cômodos, tarifa de exemplo
-│  ├─ alertas.json   alertas e as frases de humor
+│  ├─ alertas.json   alertas simulados (título, texto e o que fazer)
 │  ├─ fatura.json    conta fictícia + explicações
-│  ├─ rota.json      fontes de energia e divisão do dinheiro
+│  ├─ rota.json      fontes de energia (com a posição no mapa) e divisão do dinheiro
+│  ├─ mapa-brasil.json  contorno dos estados (malha do IBGE)
 │  ├─ ofertas.json   ofertas fictícias do comparador
 │  └─ sensor.json    materiais e passos da instalação
 ├─ lib/
 │  ├─ simulador.js   gera o consumo (o mesmo dia sempre dá o mesmo número)
+│  ├─ conta.js       valor da fatura e quanto cada etapa do caminho acrescenta
 │  ├─ formato.js     R$, kWh, porcentagem
 │  └─ armazenamento.js  salva preferências no navegador
-├─ components/    peças reutilizáveis (logo, Faísca, painel de baixo...)
+├─ components/    peças reutilizáveis (logo, Faísca, mapa da energia, painel de baixo...)
 ├─ telas/         uma tela por arquivo
 ├─ estado.jsx     estado global (tema, modo, alertas, navegação)
 └─ App.jsx        liga as telas aos endereços (#/inicio, #/conta...)
 scripts/
 ├─ qr.js          QR code no terminal
-└─ teste.js       teste rápido do simulador (npm run teste)
+└─ teste.js       teste rápido do simulador e da conta (npm run teste)
 ```
 
 **Quer mudar um número?** Edite os arquivos em `src/data/`. Exemplo: a potência do chuveiro está em `casa.json` → `"potenciaW": 5500`.
 
 ## Tecnologias
 
-React 19 + Vite + Tailwind CSS 4 · Recharts (gráficos) · Lucide (ícones) · fonte Nunito. Sem backend, sem banco de dados, sem envio de dados.
+React 19 + Vite + Tailwind CSS 4 · Recharts (gráficos) · Lucide (ícones) · fonte Nunito Sans. Sem backend, sem banco de dados, sem envio de dados.

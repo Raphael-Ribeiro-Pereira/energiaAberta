@@ -1,18 +1,70 @@
 {
-  "_aviso": "Ofertas e fornecedores FICTÍCIOS. O mercado livre residencial ainda não abriu.",
-  "hojeKwh": 1.0,
-  "ofertas": [
+  "_aviso": "Empresas, preços e condições FICTÍCIOS. O mercado livre residencial ainda não abriu.",
+  "hoje": {
+    "nome": "Distribuidora Exemplo (hoje)",
+    "precoKwh": 1,
+    "taxaFixa": 0
+  },
+  "empresas": [
     {
-      "id": "a", "nome": "Fornecedora Exemplo A", "selo": "Vento", "icone": "Wind",
-      "origem": "100% eólica (exemplo)", "precoKwh": 0.92, "fidelidadeMeses": 12, "multaSaida": true
+      "id": "ventura",
+      "nome": "Órion Energia (fictícia)",
+      "icone": "Wind",
+      "origem": "100% eólica",
+      "renovavel": true,
+      "precoKwh": 0.9,
+      "taxaFixa": 9.9,
+      "fidelidadeMeses": 12,
+      "multaSaida": true,
+      "atendimento": 4.1
     },
     {
-      "id": "b", "nome": "Fornecedora Exemplo B", "selo": "Sol", "icone": "Sun",
-      "origem": "100% solar (exemplo)", "precoKwh": 0.95, "fidelidadeMeses": 0, "multaSaida": false
+      "id": "solaris",
+      "nome": "Vega Luz (fictícia)",
+      "icone": "Sun",
+      "origem": "100% solar",
+      "renovavel": true,
+      "precoKwh": 0.94,
+      "taxaFixa": 0,
+      "fidelidadeMeses": 0,
+      "multaSaida": false,
+      "atendimento": 4.6
     },
     {
-      "id": "c", "nome": "Fornecedora Exemplo C", "selo": "Preço fixo", "icone": "Lock",
-      "origem": "Mistura da rede (exemplo)", "precoKwh": 0.89, "fidelidadeMeses": 24, "multaSaida": true
+      "id": "fixa",
+      "nome": "Sirius Watts (fictícia)",
+      "icone": "Lock",
+      "origem": "Mistura da rede",
+      "renovavel": false,
+      "precoKwh": 0.86,
+      "taxaFixa": 19.9,
+      "fidelidadeMeses": 24,
+      "multaSaida": true,
+      "atendimento": 3.4
+    },
+    {
+      "id": "rio",
+      "nome": "Andrômeda Energia (fictícia)",
+      "icone": "Droplets",
+      "origem": "Hidrelétricas",
+      "renovavel": true,
+      "precoKwh": 0.92,
+      "taxaFixa": 4.9,
+      "fidelidadeMeses": 6,
+      "multaSaida": false,
+      "atendimento": 4
+    },
+    {
+      "id": "flex",
+      "nome": "Polaris Energia (fictícia)",
+      "icone": "Zap",
+      "origem": "Mistura da rede",
+      "renovavel": false,
+      "precoKwh": 0.97,
+      "taxaFixa": 0,
+      "fidelidadeMeses": 0,
+      "multaSaida": false,
+      "atendimento": 3.8
     }
   ]
 }

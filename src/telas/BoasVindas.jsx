@@ -16,7 +16,7 @@ export default function BoasVindas() {
         <div className="mt-6 flex animate-entrar items-center gap-3 rounded-3xl bg-cartao p-4 text-left shadow-md [animation-delay:1.8s]">
           <Faisca tamanho={52} />
           <p className="font-semibold">
-            Oi! Eu sou o <b>Faísca</b> ⚡ Como você prefere ver suas informações?
+            Oi! Eu sou o <b>Faísca</b>. Como você prefere ver suas informações?
           </p>
         </div>
 

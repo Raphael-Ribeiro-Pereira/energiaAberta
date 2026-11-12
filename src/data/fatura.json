@@ -4,8 +4,11 @@
   "instalacao": "0000000-0",
   "classe": "Residencial · Bifásico",
   "leituraAnterior": 48213,
-  "bandeira": { "cor": "amarela", "valor": 5.0 },
-  "iluminacaoPublica": 15.0,
+  "bandeira": {
+    "cor": "amarela",
+    "valor": 5
+  },
+  "iluminacaoPublica": 15,
   "termos": {
     "instalacao": {
       "titulo": "Número da instalação",
@@ -42,6 +45,34 @@
     "impostos": {
       "titulo": "Impostos",
       "texto": "ICMS é imposto do estado; PIS e COFINS são federais. Eles já vêm embutidos no preço de cada kWh."
+    },
+    "geracao": {
+      "titulo": "Geração da energia",
+      "texto": "É o pagamento das usinas que produziram a energia que você usou: hidrelétricas, solares, eólicas e outras."
+    },
+    "transmissao": {
+      "titulo": "Transmissão",
+      "texto": "Paga as linhas de alta tensão que levam a energia das usinas até a sua região, às vezes por milhares de quilômetros."
+    },
+    "distribuicao": {
+      "titulo": "Distribuição",
+      "texto": "Fica com a distribuidora: postes, fios, transformadores, leitura do medidor e atendimento."
+    },
+    "encargos": {
+      "titulo": "Encargos do setor",
+      "texto": "Valores definidos por lei que bancam programas do setor elétrico, como a Tarifa Social e o Luz para Todos."
+    },
+    "federal": {
+      "titulo": "Impostos federais (PIS e Cofins)",
+      "texto": "Contribuições que vão para o governo federal. Já vêm embutidas no preço de cada kWh."
+    },
+    "icms": {
+      "titulo": "ICMS (imposto estadual)",
+      "texto": "Imposto do seu estado. Costuma ser a maior parte dos impostos da conta de luz."
+    },
+    "ponta": {
+      "titulo": "Horário de ponta",
+      "texto": "É o horário em que o país todo usa mais energia, geralmente no começo da noite. Na Tarifa Branca (opcional), o kWh nesse horário custa mais caro e fora dele, mais barato. O horário exato depende da distribuidora."
     }
   }
 }

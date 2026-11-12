@@ -15,11 +15,11 @@ export default function ModoDemo() {
     { nome: modo === 'completo' ? 'Mudar para Simples' : 'Mudar para Completo', Icone: ChartColumn, cor: 'var(--ciano)', acao: () => setModo(modo === 'completo' ? 'simples' : 'completo') },
     { nome: tema === 'escuro' ? 'Tema claro' : 'Tema escuro', Icone: tema === 'escuro' ? Sun : Moon, cor: 'var(--marca)', acao: () => setTema(tema === 'escuro' ? 'claro' : 'escuro') },
     { nome: sensor ? 'Desconectar sensor' : 'Conectar sensor', Icone: Radar, cor: 'var(--ciano)', acao: () => setSensor(!sensor), ligado: sensor },
-    { nome: textoGrande ? 'Texto normal' : 'Texto maior', Icone: Type, cor: 'var(--bege-escuro)', acao: () => setTextoGrande(!textoGrande), ligado: textoGrande },
+    { nome: textoGrande ? 'Texto normal' : 'Texto maior', Icone: Type, cor: 'var(--g6)', acao: () => setTextoGrande(!textoGrande), ligado: textoGrande },
   ]
 
   return (
-    <Folha aberta={demoAberto} aoFechar={fecharDemo} titulo="🎬 Modo demonstração">
+    <Folha aberta={demoAberto} aoFechar={fecharDemo} titulo="Modo demonstração">
       <p className="mb-3 font-semibold text-suave">Atalhos para a apresentação. Só aparece com 3 toques no logo.</p>
       <div className="grid grid-cols-2 gap-3">
         {botoes.map((b) => (
