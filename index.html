@@ -22,7 +22,14 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Some quando o app carrega. Se ficar na tela, o navegador não conseguiu rodar o app (comum em celular antigo). -->
+    <div id="root">
+      <p style="font: 600 20px/1.5 system-ui, sans-serif; max-width: 30rem; margin: 3rem auto; padding: 0 16px; color: #1e2226">
+        Carregando o Energia Aberta…<br />
+        Se esta mensagem não sumir, o navegador pode estar desatualizado. Atualize o Chrome ou o Safari, ou peça ajuda a alguém de confiança.
+      </p>
+    </div>
+    <noscript><p style="font: 600 20px/1.5 system-ui, sans-serif; padding: 16px">Para usar o Energia Aberta, ative o JavaScript do navegador.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

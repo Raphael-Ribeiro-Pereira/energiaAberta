@@ -21,13 +21,22 @@ export default function Sensor() {
           <li key={nome}>
             <button onClick={() => setEtapa(i)} aria-current={etapa === i ? 'step' : undefined} className="w-full text-left">
               <span className={`block h-2 rounded-full transition-colors duration-300 ${i <= etapa ? 'bg-marca' : 'bg-borda'}`} />
-              <span className={`mt-1 block text-xs leading-tight font-extrabold ${i === etapa ? 'text-texto' : 'text-suave'}`}>
+              <span className={`mt-1 block text-sm leading-tight font-extrabold ${i === etapa ? 'text-texto' : 'text-suave'}`}>
                 {i + 1}. {nome}
               </span>
             </button>
           </li>
         ))}
       </ol>
+
+      {/* Fica em todas as etapas: dá para pular etapas pela barra acima */}
+      <div className="mb-4 flex items-start gap-3 rounded-2xl border-2 border-laranja bg-laranja/10 p-3">
+        <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
+        <p className="font-bold">
+          Não abra o quadro de luz: pode dar choque grave. Quem instala é um eletricista qualificado. Este app mede o consumo, mas não protege contra choque,
+          curto-circuito ou incêndio. Quem protege a casa são o disjuntor e o DR.
+        </p>
+      </div>
 
       <div key={etapa} className="animate-entrar">
         {etapa === 0 && <OQueE />}
@@ -103,15 +112,16 @@ function Ilustracao() {
   )
 }
 
+// Duas listas: o que a moradora deixa pronto (marca o que já fez) e o que o eletricista traz (só leitura)
 function Materiais() {
   const [tenho, setTenho] = useState([])
   const alternar = (i) => setTenho((lista) => (lista.includes(i) ? lista.filter((x) => x !== i) : [...lista, i]))
   return (
     <section className="cartao">
-      <h2 className="text-2xl font-black">O que vai precisar</h2>
-      <p className="font-semibold text-suave">Toque para marcar o que já tem. (lista ilustrativa)</p>
+      <h2 className="text-2xl font-black">O que você deixa pronto</h2>
+      <p className="font-semibold text-suave">Toque para marcar o que já fez. (lista ilustrativa)</p>
       <ul className="mt-3 space-y-2">
-        {info.materiais.map((m, i) => {
+        {info.paraVoce.map((m, i) => {
           const ok = tenho.includes(i)
           return (
             <li key={m.nome}>
@@ -125,7 +135,7 @@ function Materiais() {
                 </span>
                 <span className="flex-1">
                   <span className="block leading-tight font-extrabold">{m.nome}</span>
-                  <span className="text-sm font-semibold text-suave">{m.detalhe}</span>
+                  <span className="font-semibold text-suave">{m.detalhe}</span>
                 </span>
                 <span className={`grid size-8 shrink-0 place-items-center rounded-full border-2 ${ok ? 'border-ciano bg-ciano text-sobre-marca' : 'border-borda'}`}>
                   {ok && <Check size={18} strokeWidth={3} aria-hidden="true" />}
@@ -136,8 +146,24 @@ function Materiais() {
         })}
       </ul>
       <p className="mt-3 font-extrabold">
-        {tenho.length} de {info.materiais.length} itens
+        {tenho.length} de {info.paraVoce.length} itens
       </p>
+
+      <h2 className="mt-6 text-2xl font-black">O que o eletricista traz</h2>
+      <p className="font-semibold text-suave">Você não precisa comprar nada disso.</p>
+      <ul className="mt-3 space-y-2">
+        {info.doEletricista.map((m) => (
+          <li key={m.nome} className="flex items-start gap-3 rounded-2xl bg-fundo-2 p-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cartao">
+              <Icone nome={m.icone} size={24} />
+            </span>
+            <span className="flex-1">
+              <span className="block leading-tight font-extrabold">{m.nome}</span>
+              <span className="font-semibold text-suave">{m.detalhe}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -145,10 +171,6 @@ function Materiais() {
 function Instalacao() {
   return (
     <section className="cartao space-y-4">
-      <div className="flex items-start gap-3 rounded-2xl border-2 border-laranja bg-laranja/10 p-3">
-        <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
-        <p className="font-bold">Mexer no quadro de luz pode dar choque grave. A instalação deve ser feita por um eletricista qualificado.</p>
-      </div>
       <h2 className="text-2xl font-black">Como é a instalação</h2>
       <ol className="space-y-3">
         {info.passos.map((passo, i) => (
@@ -163,13 +185,17 @@ function Instalacao() {
   )
 }
 
-const REDES = ['MinhaCasa_2G', 'MinhaCasa_5G', 'Vizinho_123']
+// Nomes parecidos com os de roteador de operadora: a rede 5 GHz costuma ter o mesmo nome com "5G" no fim
+const REDES = ['VIVO-8F2A', 'VIVO-8F2A-5G', 'CLARO_A41C']
 
-// Simula: procurar → achar → escolher Wi-Fi → conectar → pronto
+// Simula: confirmar instalação → procurar → achar → escolher Wi-Fi → senha → conectar → pronto
 function Conectar() {
   const { sensor, setSensor, ir } = useApp()
   const [fase, setFase] = useState(sensor ? 'pronto' : 'parado')
+  const [instalado, setInstalado] = useState(false)
   const [rede, setRede] = useState(null)
+  const [senha, setSenha] = useState('')
+  const [verSenha, setVerSenha] = useState(false)
   const [erro, setErro] = useState('')
 
   useEffect(() => {
@@ -187,11 +213,26 @@ function Conectar() {
   }, [fase, setSensor])
 
   function escolher(nome) {
-    if (nome.includes('5G')) return setErro('Esse sensor usa a rede 2,4 GHz. Escolha a outra rede da casa.')
+    if (nome.includes('5G')) return setErro('Esse sensor usa a rede 2,4 GHz. Escolha a rede com o mesmo nome, sem o "5G" no fim.')
     setErro('')
     setRede(nome)
+    setSenha('')
+    setFase('senha')
+  }
+
+  function conectar(evento) {
+    evento.preventDefault()
+    // WPA2 exige pelo menos 8 caracteres
+    if (senha.length < 8) return setErro('A senha do Wi-Fi tem pelo menos 8 letras ou números. Confira na etiqueta do roteador.')
+    setErro('')
     setFase('conectando')
   }
+
+  const cancelar = (
+    <button onClick={() => setFase('parado')} className="botao mt-4 w-full bg-fundo-2">
+      Cancelar
+    </button>
+  )
 
   return (
     <section className="cartao text-center">
@@ -208,15 +249,26 @@ function Conectar() {
           </div>
           {fase === 'parado' ? (
             <>
-              <p className="text-lg font-semibold">Com o sensor instalado e ligado, toque no botão abaixo.</p>
-              <button onClick={() => setFase('procurando')} className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-fundo-2 p-4 text-left text-lg font-bold">
+                <input type="checkbox" checked={instalado} onChange={(e) => setInstalado(e.target.checked)} className="mt-1 size-6 shrink-0 accent-[var(--marca)]" />
+                O eletricista já instalou o sensor e fechou o quadro.
+              </label>
+              <button
+                onClick={() => setFase('procurando')}
+                disabled={!instalado}
+                className="botao mt-4 w-full bg-marca text-lg text-sobre-marca disabled:opacity-40"
+              >
                 Procurar sensor
               </button>
+              {!instalado && <p className="mt-2 font-semibold text-suave">Ainda não tem o sensor? Veja as etapas 2 e 3.</p>}
             </>
           ) : (
-            <p className="text-lg font-bold" role="status">
-              Procurando o sensor…
-            </p>
+            <>
+              <p className="text-lg font-bold" role="status">
+                Procurando o sensor…
+              </p>
+              {cancelar}
+            </>
           )}
         </>
       )}
@@ -240,7 +292,49 @@ function Conectar() {
               {erro}
             </p>
           )}
+          {cancelar}
         </div>
+      )}
+
+      {fase === 'senha' && (
+        <form onSubmit={conectar} className="text-left" noValidate>
+          <label htmlFor="senha-wifi" className="text-lg font-black">
+            Senha do Wi-Fi {rede}
+          </label>
+          <p className="font-semibold text-suave">Costuma estar na etiqueta embaixo do roteador. Letras maiúsculas e minúsculas fazem diferença.</p>
+          <input
+            id="senha-wifi"
+            type={verSenha ? 'text' : 'password'}
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            className="mt-3 min-h-14 w-full rounded-2xl border-2 border-borda bg-fundo-2 px-4 text-lg font-bold"
+          />
+          <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 font-bold">
+            <input type="checkbox" checked={verSenha} onChange={(e) => setVerSenha(e.target.checked)} className="size-6 accent-[var(--marca)]" />
+            Mostrar a senha
+          </label>
+          {erro && (
+            <p role="alert" className="mt-3 rounded-2xl bg-amarelo/20 p-3 font-bold">
+              {erro}
+            </p>
+          )}
+          <button type="submit" className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
+            Conectar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setErro('')
+              setFase('achou')
+            }}
+            className="botao mt-2 w-full bg-fundo-2"
+          >
+            Escolher outra rede
+          </button>
+        </form>
       )}
 
       {fase === 'conectando' && (
@@ -250,6 +344,7 @@ function Conectar() {
           <div className="mt-4 h-3 overflow-hidden rounded-full bg-fundo-2">
             <div className="h-full animate-carregar rounded-full bg-amarelo" />
           </div>
+          {cancelar}
         </div>
       )}
 
@@ -263,6 +358,7 @@ function Conectar() {
           </div>
           <p className="mt-3 text-3xl font-black">Sensor conectado</p>
           <p className="font-semibold text-suave">(simulação) Agora o app receberia as medições em tempo real.</p>
+          <p className="mt-2 font-semibold text-suave">Nos primeiros dias o app ainda está aprendendo a sua casa. Se o sensor ficar sem sinal, não abra o quadro: veja se o roteador está ligado.</p>
           <button onClick={() => ir('inicio')} className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
             Ver meu painel
           </button>

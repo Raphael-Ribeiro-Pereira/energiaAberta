@@ -87,9 +87,9 @@ export function Provedor({ children }) {
     mostrarAlerta({ ...modelo, texto: modelo.texto.replace('{custo}', custo) })
   }, [mostrarAlerta])
 
-  // O aviso some sozinho depois de 7 segundos
+  // O aviso some sozinho depois de 7 segundos, menos o importante: esse fica até a pessoa fechar
   useEffect(() => {
-    if (!aviso) return
+    if (!aviso || aviso.nivel === 'alto') return
     const t = setTimeout(() => setAviso(null), 7000)
     return () => clearTimeout(t)
   }, [aviso])
