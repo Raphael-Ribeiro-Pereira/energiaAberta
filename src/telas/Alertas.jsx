@@ -46,17 +46,14 @@ export default function Alertas() {
                     {nivel.nome} · {a.quando}
                   </span>
                   <span className="block text-lg leading-snug font-extrabold">{a.titulo}</span>
-                  <span className="block font-semibold text-suave">{a.humor}</span>
+                  <span className="block font-semibold text-suave">{a.texto}</span>
                 </span>
                 <ChevronDown aria-hidden="true" className={`mt-1 shrink-0 text-suave transition-transform ${aberto ? 'rotate-180' : ''}`} />
               </button>
               {aberto && (
-                <div className="animate-entrar space-y-2 px-4 pb-4 font-semibold">
-                  <p>{a.texto}</p>
-                  <p className="rounded-2xl bg-fundo-2 p-3">
-                    <b>O que fazer:</b> {a.acao}
-                  </p>
-                </div>
+                <p className="mx-4 mb-4 animate-entrar rounded-2xl bg-fundo-2 p-3 font-semibold">
+                  <b>O que fazer:</b> {a.acao}
+                </p>
               )}
             </li>
           )

@@ -1,10 +1,11 @@
 import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Banknote, Clock } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { perfilHora, TARIFA } from '../lib/simulador'
 import { brl, brl0, capitalizar, faixasHorarias, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
 import Icone from './Icone.jsx'
-import Faisca from './Faisca.jsx'
+import Dica from './Dica.jsx'
 import { fundoDaCor, iconeDaCor } from './LinhaAparelho.jsx'
 
 // Conteúdo do painel de detalhe de um aparelho (abre ao tocar na lista)
@@ -17,7 +18,10 @@ export default function DetalheAparelho({ ap }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <span className="grid size-16 shrink-0 place-items-center rounded-2xl" style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor) }}>
+        <span
+          className="vivo grid size-16 shrink-0 place-items-center rounded-2xl"
+          style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor), '--vezes': ap.ligado ? 'infinite' : undefined }}
+        >
           <Icone nome={ap.icone} size={34} />
         </span>
         <div>
@@ -29,9 +33,14 @@ export default function DetalheAparelho({ ap }) {
         </div>
       </div>
 
-      <p className="rounded-2xl bg-fundo-2 p-3 font-semibold">⏰ {quando}.</p>
-      <p className="rounded-2xl bg-fundo-2 p-3 font-semibold">
-        💡 {capitalizar(ap.uso.nome)} custa cerca de <b>{brl(custoUso)}</b> <span className="text-suave">(tarifa de exemplo)</span>.
+      <p className="flex items-start gap-2 rounded-2xl bg-fundo-2 p-3 font-semibold">
+        <Clock size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-suave" /> {quando}.
+      </p>
+      <p className="flex items-start gap-2 rounded-2xl bg-fundo-2 p-3 font-semibold">
+        <Banknote size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-suave" />
+        <span>
+          {capitalizar(ap.uso.nome)} custa cerca de <b>{brl(custoUso)}</b> <span className="text-suave">(tarifa de exemplo)</span>.
+        </span>
       </p>
 
       <div>
@@ -71,12 +80,7 @@ export default function DetalheAparelho({ ap }) {
         </>
       )}
 
-      <div className="flex items-center gap-3 rounded-2xl border-2 border-amarelo/70 bg-amarelo/10 p-3">
-        <Faisca tamanho={40} />
-        <p className="font-semibold">
-          <b>Dica do Faísca:</b> {ap.dica}
-        </p>
-      </div>
+      <Dica>{ap.dica}</Dica>
     </div>
   )
 }

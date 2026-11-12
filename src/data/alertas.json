@@ -5,21 +5,18 @@
       "id": "h1", "nivel": "atencao", "aparelho": "chuveiro", "quando": "ontem, 20:41",
       "titulo": "Chuveiro acima do normal",
       "texto": "Ontem os banhos somaram 52 minutos, uns 40% a mais que o normal da casa.",
-      "humor": "O chuveiro tá achando que é spa. 🧖",
-      "acao": "Combine um \"banho de música\": uma música, um banho."
+      "acao": "Combine um tempo de banho com a família, por exemplo 8 minutos."
     },
     {
       "id": "h2", "nivel": "atencao", "aparelho": "ar", "quando": "há 2 dias",
       "titulo": "Ar-condicionado a noite toda",
       "texto": "Ficou ligado das 22h às 6h. Um timer de 3 horas já ajudaria bastante.",
-      "humor": "O ar-condicionado fez hora extra e nem pediu aumento. ❄️",
       "acao": "Use o timer (sleep) do controle remoto."
     },
     {
       "id": "h3", "nivel": "info", "aparelho": "geladeira", "quando": "há 4 dias",
       "titulo": "Geladeira gastando mais",
       "texto": "Nesta semana ela consumiu 15% a mais. Pode ser a borracha da porta.",
-      "humor": "Alguém tá abrindo a geladeira pra pensar na vida? 🤔",
       "acao": "Teste: feche a porta prendendo uma folha de papel. Se ela sair fácil, a borracha pode estar gasta."
     }
   ],
@@ -28,28 +25,24 @@
       "nivel": "alto", "aparelho": null,
       "titulo": "Consumo saiu do padrão agora",
       "texto": "Sua casa está usando o dobro do normal para este horário.",
-      "humor": "Parece que a casa inteira resolveu ligar tudo ao mesmo tempo! ⚡",
       "acao": "Veja se ficou algo ligado sem precisar (ferro, aquecedor, forno)."
     },
     {
       "nivel": "alto", "aparelho": "chuveiro", "minutos": 25,
       "titulo": "Chuveiro ligado há 25 minutos",
       "texto": "Um banho longo assim custa cerca de {custo} (tarifa de exemplo).",
-      "humor": "Isso é um banho ou um show ao vivo? 🎤",
-      "acao": "Bata na porta com carinho. 😄"
+      "acao": "Avise quem está no banho."
     },
     {
       "nivel": "atencao", "aparelho": null,
       "titulo": "Aparelho desconhecido ligado há 40 min",
       "texto": "Algo de uns 1.000 W está ligado e não reconhecemos o que é.",
-      "humor": "Se for o ferro, ele já passou até a roupa do vizinho. 👕",
       "acao": "Dê uma volta pela casa e confira tomadas e aparelhos."
     },
     {
       "nivel": "atencao", "aparelho": "ar",
       "titulo": "Ar-condicionado ligado há 6 horas",
       "texto": "Ligado sem parar desde a tarde. Dá pra economizar com o timer.",
-      "humor": "Tá querendo fazer neve no quarto? ⛄",
       "acao": "Programe o timer e feche portas e janelas."
     }
   ],
@@ -57,7 +50,6 @@
     "nivel": "alto", "aparelho": "ar",
     "titulo": "Dia quente: ar-condicionado em alta",
     "texto": "Com o calor, o ar-condicionado está trabalhando muito mais que o normal.",
-    "humor": "Tá calor, hein? O ar-condicionado tá trabalhando dobrado. 🥵",
     "acao": "Mantenha portas e janelas fechadas e use o timer."
   }
 }

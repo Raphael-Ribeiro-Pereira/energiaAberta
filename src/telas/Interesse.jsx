@@ -45,7 +45,7 @@ export default function Interesse() {
           <Confete />
           <Faisca tamanho={80} className="mx-auto" />
           <p className="mt-3 text-2xl font-black">Anotado, {enviado}!</p>
-          <p className="font-semibold text-suave">Você agora é oficialmente do time Energia Aberta. ⚡</p>
+          <p className="font-semibold text-suave">Seu interesse ficou registrado neste aparelho.</p>
           <button onClick={() => setEnviado(null)} className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
             Cadastrar outra pessoa
           </button>

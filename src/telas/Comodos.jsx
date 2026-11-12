@@ -1,33 +1,41 @@
 import { useState } from 'react'
-import { Fan, Zap } from 'lucide-react'
+import { Fan, Plug, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { brl0, pct } from '../lib/formato'
+import { brl0, num, pct } from '../lib/formato'
 import Tela from '../components/Tela.jsx'
 import Folha from '../components/Folha.jsx'
 import Icone from '../components/Icone.jsx'
-import Faisca from '../components/Faisca.jsx'
-import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
+import Dica from '../components/Dica.jsx'
+import LinhaAparelho, { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
+import DetalheAparelho from '../components/DetalheAparelho.jsx'
+import { Participacao, PorAparelho30Dias, Tabela } from './Inicio.jsx'
 
 // Planta da casa vista de cima: cada cômodo "esquenta" (fica mais laranja) conforme gasta mais
 const PLANTA = '"quarto banheiro" "sala sala" "cozinha servico"'
 
 export default function Comodos() {
-  const { dados: d, calor } = useApp()
+  const { dados: d, calor, modo } = useApp()
   const [abertoId, setAbertoId] = useState(null)
+  const [aparelhoId, setAparelhoId] = useState(null)
+  const aparelho = d.porAparelho.find((a) => a.id === aparelhoId)
+  const ligados = d.porAparelho.filter((a) => a.ligado).length
   const aberto = d.porComodo.find((c) => c.id === abertoId)
   const maior = Math.max(...d.porComodo.map((c) => c.parte))
   const ranking = [...d.porComodo].sort((a, b) => b.kwhMes - a.kwhMes)
 
   return (
-    <Tela titulo="Cômodos" subtitulo="Toque num cômodo para ver o que gasta lá dentro">
-      <div className="rounded-[1.75rem] bg-[var(--parede)] p-[6px] shadow-xl">
+    <Tela ampla titulo="Cômodos e aparelhos" subtitulo="Toque num cômodo ou aparelho para ver os detalhes">
+      {/* PC: casa à esquerda, aparelhos à direita */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div>
+      <div className="rounded-3xl bg-[var(--parede)] p-[6px] shadow-xl">
         <div className="grid gap-[6px]" style={{ gridTemplateAreas: PLANTA, gridTemplateColumns: '1.3fr 1fr' }}>
           {d.porComodo.map((c) => (
             <button
               key={c.id}
               onClick={() => setAbertoId(c.id)}
               style={{ gridArea: c.area, background: `color-mix(in oklab, var(--laranja) ${Math.round((c.parte / maior) * 55)}%, var(--cartao))` }}
-              className="relative flex min-h-36 flex-col justify-between rounded-[1.15rem] p-3 text-left transition-transform active:scale-[.98]"
+              className="relative flex min-h-36 flex-col justify-between rounded-xl p-3 text-left transition-transform active:scale-[.98]"
             >
               <span className="flex items-start justify-between gap-1">
                 <Icone nome={c.icone} size={30} />
@@ -70,6 +78,48 @@ export default function Comodos() {
         <p className="mt-2 text-sm font-semibold text-suave">As luzes da casa foram divididas igualmente entre os cômodos.</p>
       </section>
 
+      </div>
+
+      <section className="cartao">
+        <h2 className="text-xl font-black">Aparelhos</h2>
+        <div className="mt-2 flex flex-wrap gap-2 text-sm font-bold">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-fundo-2 px-3 py-1.5">
+            <Plug size={16} aria-hidden="true" /> {d.porAparelho.length} aparelhos
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-fundo-2 px-3 py-1.5">
+            <span className="size-2.5 animate-pulsar rounded-full bg-amarelo" /> {ligados} ligados agora
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-fundo-2 px-3 py-1.5">
+            Em espera: {num(d.fantasmaW)} W · {brl0(d.fantasmaReais)}/mês
+          </span>
+        </div>
+        <ul className="mt-3 space-y-1">
+          {d.porAparelho.map((ap) => (
+            <li key={ap.id}>
+              <LinhaAparelho ap={ap} mostrarKwh={modo === 'completo'} aoTocar={() => setAparelhoId(ap.id)} />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-sm font-semibold text-suave">Estimativa com tarifa de exemplo: R$ 1,00 por kWh.</p>
+      </section>
+      </div>
+
+      {/* estatísticas por aparelho (antes ficavam no Início) */}
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <Participacao />
+        {modo === 'completo' && (
+          <>
+            <PorAparelho30Dias />
+            <div className="lg:col-span-2">
+              <Tabela abrir={setAparelhoId} />
+            </div>
+          </>
+        )}
+      </div>
+
+      <Folha aberta={!!aparelho} aoFechar={() => setAparelhoId(null)} titulo={aparelho?.nomeCompleto ?? aparelho?.nome}>
+        {aparelho && <DetalheAparelho ap={aparelho} />}
+      </Folha>
       <Folha aberta={!!aberto} aoFechar={() => setAbertoId(null)} titulo={aberto?.nome}>
         {aberto && (
           <div className="space-y-3">
@@ -81,7 +131,10 @@ export default function Comodos() {
                 .sort((a, b) => b.kwhMes - a.kwhMes)
                 .map((ap) => (
                   <li key={ap.id} className="flex items-center gap-3 rounded-2xl bg-fundo-2 p-3">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl" style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor) }}>
+                    <span
+                      className="vivo grid size-12 shrink-0 place-items-center rounded-xl"
+                      style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor), '--vezes': ap.ligado ? 'infinite' : undefined }}
+                    >
                       <Icone nome={ap.icone} size={26} />
                     </span>
                     <span className="flex-1">
@@ -94,12 +147,7 @@ export default function Comodos() {
                   </li>
                 ))}
             </ul>
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-amarelo/70 bg-amarelo/10 p-3">
-              <Faisca tamanho={38} />
-              <p className="font-semibold">
-                <b>Dica:</b> {aberto.itens.reduce((a, b) => (b.kwhMes > a.kwhMes ? b : a)).dica}
-              </p>
-            </div>
+            <Dica>{aberto.itens.reduce((a, b) => (b.kwhMes > a.kwhMes ? b : a)).dica}</Dica>
           </div>
         )}
       </Folha>

@@ -1,109 +1,203 @@
-import { Lock, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
+import { Banknote, Hourglass, Leaf, Lock, Phone, Star, TrendingUp, TriangleAlert, Trophy } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { brl, brl0, kwh } from '../lib/formato'
+import { contaNaEmpresa } from '../lib/conta'
+import { brl, brl0, kwh, num } from '../lib/formato'
 import dados from '../data/ofertas.json'
 import Tela from '../components/Tela.jsx'
 import Icone from '../components/Icone.jsx'
+import NumeroAnimado from '../components/NumeroAnimado.jsx'
 import { iconeDaCor } from '../components/LinhaAparelho.jsx'
 
-// Fase 2: comparador de fornecedores. Ofertas FICTÍCIAS: o mercado residencial ainda não abriu.
+const CRITERIOS = [
+  { Desenho: Hourglass, nome: 'Fidelidade', texto: 'quanto tempo você fica preso ao contrato' },
+  { Desenho: Banknote, nome: 'Multa', texto: 'quanto custa sair antes do prazo' },
+  { Desenho: Leaf, nome: 'Origem', texto: 'se a energia é solar, eólica ou mistura da rede' },
+  { Desenho: TrendingUp, nome: 'Reajuste', texto: 'como o preço muda com o tempo' },
+  { Desenho: Phone, nome: 'Atendimento', texto: 'como resolver problemas' },
+]
+
+const FILTROS = [
+  { id: 'livre', nome: 'Sem fidelidade', passa: (e) => e.fidelidadeMeses === 0 },
+  { id: 'verde', nome: 'Só renovável', passa: (e) => e.renovavel },
+]
+
+// Fase 2: a conta da MESMA casa simulada em várias empresas fictícias.
 export default function Comparador() {
   const { dados: d, ir } = useApp()
-  const consumo = d.kwhPrevisto
-  const hoje = consumo * dados.hojeKwh
-  const ofertas = dados.ofertas.map((o) => ({ ...o, mensal: consumo * o.precoKwh, economia: hoje - consumo * o.precoKwh }))
-  const maisBarata = ofertas.reduce((a, b) => (b.mensal < a.mensal ? b : a))
+  const [consumo, setConsumo] = useState(() => Math.round(d.kwhPrevisto / 10) * 10)
+  const [filtros, setFiltros] = useState([])
+  const [abertaId, setAbertaId] = useState(null)
+
+  const hoje = contaNaEmpresa(consumo, dados.hoje)
+  const empresas = dados.empresas
+    .filter((e) => filtros.every((id) => FILTROS.find((f) => f.id === id).passa(e)))
+    .map((e) => ({ ...e, conta: contaNaEmpresa(consumo, e) }))
+    .sort((a, b) => a.conta - b.conta)
+  const maior = Math.max(hoje, ...empresas.map((e) => e.conta))
+  const melhor = empresas[0]
+
+  const alternar = (id) => setFiltros((lista) => (lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id]))
 
   return (
-    <Tela titulo="Comparar fornecedores" subtitulo="Fase 2 do Energia Aberta" voltar="mais">
-      <section className="relative overflow-hidden rounded-[1.75rem] p-5 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
-        <Lock aria-hidden="true" size={110} className="absolute -right-4 -bottom-5 opacity-15" />
-        <p className="text-sm font-black tracking-wide text-amarelo uppercase">Em breve</p>
-        <h2 className="mt-1 text-2xl leading-tight font-black">Disponível quando o mercado residencial abrir</h2>
-        <p className="relative mt-2 font-semibold text-white/85">
-          Hoje, quem mora em casa só pode comprar energia da distribuidora da sua região. A abertura para residências está prevista para novembro de 2028.
-        </p>
-      </section>
+    <Tela ampla titulo="Comparar fornecedores" subtitulo="Sua conta simulada em várias empresas (fictícias)" voltar="mais">
+      <p className="mb-4 flex items-start gap-2 rounded-2xl border-2 border-dashed border-laranja/70 p-3 font-semibold">
+        <Lock size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
+        Disponível quando o mercado residencial abrir (previsão: nov/2028). Empresas e preços são de exemplo.
+      </p>
 
-      <section className="cartao mt-4 grid grid-cols-2 gap-3">
-        <div>
-          <p className="text-sm font-bold text-suave">Seu consumo previsto</p>
-          <p className="text-2xl font-black">{kwh(consumo)}</p>
-          <p className="text-sm font-semibold text-suave">por mês (do seu painel)</p>
-        </div>
-        <div>
-          <p className="text-sm font-bold text-suave">Hoje, na distribuidora</p>
-          <p className="text-2xl font-black">{brl0(hoje)}</p>
-          <p className="text-sm font-semibold text-suave">{brl(dados.hojeKwh)} por kWh (exemplo)</p>
-        </div>
-      </section>
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.4fr]">
+        {/* painel de controle: consumo e filtros */}
+        <div className="space-y-4">
+          <section className="cartao">
+            <label htmlFor="consumo" className="text-sm font-bold text-suave">
+              Consumo por mês
+            </label>
+            <p className="text-3xl font-black">{kwh(consumo)}</p>
+            <input
+              id="consumo"
+              type="range"
+              min="100"
+              max="600"
+              step="10"
+              value={consumo}
+              onChange={(e) => setConsumo(Number(e.target.value))}
+              className="mt-2 w-full accent-[var(--marca)]"
+            />
+            <div className="flex justify-between text-xs font-bold text-suave">
+              <span>100 kWh</span>
+              <span>600 kWh</span>
+            </div>
+            <button onClick={() => setConsumo(Math.round(d.kwhPrevisto / 10) * 10)} className="mt-2 text-sm font-extrabold text-marca underline">
+              Usar o consumo do meu painel ({kwh(d.kwhPrevisto)})
+            </button>
+          </section>
 
-      <h2 className="mt-6 mb-3 text-xl font-black">3 ofertas de exemplo</h2>
-      <ul className="space-y-5">
-        {ofertas.map((o) => (
-          <li key={o.id} className={`cartao relative ${o.id === maisBarata.id ? 'border-[3px] border-ciano' : ''}`}>
-            {o.id === maisBarata.id && (
-              <span className="absolute -top-3.5 left-4 rounded-full bg-ciano px-3 py-0.5 text-sm font-black text-sobre-marca">Mais barata neste exemplo</span>
-            )}
-            <div className="flex items-center gap-3">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-fundo-2">
-                <Icone nome={o.icone} size={26} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-lg leading-tight font-black">{o.nome}</p>
-                <p className="text-sm font-bold text-suave">{o.origem}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-black tabular-nums">{brl0(o.mensal)}</p>
-                <p className="text-xs font-bold text-suave">por mês</p>
-              </div>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm font-extrabold">
-              <span className="rounded-xl bg-fundo-2 p-2">
-                {brl(o.precoKwh)}
-                <span className="block font-semibold text-suave">por kWh</span>
-              </span>
-              <span className="rounded-xl bg-fundo-2 p-2">
-                {o.fidelidadeMeses ? `${o.fidelidadeMeses} meses` : 'Nenhuma'}
-                <span className="block font-semibold text-suave">fidelidade</span>
-              </span>
-              <span className="rounded-xl bg-fundo-2 p-2">
-                {o.multaSaida ? 'Tem' : 'Não tem'}
-                <span className="block font-semibold text-suave">multa p/ sair</span>
-              </span>
-            </div>
-            <p className="mt-3 font-extrabold" style={{ color: iconeDaCor('var(--ciano)') }}>
-              Economia estimada: {brl0(o.economia)} por mês <span className="font-semibold text-suave">(exemplo, não garantida)</span>
+          <section className="cartao">
+            <p className="text-sm font-bold text-suave">Hoje, na distribuidora</p>
+            <p className="text-3xl font-black">
+              <NumeroAnimado valor={hoje} formatar={brl0} />
+              <span className="text-base font-bold text-suave"> por mês</span>
             </p>
-          </li>
-        ))}
-      </ul>
-
-      <section className="cartao mt-5 flex items-start gap-3 border-2 border-laranja bg-laranja/10">
-        <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
-        <div>
-          <h2 className="text-lg font-black">E se eu quiser voltar para a distribuidora?</h2>
-          <p className="font-semibold">
-            Regra de retorno ao mercado regulado: <b>a confirmar</b>. Antes de trocar, será importante saber se dá para voltar, em quanto tempo e com qual custo.
-          </p>
+            {melhor && melhor.conta < hoje && (
+              <p className="mt-3 flex items-start gap-2 rounded-2xl bg-ciano/10 p-3 font-semibold">
+                <Trophy size={20} aria-hidden="true" className="mt-0.5 shrink-0" style={{ color: iconeDaCor('var(--ciano)') }} />
+                <span>
+                  Na <b>{melhor.nome}</b>, a mesma casa pagaria <b>{brl0(hoje - melhor.conta)}</b> a menos por mês, cerca de <b>{brl0((hoje - melhor.conta) * 12)}</b> por ano (exemplo, não garantido).
+                </span>
+              </p>
+            )}
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtros">
+              {FILTROS.map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => alternar(f.id)}
+                  aria-pressed={filtros.includes(f.id)}
+                  className={`min-h-11 rounded-full border-2 px-3 text-sm font-bold ${filtros.includes(f.id) ? 'border-marca bg-marca text-sobre-marca' : 'border-borda'}`}
+                >
+                  {f.nome}
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
 
-      <section className="cartao mt-4">
-        <h2 className="text-xl font-black">O que olhar além do preço</h2>
-        <ul className="mt-2 space-y-1.5 font-semibold">
-          <li>⏳ Fidelidade: quanto tempo você fica preso ao contrato</li>
-          <li>💸 Multa: quanto custa sair antes do prazo</li>
-          <li>🌱 Origem: se a energia é solar, eólica ou mistura da rede</li>
-          <li>📈 Reajuste: como o preço muda com o tempo</li>
-          <li>📞 Atendimento: como resolver problemas</li>
-        </ul>
-      </section>
+        {/* ranking: a mesma conta em cada empresa */}
+        <section className="cartao">
+          <h2 className="text-xl font-black">A mesma conta em cada empresa</h2>
+          <p className="font-semibold text-suave">Da mais barata para a mais cara. Toque para ver as condições.</p>
+          <ul className="mt-4 space-y-3">
+            <li className="rounded-2xl bg-fundo-2 p-3">
+              <Linha nome={dados.hoje.nome} icone="UtilityPole" conta={hoje} largura={hoje / maior} cor="var(--g6)" />
+            </li>
+            {empresas.map((e, i) => (
+              <li key={e.id} className={`rounded-2xl border-2 ${i === 0 ? 'border-ciano' : 'border-transparent'}`}>
+                <button onClick={() => setAbertaId(abertaId === e.id ? null : e.id)} aria-expanded={abertaId === e.id} className="w-full p-3 text-left">
+                  <Linha nome={e.nome} icone={e.icone} conta={e.conta} largura={e.conta / maior} cor={i === 0 ? 'var(--ciano)' : 'var(--marca)'} diferenca={e.conta - hoje} />
+                </button>
+                {abertaId === e.id && (
+                  <div className="grid animate-entrar grid-cols-2 gap-2 px-3 pb-3 text-center text-sm font-extrabold sm:grid-cols-4">
+                    <Condicao valor={`${brl(e.precoKwh)}/kWh`} nome="preço" />
+                    <Condicao valor={e.taxaFixa ? brl(e.taxaFixa) : 'Sem taxa'} nome="taxa fixa/mês" />
+                    <Condicao valor={e.fidelidadeMeses ? `${e.fidelidadeMeses} meses${e.multaSaida ? ' + multa' : ''}` : 'Nenhuma'} nome="fidelidade" />
+                    <Condicao
+                      valor={
+                        <span className="inline-flex items-center gap-1">
+                          <Star size={14} fill="currentColor" aria-hidden="true" /> {num(e.atendimento, 1)}
+                        </span>
+                      }
+                      nome="atendimento"
+                    />
+                    <p className="col-span-2 text-left font-semibold text-suave sm:col-span-4">Origem: {e.origem} (exemplo)</p>
+                  </div>
+                )}
+              </li>
+            ))}
+            {!empresas.length && <li className="font-semibold text-suave">Nenhuma empresa com esses filtros.</li>}
+          </ul>
+          <p className="mt-3 text-sm font-semibold text-suave">Todas incluem bandeira e iluminação pública, iguais em todas as empresas.</p>
+        </section>
+      </div>
 
-      <button onClick={() => ir('interesse')} className="botao mt-5 w-full bg-marca text-lg text-sobre-marca">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <section className="cartao flex items-start gap-3 border-2 border-laranja bg-laranja/10">
+          <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
+          <div>
+            <h2 className="text-lg font-black">E se eu quiser voltar para a distribuidora?</h2>
+            <p className="font-semibold">
+              Regra de retorno ao mercado regulado: <b>a confirmar</b>. Antes de trocar, será importante saber se dá para voltar, em quanto tempo e com qual custo.
+            </p>
+          </div>
+        </section>
+        <section className="cartao">
+          <h2 className="text-xl font-black">O que olhar além do preço</h2>
+          <ul className="mt-2 space-y-2 font-semibold">
+            {CRITERIOS.map(({ Desenho, nome, texto }) => (
+              <li key={nome} className="flex items-start gap-2">
+                <Desenho size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-marca" />
+                <span>
+                  <b>{nome}:</b> {texto}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <button onClick={() => ir('interesse')} className="botao mt-5 w-full bg-marca text-lg text-sobre-marca lg:w-auto">
         Quero ser avisado quando abrir
       </button>
-      <p className="mt-3 text-sm font-semibold text-suave">Fornecedores e preços fictícios, só para mostrar a ideia.</p>
     </Tela>
+  )
+}
+
+function Linha({ nome, icone, conta, largura, cor, diferenca }) {
+  return (
+    <>
+      <span className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-cartao">
+          <Icone nome={icone} size={22} />
+        </span>
+        <span className="min-w-0 flex-1 font-extrabold">{nome}</span>
+        <span className="text-right">
+          <b className="block text-xl font-black tabular-nums">{brl0(conta)}</b>
+          {diferenca !== undefined && (
+            <span className="text-xs font-bold text-suave">{diferenca < 0 ? `${brl0(-diferenca)} a menos` : `${brl0(diferenca)} a mais`}</span>
+          )}
+        </span>
+      </span>
+      <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-borda/60">
+        <span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${largura * 100}%`, background: cor }} />
+      </span>
+    </>
+  )
+}
+
+function Condicao({ valor, nome }) {
+  return (
+    <span className="rounded-xl bg-fundo-2 p-2">
+      {valor}
+      <span className="block font-semibold text-suave">{nome}</span>
+    </span>
   )
 }

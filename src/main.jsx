@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/nunito' // fonte arredondada e amigável, guardada no próprio app (funciona offline)
+import '@fontsource-variable/nunito-sans' // fonte sóbria e fácil de ler, guardada no próprio app (funciona offline)
 import './index.css'
 import App from './App.jsx'
 import { Provedor } from './estado.jsx'

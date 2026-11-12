@@ -31,7 +31,7 @@ export default function Folha({ aberta, aoFechar, titulo, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="relative max-h-[88dvh] w-full max-w-xl animate-subir overflow-y-auto rounded-t-[1.75rem] bg-cartao p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl outline-none"
+        className="relative max-h-[88dvh] w-full max-w-xl animate-subir overflow-y-auto rounded-t-3xl bg-cartao p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl outline-none"
       >
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-borda" />
         <div className="mb-4 flex items-start justify-between gap-3">

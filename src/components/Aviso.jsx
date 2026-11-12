@@ -1,3 +1,4 @@
+import { Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Faisca from './Faisca.jsx'
 
@@ -13,9 +14,11 @@ export default function Aviso() {
           <div className="flex animate-choque items-start gap-3 rounded-3xl border-[3px] border-amarelo bg-cartao p-4 shadow-2xl">
             <Faisca humor={aviso.nivel === 'alto' ? 'surpreso' : 'feliz'} tamanho={46} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-black tracking-wide text-laranja uppercase">⚡ Alerta agora</p>
+              <p className="flex items-center gap-1 text-sm font-black tracking-wide text-laranja uppercase">
+                <Zap size={15} fill="currentColor" aria-hidden="true" /> Alerta agora
+              </p>
               <p className="text-xl leading-snug font-black">{aviso.titulo}</p>
-              <p className="mt-0.5 font-semibold text-suave">{aviso.humor}</p>
+              <p className="mt-0.5 font-semibold text-suave">{aviso.texto}</p>
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => {

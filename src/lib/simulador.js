@@ -12,8 +12,10 @@ export const MEDIA_CASAS_PARECIDAS = casa.mediaCasasParecidasKwh
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 export const nomeMes = (data) => MESES[data.getMonth()]
 
-// Cores dos gráficos, na ordem de quem mais gasta
-const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)', 'var(--g6)']
+// Cada aparelho tem sempre a mesma cor, mesmo quando o ranking muda (ex.: no dia de calor).
+// Só os 4 primeiros de casa.json têm cor própria; os demais ficam cinza e viram "Outros" nos gráficos.
+const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)']
+export const COR_OUTROS = 'var(--g6)'
 
 const soma = (lista) => lista.reduce((a, b) => a + b, 0)
 
@@ -90,24 +92,24 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
     return dia(data, calorDesde !== null && data >= calorDesde)
   })
 
-  // Por aparelho (previsão do mês), do que mais gasta para o que menos gasta
-  const porAparelho = aparelhos
-    .map((ap) => {
-      const kwhMes = soma(doMes.map((d) => d.porAparelho[ap.id]))
-      const kwhAnterior = soma(doMesAnterior.map((d) => d.porAparelho[ap.id]))
-      return {
-        ...ap,
-        kwhMes,
-        reais: kwhMes * TARIFA,
-        parte: kwhMes / kwhPrevisto,
-        variacao: kwhMes / kwhAnterior - 1,
-        kwhDiaMedio: kwhMes / diasNoMes,
-        ligado: ligadoAgora(ap, horaAgora),
-        serie: ultimos30.map((d) => ({ dia: `${d.data.getDate()}/${d.data.getMonth() + 1}`, kwh: d.porAparelho[ap.id] })),
-      }
-    })
-    .sort((a, b) => b.kwhMes - a.kwhMes)
-    .map((ap, i) => ({ ...ap, cor: CORES[Math.min(i, CORES.length - 1)] }))
+  // Por aparelho (previsão do mês), na ordem de casa.json
+  const todos = aparelhos.map((ap, i) => {
+    const kwhMes = soma(doMes.map((d) => d.porAparelho[ap.id]))
+    const kwhAnterior = soma(doMesAnterior.map((d) => d.porAparelho[ap.id]))
+    return {
+      ...ap,
+      cor: CORES[i] ?? COR_OUTROS,
+      kwhMes,
+      reais: kwhMes * TARIFA,
+      parte: kwhMes / kwhPrevisto,
+      variacao: kwhMes / kwhAnterior - 1,
+      kwhDiaMedio: kwhMes / diasNoMes,
+      ligado: ligadoAgora(ap, horaAgora),
+      serie: ultimos30.map((d) => ({ dia: `${d.data.getDate()}/${d.data.getMonth() + 1}`, kwh: d.porAparelho[ap.id] })),
+    }
+  })
+  // ...e do que mais gasta para o que menos gasta
+  const porAparelho = [...todos].sort((a, b) => b.kwhMes - a.kwhMes)
 
   // Por cômodo (a iluminação da casa toda é dividida entre os cômodos)
   const porComodo = comodos.map((c) => {
@@ -187,6 +189,7 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
     ultimos30,
     semana: ultimos30.slice(-7),
     porAparelho,
+    principais: todos.slice(0, CORES.length), // os aparelhos com cor própria, sempre na mesma ordem
     porComodo,
     mapaCalor,
     diaTipico,

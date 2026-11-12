@@ -21,7 +21,7 @@ export default function Topo() {
 
   return (
     <header className="sticky top-0 z-40 bg-fundo/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-xl items-center gap-2 px-3 py-1.5">
+      <div className="mx-auto flex max-w-xl items-center gap-2 px-3 py-1.5 md:max-w-6xl md:px-8">
         <button onClick={tocarLogo} aria-label="Energia Aberta: ir para o início" className="flex items-center gap-2 rounded-2xl p-1 select-none">
           <Logo tamanho={46} />
           <span className="text-left text-[1.3rem] leading-[1.05] font-black text-[var(--logo-porta)] dark:text-texto">

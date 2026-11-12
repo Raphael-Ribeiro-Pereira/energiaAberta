@@ -26,7 +26,7 @@ export default function Faisca({ humor = 'feliz', tamanho = 56, parado = false, 
       {humor === 'calor' && (
         <>
           <path d="M22 35 q 2.5 -2.5 5 0 t 5 0" fill="none" stroke="#1E2226" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M42 12 q 3.5 5 0 7.5 q -3.5 -2.5 0 -7.5 z" fill="#5BC0DE" />
+          <path className="animate-suor" d="M42 12 q 3.5 5 0 7.5 q -3.5 -2.5 0 -7.5 z" fill="#5BC0DE" />
         </>
       )}
     </svg>

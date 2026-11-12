@@ -9,7 +9,7 @@ import modelos from './data/alertas.json'
 const Contexto = createContext(null)
 export const useApp = () => useContext(Contexto)
 
-// Lê a tela do endereço: "#/caminho/dinheiro" → { tela: 'caminho', sub: 'dinheiro' }
+// Lê a tela do endereço: "#/sensor" → { tela: "sensor", sub: "" }
 function lerEndereco() {
   const [tela, sub = ''] = location.hash.replace(/^#\/?/, '').split('/')
   return { tela: tela || 'inicio', sub }
@@ -24,6 +24,9 @@ export function Provedor({ children }) {
   const [textoGrande, setTextoGrande] = useState(() => ler('textoGrande', false))
   const [sensor, setSensor] = useState(() => ler('sensor', false))
   const [interesses, setInteresses] = useState(() => ler('interesses', []))
+  // Conta do protótipo: só nome e e-mail, salvos neste aparelho. A senha nunca é guardada.
+  const [usuario, setUsuario] = useState(() => ler('usuario', null))
+  const [tutorial, setTutorial] = useState(false)
   const [calor, setCalor] = useState(false)
   const [alertas, setAlertas] = useState(alertasIniciais)
   const [aviso, setAviso] = useState(null) // o alerta que aparece no topo da tela
@@ -58,6 +61,9 @@ export function Provedor({ children }) {
   useEffect(() => {
     salvar('sensor', sensor)
   }, [sensor])
+  useEffect(() => {
+    salvar('usuario', usuario)
+  }, [usuario])
   useEffect(() => {
     salvar('interesses', interesses)
   }, [interesses])
@@ -105,6 +111,8 @@ export function Provedor({ children }) {
   // Volta tudo ao começo (apaga também os interessados salvos neste aparelho)
   const resetar = () => {
     limparTudo()
+    setUsuario(null)
+    setTutorial(false)
     setTema(temaDoSistema())
     setModo(null)
     setTextoGrande(false)
@@ -126,6 +134,16 @@ export function Provedor({ children }) {
     setTema,
     modo,
     setModo,
+    usuario,
+    // novo = true: conta recém-criada, então começa pelo tutorial
+    entrar: (conta, novo) => {
+      setUsuario(conta)
+      setTutorial(novo)
+      ir('inicio', true)
+    },
+    sair: () => setUsuario(null),
+    tutorial,
+    setTutorial,
     textoGrande,
     setTextoGrande,
     sensor,

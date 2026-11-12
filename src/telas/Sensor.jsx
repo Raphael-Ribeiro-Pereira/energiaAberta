@@ -62,9 +62,11 @@ function OQueE() {
         reconhecer cada aparelho pelo "jeito" que ele consome (isso ainda precisa ser validado).
       </p>
       <ul className="space-y-1.5 font-bold">
-        <li>✅ Não precisa trocar a fiação</li>
-        <li>✅ Não precisa mexer em cada tomada</li>
-        <li>✅ Instalado uma vez só, por um eletricista</li>
+        {['Não precisa trocar a fiação', 'Não precisa mexer em cada tomada', 'Instalado uma vez só, por um eletricista'].map((texto) => (
+          <li key={texto} className="flex items-start gap-2">
+            <Check size={20} strokeWidth={3} aria-hidden="true" className="mt-0.5 shrink-0 text-ciano" /> {texto}
+          </li>
+        ))}
       </ul>
     </section>
   )
@@ -185,7 +187,7 @@ function Conectar() {
   }, [fase, setSensor])
 
   function escolher(nome) {
-    if (nome.includes('5G')) return setErro('Esse sensor usa a rede 2,4 GHz. Escolha a outra rede da casa. 😉')
+    if (nome.includes('5G')) return setErro('Esse sensor usa a rede 2,4 GHz. Escolha a outra rede da casa.')
     setErro('')
     setRede(nome)
     setFase('conectando')
@@ -213,7 +215,7 @@ function Conectar() {
             </>
           ) : (
             <p className="text-lg font-bold" role="status">
-              Procurando o sensor… ele é meio tímido 👀
+              Procurando o sensor…
             </p>
           )}
         </>
@@ -259,7 +261,7 @@ function Conectar() {
               <Check size={24} strokeWidth={3} aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-3 text-3xl font-black">Sensor conectado! ⚡</p>
+          <p className="mt-3 text-3xl font-black">Sensor conectado</p>
           <p className="font-semibold text-suave">(simulação) Agora o app receberia as medições em tempo real.</p>
           <button onClick={() => ir('inicio')} className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
             Ver meu painel

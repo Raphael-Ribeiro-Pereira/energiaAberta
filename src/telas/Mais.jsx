@@ -1,4 +1,4 @@
-import { Bell, ChartColumn, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
+import { Bell, ChartColumn, GraduationCap, LogOut, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Tela from '../components/Tela.jsx'
 import Segmentos from '../components/Segmentos.jsx'
@@ -8,18 +8,31 @@ import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
 
 // Menu "Mais": atalhos para as outras telas + ajustes (modo, tema, texto maior)
 export default function Mais() {
-  const { ir, naoLidos, modo, setModo, tema, setTema, textoGrande, setTextoGrande } = useApp()
+  const { ir, naoLidos, modo, setModo, tema, setTema, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
   const atalhos = [
     { id: 'caminho', nome: 'Caminho da energia', texto: 'De onde vem e pra onde vai o R$', Icone: Route, cor: 'var(--ciano)' },
     { id: 'alertas', nome: 'Alertas', texto: naoLidos ? `${naoLidos} novo(s)` : 'Avisos de consumo', Icone: Bell, cor: 'var(--laranja)' },
-    { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Em breve', Icone: Scale, cor: 'var(--marca)' },
+    { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Sua conta em várias empresas', Icone: Scale, cor: 'var(--marca)' },
     { id: 'sensor', nome: 'Conectar sensor', texto: 'Como instalar', Icone: Radar, cor: 'var(--amarelo)' },
-    { id: 'interesse', nome: 'Quero usar o app', texto: 'Deixe seu contato para testar', Icone: Users, cor: 'var(--bege-escuro)', largo: true },
+    { id: 'interesse', nome: 'Quero usar o app', texto: 'Deixe seu contato para testar', Icone: Users, cor: 'var(--g6)', largo: true },
   ]
 
   return (
     <Tela titulo="Mais">
-      <div className="grid grid-cols-2 gap-3">
+      <section className="cartao mb-5 flex flex-wrap items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-marca text-xl font-black text-sobre-marca">{usuario.nome[0].toUpperCase()}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-extrabold">{usuario.nome}</span>
+          <span className="block truncate text-sm font-semibold text-suave">{usuario.email || 'Conhecendo o app sem conta'}</span>
+        </span>
+        <button onClick={() => setTutorial(true)} className="botao min-h-11 bg-fundo-2 px-4 text-sm">
+          <GraduationCap size={18} aria-hidden="true" /> Ver tutorial
+        </button>
+        <button onClick={sair} className="botao min-h-11 border-2 border-borda px-4 text-sm text-suave">
+          <LogOut size={18} aria-hidden="true" /> Sair
+        </button>
+      </section>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {atalhos.map((a) => (
           <button key={a.id} onClick={() => ir(a.id)} className={`cartao flex flex-col items-start gap-2 text-left ${a.largo ? 'col-span-2' : ''}`}>
             <span className="grid size-12 place-items-center rounded-2xl" style={{ background: fundoDaCor(a.cor), color: iconeDaCor(a.cor) }}>

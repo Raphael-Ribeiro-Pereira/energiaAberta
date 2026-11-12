@@ -9,7 +9,11 @@ export const iconeDaCor = (cor) => `color-mix(in srgb, ${cor} 70%, var(--texto))
 export default function LinhaAparelho({ ap, aoTocar, mostrarKwh = false }) {
   return (
     <button onClick={aoTocar} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-fundo-2 active:bg-fundo-2">
-      <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl" style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor) }}>
+      {/* "vivo": o desenho do aparelho se mexe (sem parar, se ele está ligado agora) */}
+      <span
+        className="vivo relative grid size-14 shrink-0 place-items-center rounded-2xl"
+        style={{ background: fundoDaCor(ap.cor), color: iconeDaCor(ap.cor), '--vezes': ap.ligado ? 'infinite' : undefined }}
+      >
         <Icone nome={ap.icone} size={28} />
         {ap.ligado && <span className="absolute -top-1 -right-1 size-4 animate-pulsar rounded-full border-2 border-cartao bg-amarelo" />}
       </span>

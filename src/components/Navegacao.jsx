@@ -1,21 +1,26 @@
-import { House, LayoutGrid, Menu, Plug, ReceiptText } from 'lucide-react'
+import { House, LayoutGrid, Menu, ReceiptText, Route } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 
-// Barra de baixo, com 5 abas de ícone + nome (padrão de apps como Nubank, WhatsApp e iFood)
+// Celular: barra de baixo com 5 abas (padrão Nubank, WhatsApp, iFood).
+// PC (tela larga): a mesma barra vira um menu lateral à esquerda.
 const abas = [
   { id: 'inicio', nome: 'Início', Icone: House },
-  { id: 'aparelhos', nome: 'Aparelhos', Icone: Plug },
   { id: 'comodos', nome: 'Cômodos', Icone: LayoutGrid },
+  { id: 'caminho', nome: 'Energia', Icone: Route },
   { id: 'conta', nome: 'Conta', Icone: ReceiptText },
   { id: 'mais', nome: 'Mais', Icone: Menu },
 ]
 
 export default function Navegacao() {
   const { tela, ir } = useApp()
-  const ativa = abas.some((a) => a.id === tela) ? tela : 'mais' // telas extras acendem a aba "Mais"
+  const atual = tela === 'aparelhos' ? 'comodos' : tela
+  const ativa = abas.some((a) => a.id === atual) ? atual : 'mais' // telas extras acendem a aba "Mais"
   return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-40 border-t border-borda bg-cartao/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+    <nav
+      aria-label="Navegação principal"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-borda bg-cartao/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:inset-y-0 md:right-auto md:w-24 md:border-t-0 md:border-r md:pb-0"
+    >
+      <ul className="mx-auto grid max-w-xl grid-cols-5 md:max-w-none md:grid-cols-1 md:gap-2 md:pt-24">
         {abas.map(({ id, nome, Icone }) => {
           const ativo = ativa === id
           return (

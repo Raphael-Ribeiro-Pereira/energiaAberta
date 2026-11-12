@@ -5,7 +5,8 @@ import { useApp } from '../estado.jsx'
 export default function Tela({ titulo, subtitulo, voltar, extra, ampla = false, children }) {
   const { ir } = useApp()
   return (
-    <main className={`mx-auto ${ampla ? 'max-w-5xl' : 'max-w-xl'} animate-entrar px-4 pt-4 pb-32`}>
+    // ampla: telas que no PC usam duas colunas
+    <main className={`mx-auto ${ampla ? 'max-w-xl md:max-w-6xl' : 'max-w-xl md:max-w-3xl'} animate-entrar px-4 pt-4 pb-32 md:px-8 md:pt-6 md:pb-12`}>
       {voltar && (
         <button
           onClick={() => (history.length > 1 ? history.back() : ir(voltar))}

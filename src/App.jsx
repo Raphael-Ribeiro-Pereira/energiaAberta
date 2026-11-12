@@ -6,7 +6,8 @@ import Aviso from './components/Aviso.jsx'
 import BoasVindas from './telas/BoasVindas.jsx'
 import ModoDemo from './telas/ModoDemo.jsx'
 import Inicio from './telas/Inicio.jsx'
-import Aparelhos from './telas/Aparelhos.jsx'
+import Entrar from './telas/Entrar.jsx'
+import Tutorial from './telas/Tutorial.jsx'
 import Comodos from './telas/Comodos.jsx'
 import Conta from './telas/Conta.jsx'
 import Mais from './telas/Mais.jsx'
@@ -19,7 +20,7 @@ import Interesse from './telas/Interesse.jsx'
 // Cada endereço (#/nome) abre uma tela
 const telas = {
   inicio: Inicio,
-  aparelhos: Aparelhos,
+  aparelhos: Comodos, // os aparelhos agora ficam dentro de Cômodos
   comodos: Comodos,
   conta: Conta,
   mais: Mais,
@@ -31,7 +32,7 @@ const telas = {
 }
 
 export default function App() {
-  const { tela, modo } = useApp()
+  const { tela, modo, usuario, tutorial } = useApp()
   const TelaAtual = telas[tela] ?? Inicio
 
   // Ao trocar de tela, volta para o topo
@@ -39,14 +40,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [tela])
 
+  // Ordem da primeira vez: entrar/cadastrar → tutorial → escolher Simples ou Completo
+  if (!usuario) return <Entrar />
   return (
     <>
-      <Topo />
-      <TelaAtual key={tela} />
+      {/* no PC, abre espaço para o menu lateral */}
+      <div className="md:pl-24">
+        <Topo />
+        <TelaAtual key={tela} />
+      </div>
       <Navegacao />
       <Aviso />
       <ModoDemo />
-      {modo === null && <BoasVindas />}
+      {tutorial ? <Tutorial /> : modo === null && <BoasVindas />}
     </>
   )
 }
