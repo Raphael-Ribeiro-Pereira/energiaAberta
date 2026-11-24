@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useApp } from './estado.jsx'
 import Topo from './components/Topo.jsx'
 import Navegacao from './components/Navegacao.jsx'
-import Aviso from './components/Aviso.jsx'
 import BoasVindas from './telas/BoasVindas.jsx'
 import ModoDemo from './telas/ModoDemo.jsx'
 import Inicio from './telas/Inicio.jsx'
@@ -11,7 +10,6 @@ import Tutorial from './telas/Tutorial.jsx'
 import Comodos from './telas/Comodos.jsx'
 import Conta from './telas/Conta.jsx'
 import Mais from './telas/Mais.jsx'
-import Alertas from './telas/Alertas.jsx'
 import Caminho from './telas/Caminho.jsx'
 import Comparador from './telas/Comparador.jsx'
 import Empresas from './telas/Empresas.jsx'
@@ -25,7 +23,6 @@ const telas = {
   comodos: Comodos,
   conta: Conta,
   mais: Mais,
-  alertas: Alertas,
   caminho: Caminho,
   comparador: Comparador,
   empresas: Empresas,
@@ -52,7 +49,6 @@ export default function App() {
         <TelaAtual key={tela} />
       </div>
       <Navegacao />
-      <Aviso />
       <ModoDemo />
       {tutorial ? <Tutorial /> : modo === null && <BoasVindas />}
     </>

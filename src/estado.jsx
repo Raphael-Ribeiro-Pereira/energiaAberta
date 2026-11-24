@@ -1,10 +1,8 @@
-// Estado global do app: tela atual, tema, modo, alertas, dados simulados...
+// Estado global do app: tela atual, tema, modo, dados simulados...
 // Fica em memória; só as preferências são salvas no navegador.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { ler, limparTudo, salvar } from './lib/armazenamento'
-import { aparelhos, calcular, TARIFA } from './lib/simulador'
-import { brl } from './lib/formato'
-import modelos from './data/alertas.json'
+import { calcular } from './lib/simulador'
 
 const Contexto = createContext(null)
 export const useApp = () => useContext(Contexto)
@@ -15,7 +13,6 @@ function lerEndereco() {
   return { tela: tela || 'inicio', sub }
 }
 const temaDoSistema = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
-const alertasIniciais = () => modelos.historico.map((a) => ({ ...a, novo: false }))
 
 export function Provedor({ children }) {
   const [endereco, setEndereco] = useState(lerEndereco)
@@ -28,10 +25,7 @@ export function Provedor({ children }) {
   const [usuario, setUsuario] = useState(() => ler('usuario', null))
   const [tutorial, setTutorial] = useState(false)
   const [calor, setCalor] = useState(false)
-  const [alertas, setAlertas] = useState(alertasIniciais)
-  const [aviso, setAviso] = useState(null) // o alerta que aparece no topo da tela
   const [demoAberto, setDemoAberto] = useState(false)
-  const proximoAlerta = useRef(0)
 
   // Navegação pelo "#" do endereço: assim o botão Voltar do celular funciona
   useEffect(() => {
@@ -72,41 +66,7 @@ export function Provedor({ children }) {
   const dados = useMemo(() => calcular({ calor }), [calor])
   const dadosSemCalor = useMemo(() => calcular(), [])
 
-  // ----- Alertas -----
-  const mostrarAlerta = useCallback((modelo) => {
-    const alerta = { ...modelo, id: 'a' + Date.now(), quando: 'agora', novo: true }
-    setAlertas((lista) => [alerta, ...lista])
-    setAviso(alerta)
-  }, [])
-
-  // "Simular alerta agora": usa os modelos de data/alertas.json, um de cada vez
-  const simularAlerta = useCallback(() => {
-    const modelo = modelos.aoVivo[proximoAlerta.current++ % modelos.aoVivo.length]
-    const ap = aparelhos.find((a) => a.id === modelo.aparelho)
-    const custo = ap && modelo.minutos ? brl((ap.potenciaW / 1000) * (modelo.minutos / 60) * TARIFA) : ''
-    mostrarAlerta({ ...modelo, texto: modelo.texto.replace('{custo}', custo) })
-  }, [mostrarAlerta])
-
-  // O aviso some sozinho depois de 7 segundos, menos o importante: esse fica até a pessoa fechar
-  useEffect(() => {
-    if (!aviso || aviso.nivel === 'alto') return
-    const t = setTimeout(() => setAviso(null), 7000)
-    return () => clearTimeout(t)
-  }, [aviso])
-
-  const marcarLidos = useCallback(() => setAlertas((lista) => lista.map((a) => ({ ...a, novo: false }))), [])
-
-  // Ao sair da tela de alertas, eles contam como lidos
-  const telaAnterior = useRef(endereco.tela)
-  useEffect(() => {
-    if (telaAnterior.current === 'alertas' && endereco.tela !== 'alertas') marcarLidos()
-    telaAnterior.current = endereco.tela
-  }, [endereco.tela, marcarLidos])
-
-  const alternarCalor = () => {
-    if (!calor) mostrarAlerta(modelos.calor)
-    setCalor(!calor)
-  }
+  const alternarCalor = () => setCalor(!calor)
 
   // Volta tudo ao começo (apaga também os interessados salvos neste aparelho)
   const resetar = () => {
@@ -119,10 +79,7 @@ export function Provedor({ children }) {
     setSensor(false)
     setInteresses([])
     setCalor(false)
-    setAlertas(alertasIniciais())
-    setAviso(null)
     setDemoAberto(false)
-    proximoAlerta.current = 0
     ir('inicio')
   }
 
@@ -154,11 +111,6 @@ export function Provedor({ children }) {
     alternarCalor,
     dados,
     dadosSemCalor,
-    alertas,
-    naoLidos: alertas.filter((a) => a.novo).length,
-    simularAlerta,
-    aviso,
-    fecharAviso: () => setAviso(null),
     demoAberto,
     abrirDemo: () => setDemoAberto(true),
     fecharDemo: () => setDemoAberto(false),

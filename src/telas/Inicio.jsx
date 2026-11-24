@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CalendarDays, ChevronRight, CircleCheckBig, Clock, Flag, Flame, Lightbulb, Moon, Plug, Radar, Route, Scale, Sun, TrendingDown, TrendingUp, TriangleAlert, Zap } from 'lucide-react'
+import { CalendarDays, ChevronRight, Clock, Flag, Lightbulb, Moon, Plug, Radar, Route, Scale, Sun, TrendingDown, TrendingUp, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { COR_OUTROS, MEDIA_CASAS_PARECIDAS, TARIFA } from '../lib/simulador'
 import { brl, brl0, DIAS_SEMANA, kwh, num, pct } from '../lib/formato'
@@ -43,13 +43,12 @@ export default function Inicio() {
       <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-4">
           <Destaque />
-          {calor && <AvisoCalor />}
-          <Situacao />
+          {calor && <CartaoCalor />}
           <Atalhos />
         </div>
         <div className="space-y-4">
           <DicaDaSemana />
-          {modo === 'completo' ? <PainelCompleto /> : <PainelSimples abrir={setAbertoId} />}
+          {modo === 'completo' ? <PainelCompleto abrir={setAbertoId} /> : <PainelSimples abrir={setAbertoId} />}
         </div>
       </div>
       <Folha aberta={!!aberto} aoFechar={() => setAbertoId(null)} titulo={aberto?.nomeCompleto ?? aberto?.nome}>
@@ -109,7 +108,7 @@ function Destaque() {
   )
 }
 
-function AvisoCalor() {
+function CartaoCalor() {
   const { dados: d, dadosSemCalor } = useApp()
   return (
     <section className="cartao flex items-center gap-3 border-2 border-laranja bg-laranja/10">
@@ -122,52 +121,30 @@ function AvisoCalor() {
   )
 }
 
-// "Semáforo" da conta: cor + ícone + frase (nunca só a cor)
-const SITUACOES = {
-  bom: { humor: 'feliz', cor: 'var(--ciano)', Icone: CircleCheckBig, titulo: 'Tudo sob controle' },
-  atencao: { humor: 'surpreso', cor: 'var(--amarelo)', Icone: TriangleAlert, titulo: 'Atenção: a conta está subindo' },
-  alto: { humor: 'calor', cor: 'var(--laranja)', Icone: Flame, titulo: 'Conta bem acima do mês passado' },
-}
-function Situacao() {
-  const { dados: d } = useApp()
-  const s = SITUACOES[d.status]
-  const [primeiro, segundo] = d.porAparelho
-  const frase = {
-    bom: `Você está gastando menos que em ${d.mesAnteriorNome}.`,
-    atencao: `Quem mais pesa: ${primeiro.nome.toLowerCase()} e ${segundo.nome.toLowerCase()}.`,
-    alto: `A previsão é pagar ${brl0(d.reaisPrevisto - d.reaisMesAnterior)} a mais que em ${d.mesAnteriorNome}. Quem mais pesa: ${primeiro.nome.toLowerCase()}.`,
-  }[d.status]
+// ---------- Modo simples ----------
+function PainelSimples({ abrir }) {
   return (
-    <section className="cartao flex items-center gap-3 border-l-8" style={{ borderLeftColor: s.cor, background: `color-mix(in srgb, ${s.cor} 9%, var(--cartao))` }}>
-      <Faisca humor={s.humor} tamanho={48} />
-      <div>
-        <p className="flex items-center gap-1.5 text-lg font-black">
-          <s.Icone size={22} aria-hidden="true" style={{ color: iconeDaCor(s.cor) }} /> {s.titulo}
-        </p>
-        <p className="font-semibold text-suave">{frase}</p>
-      </div>
-    </section>
+    <>
+      <QuemMaisPesa abrir={abrir} />
+      <Semana />
+    </>
   )
 }
 
-// ---------- Modo simples ----------
-function PainelSimples({ abrir }) {
-  const { dados: d, ir } = useApp()
+function QuemMaisPesa({ abrir }) {
+  const { dados: d } = useApp()
   return (
-    <>
-      <section className="cartao">
-        <h2 className="text-xl font-black">Quem mais pesa na conta</h2>
-        <ul className="mt-2 space-y-1">
-          {d.porAparelho.slice(0, 3).map((ap) => (
-            <li key={ap.id}>
-              <LinhaAparelho ap={ap} aoTocar={() => abrir(ap.id)} />
-            </li>
-          ))}
-        </ul>
-        <VerComodos />
-      </section>
-      <Semana />
-    </>
+    <section className="cartao">
+      <h2 className="text-xl font-black">Quem mais pesa na conta</h2>
+      <ul className="mt-2 space-y-1">
+        {d.porAparelho.slice(0, 3).map((ap) => (
+          <li key={ap.id}>
+            <LinhaAparelho ap={ap} aoTocar={() => abrir(ap.id)} />
+          </li>
+        ))}
+      </ul>
+      <VerComodos />
+    </section>
   )
 }
 
@@ -198,7 +175,7 @@ function Semana() {
 
 // ---------- Modo completo ----------
 // Os gráficos por aparelho ficam em Cômodos; aqui fica a visão da casa toda
-function PainelCompleto() {
+function PainelCompleto({ abrir }) {
   const { dados: d } = useApp()
   return (
     <>
@@ -211,11 +188,7 @@ function PainelCompleto() {
       <Comparativo />
       <MapaCalor />
       <CasasParecidas />
-      <section className="cartao">
-        <h2 className="text-xl font-black">Aparelho por aparelho</h2>
-        <p className="font-semibold text-suave">Gráficos, tabela e detalhes de cada aparelho estão em Cômodos.</p>
-        <VerComodos />
-      </section>
+      <QuemMaisPesa abrir={abrir} />
     </>
   )
 }

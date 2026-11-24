@@ -1,4 +1,4 @@
-import { Bell, ChartColumn, GraduationCap, LogOut, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
+import { ChartColumn, GraduationCap, LogOut, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Tela from '../components/Tela.jsx'
 import Segmentos from '../components/Segmentos.jsx'
@@ -8,10 +8,9 @@ import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
 
 // Menu "Mais": atalhos para as outras telas + ajustes (modo, tema, texto maior)
 export default function Mais() {
-  const { ir, naoLidos, modo, setModo, tema, setTema, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
+  const { ir, modo, setModo, tema, setTema, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
   const atalhos = [
     { id: 'caminho', nome: 'Caminho da energia', texto: 'De onde vem e pra onde vai o R$', Icone: Route, cor: 'var(--ciano)' },
-    { id: 'alertas', nome: 'Alertas', texto: naoLidos ? `${naoLidos} novo(s)` : 'Avisos de consumo', Icone: Bell, cor: 'var(--laranja)' },
     { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Sua conta em várias empresas', Icone: Scale, cor: 'var(--marca)' },
     { id: 'sensor', nome: 'Conectar sensor', texto: 'Como instalar', Icone: Radar, cor: 'var(--amarelo)' },
     { id: 'interesse', nome: 'Quero usar o app', texto: 'Deixe seu contato para testar', Icone: Users, cor: 'var(--g6)', largo: true },

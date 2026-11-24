@@ -4,7 +4,7 @@ import { useApp } from '../estado.jsx'
 import Tela from '../components/Tela.jsx'
 import Faisca from '../components/Faisca.jsx'
 
-const TEMAS = ['Gasto por aparelho', 'Alertas', 'Conta explicada', 'Comparar fornecedores', 'Caminho da energia']
+const TEMAS = ['Gasto por aparelho', 'Conta explicada', 'Comparar fornecedores', 'Caminho da energia']
 
 // Teste de demanda: guarda nome e e-mail SÓ neste aparelho. Nada é enviado para lugar nenhum.
 export default function Interesse() {

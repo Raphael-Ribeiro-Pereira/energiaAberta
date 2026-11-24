@@ -168,7 +168,7 @@ export default function Comparador() {
       </div>
 
       <button onClick={() => ir('interesse')} className="botao mt-5 w-full bg-marca text-lg text-sobre-marca lg:w-auto">
-        Quero ser avisado quando abrir
+        Quero testar quando abrir
       </button>
     </Tela>
   )

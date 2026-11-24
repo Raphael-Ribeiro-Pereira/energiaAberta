@@ -2,11 +2,11 @@
 
 ![Logo do Energia Aberta](public/logo.png)
 
-Painel de consumo de energia **por aparelho e por cômodo**, com alertas, conta de luz explicada em palavras simples, o caminho da energia (da usina até a tomada) e um comparador de fornecedores para quando o mercado residencial abrir (previsão: nov/2028).
+Painel de consumo de energia **por aparelho e por cômodo**, com conta de luz explicada em palavras simples, o caminho da energia (da usina até a tomada) e um comparador de fornecedores para quando o mercado residencial abrir (previsão: nov/2028).
 
 Projeto da disciplina **Inovações para Engenharia (UFABC) · Grupo 2**. Serve para mostrar a ideia e testar a proposta de valor. **Não é produto final.**
 
-> ⚠️ **Todos os dados são simulados.** Tarifas, ofertas, fornecedores, alertas e medições são fictícios e aparecem rotulados como exemplo. A regra de retorno ao mercado regulado está marcada como **"a confirmar"**.
+> ⚠️ **Todos os dados são simulados.** Tarifas, ofertas, fornecedores e medições são fictícios e aparecem rotulados como exemplo. A regra de retorno ao mercado regulado está marcada como **"a confirmar"**.
 
 ---
 
@@ -80,8 +80,7 @@ npx serve dist
 
 | Botão | O que faz |
 |---|---|
-| ☀️ Simular dia de calor | Ar-condicionado dispara, a previsão da conta sobe e chega um alerta |
-| ⚡ Disparar alerta | Mostra um alerta ao vivo (relâmpago na tela + aviso que treme) |
+| ☀️ Simular dia de calor | Ar-condicionado dispara, a previsão da conta sobe |
 | 📊 Simples/Completo | Troca o jeito de ver o painel |
 | 🌗 Tema claro/escuro | Mesma coisa que o interruptor do topo |
 | 📡 Sensor | Marca o sensor como conectado/desconectado |
@@ -94,7 +93,7 @@ npx serve dist
 |---|---|---|---|
 | 0:00 | Entrar | Toque em **Só quero conhecer o app** (ou crie uma conta), passe o tutorial e escolha **Simples** | "Quem aqui entende a sua conta de luz? A ideia é abrir essa caixa-preta." |
 | 0:20 | Início | Previsão (R$ 272, +11%), "quem mais pesa". Toque no **chuveiro** | "Um banho de 10 minutos custa R$ 0,92. A pessoa vê onde está o dinheiro." |
-| 0:50 | Modo demo | 3 toques no logo → **Simular dia de calor** | "Um dia de calor e a previsão pula pra R$ 362. O app avisa *antes* da conta chegar." |
+| 0:50 | Modo demo | 3 toques no logo → **Simular dia de calor** | "Um dia de calor e a previsão pula pra R$ 362. Dá para ver isso *antes* da conta chegar." |
 | 1:15 | Cômodos | O quarto vira o vilão (ventilador girando). Ao lado, a lista de aparelhos | "Dá pra ver a casa por cômodo, como no app de casa inteligente." |
 | 1:35 | Conta | Ligue **"Mostrar todas as explicações"**. Depois, "Para onde vai o seu dinheiro?" → **Seguir o dinheiro** | "Cada linha da conta em português claro. E o dinheiro: geração, transmissão, distribuidora, impostos." |
 | 2:05 | Energia | O mapa já mostra a sua distribuidora (Itaipu + solares). Toque em ▶ **Seguir o dinheiro**: a moedinha para em cada barreira e mostra quanto ficou ali | "A energia se mistura na rede, mas dá pra entender de onde ela pode vir. E a conta vai somando a cada etapa, até a casa acender." |
@@ -134,9 +133,8 @@ Pessoas de todas as idades e classes sociais vão usar, então o app copia padr�
 |---|---|---|
 | Número grande em destaque no topo | Apps de banco (Nubank, Mercado Pago) | Previsão da conta no Início |
 | Barra de baixo com ícone + nome | WhatsApp, Nubank, iFood | Navegação |
-| Sininho com bolinha de contagem | Instagram, apps de banco | Alertas |
 | Painel que sobe de baixo | Google Maps, iFood | Detalhes de aparelho, explicações |
-| Mascote que reage, só em momentos-chave | Duolingo, Octopus Energy | Faísca: boas-vindas, alertas, dia de calor |
+| Mascote que reage, só em momentos-chave | Duolingo, Octopus Energy | Faísca: boas-vindas, dia de calor |
 | Escolher o nível no começo | Duolingo | Modo Simples × Completo |
 | Casa por cômodos | Google Home, Apple Casa | Tela Cômodos |
 | Rota no mapa + etapas da entrega | Google Maps, iFood | Caminho da energia |
@@ -161,7 +159,6 @@ Outras decisões:
 src/
 ├─ data/          ← TODOS os dados fictícios (mude aqui!)
 │  ├─ casa.json      aparelhos, cômodos, tarifa de exemplo
-│  ├─ alertas.json   alertas simulados (título, texto e o que fazer)
 │  ├─ fatura.json    conta fictícia + explicações
 │  ├─ rota.json      fontes de energia (com a posição no mapa) e divisão do dinheiro
 │  ├─ mapa-brasil.json  contorno dos estados (malha do IBGE)
@@ -174,7 +171,7 @@ src/
 │  └─ armazenamento.js  salva preferências no navegador
 ├─ components/    peças reutilizáveis (logo, Faísca, mapa da energia, painel de baixo...)
 ├─ telas/         uma tela por arquivo
-├─ estado.jsx     estado global (tema, modo, alertas, navegação)
+├─ estado.jsx     estado global (tema, modo, navegação)
 └─ App.jsx        liga as telas aos endereços (#/inicio, #/conta...)
 scripts/
 ├─ qr.js          QR code no terminal

@@ -4,7 +4,7 @@
     { "nome": "Senha do Wi-Fi à mão", "detalhe": "Costuma estar na etiqueta embaixo do roteador. Tire uma foto dela.", "icone": "Lock" },
     { "nome": "Wi-Fi chegando no quadro", "detalhe": "O medidor usa a rede 2,4 GHz. O eletricista testa o sinal perto do quadro.", "icone": "Radar" },
     { "nome": "Caminho livre até o quadro", "detalhe": "Tire móveis e objetos da frente do quadro de luz.", "icone": "House" },
-    { "nome": "Um tempo sem luz", "detalhe": "Guarde remédios da geladeira numa caixa com gelo. Se alguém usa aparelho de saúde na tomada, avise antes de marcar.", "icone": "Refrigerator" },
+    { "nome": "Um tempo sem luz", "detalhe": "Guarde remédios da geladeira numa caixa com gelo. Se alguém usa aparelho de saúde na tomada, conte antes de marcar.", "icone": "Refrigerator" },
     { "nome": "Bichos em outro cômodo", "detalhe": "Gato e cachorro longe do quadro aberto e das ferramentas.", "icone": "PawPrint" }
   ],
   "niveis": [
@@ -15,8 +15,7 @@
       "tempo": "1 a 2 horas, com cerca de 1 hora sem luz",
       "faz": [
         "Mostra o consumo da casa toda, ao vivo, e a previsão da conta",
-        "Avisa quando a energia cai ou o disjuntor geral desarma",
-        "Avisa quando a casa chega perto do limite do disjuntor geral"
+        "Mostra quando o consumo da casa está perto do limite"
       ],
       "naoFaz": [
         "Não impede curto-circuito: quem corta é o disjuntor, em milésimos de segundo. O app só fica sabendo depois.",
@@ -50,7 +49,7 @@
       ],
       "naoFaz": [
         "Não percebe faísca (arco) em fio solto dentro da parede",
-        "O DR comum corta a fuga, mas não avisa o app"
+        "O DR comum corta a fuga, mas não informa o app"
       ],
       "equipamentos": [
         { "nome": "Tudo do nível Simples", "detalhe": "Medidor, sensores e ligação de tensão.", "icone": "Wifi" },
@@ -82,7 +81,7 @@
         "O app mostra qual circuito desligou e por quê, e deixa desligar um circuito de longe"
       ],
       "naoFaz": [
-        "Quem corta a energia são os aparelhos do quadro, sozinhos, mesmo sem internet. O app só avisa e deixa desligar de longe.",
+        "Quem corta a energia são os aparelhos do quadro, sozinhos, mesmo sem internet. O app só mostra e deixa desligar de longe.",
         "Não religa sozinho depois de um curto: alguém precisa ver a causa antes"
       ],
       "equipamentos": [
@@ -90,7 +89,7 @@
         { "nome": "Disjuntores revisados", "detalhe": "Cada disjuntor tem que combinar com a grossura do fio. Disjuntor grande em fio fino não protege. Em casa, o mais comum é a curva C.", "icone": "ShieldCheck" },
         { "nome": "Detector de falha de arco (AFDD)", "detalhe": "Desliga o circuito ao perceber faíscas perigosas. Segue a norma IEC 62606. Ainda é raro e caro no Brasil.", "exemplo": "Ex.: Siemens 5SM6 (vendido na Europa, confirmar no Brasil)", "icone": "Flame" },
         { "nome": "DPS (protetor contra surtos)", "detalhe": "Fica no quadro, perto da entrada de energia. Depois de um surto forte, precisa ser trocado.", "icone": "Zap" },
-        { "nome": "Disjuntores inteligentes", "detalhe": "Desligam sozinhos, avisam o app e deixam desligar um circuito de longe. Mesmos cuidados de certificação do nível Médio.", "icone": "Wifi" },
+        { "nome": "Disjuntores inteligentes", "detalhe": "Desligam sozinhos, mostram no app e deixam desligar um circuito de longe. Mesmos cuidados de certificação do nível Médio.", "icone": "Wifi" },
         { "nome": "Quadro com espaço", "detalhe": "Quadros antigos costumam não ter lugar para tudo isso.", "icone": "House" }
       ],
       "passos": [
