@@ -1,17 +1,16 @@
-import { ChartColumn, Moon, Radar, RotateCcw, Sun, Type, Zap } from 'lucide-react'
+import { ChartColumn, Moon, Radar, RotateCcw, Sun, Type } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Folha from '../components/Folha.jsx'
 import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
 
 // Painel escondido para a apresentação: abre com 3 toques rápidos no logo
 export default function ModoDemo() {
-  const { demoAberto, fecharDemo, calor, alternarCalor, simularAlerta, modo, setModo, tema, setTema, sensor, setSensor, textoGrande, setTextoGrande, resetar } =
+  const { demoAberto, fecharDemo, calor, alternarCalor, modo, setModo, tema, setTema, sensor, setSensor, textoGrande, setTextoGrande, resetar } =
     useApp()
 
   // fecha = true: fecha o painel depois, para a plateia ver o efeito
   const botoes = [
     { nome: calor ? 'Desligar dia de calor' : 'Simular dia de calor', Icone: Sun, cor: 'var(--laranja)', acao: alternarCalor, fecha: true, ligado: calor },
-    { nome: 'Disparar alerta', Icone: Zap, cor: 'var(--amarelo)', acao: simularAlerta, fecha: true },
     { nome: modo === 'completo' ? 'Mudar para Simples' : 'Mudar para Completo', Icone: ChartColumn, cor: 'var(--ciano)', acao: () => setModo(modo === 'completo' ? 'simples' : 'completo') },
     { nome: tema === 'escuro' ? 'Tema claro' : 'Tema escuro', Icone: tema === 'escuro' ? Sun : Moon, cor: 'var(--marca)', acao: () => setTema(tema === 'escuro' ? 'claro' : 'escuro') },
     { nome: sensor ? 'Desconectar sensor' : 'Conectar sensor', Icone: Radar, cor: 'var(--ciano)', acao: () => setSensor(!sensor), ligado: sensor },

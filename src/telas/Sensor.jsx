@@ -42,7 +42,7 @@ export default function Sensor() {
         <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
         <p className="font-bold">
           Não abra o quadro de luz: pode dar choque grave. Quem instala é um eletricista qualificado. Quem corta a energia num curto, fuga ou sobrecarga são os
-          aparelhos de proteção do quadro (disjuntor, DR), sozinhos. O app só mostra e avisa.
+          aparelhos de proteção do quadro (disjuntor, DR), sozinhos. O app só mostra.
         </p>
       </div>
 
