@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight, CircleHelp, Clock, Scale } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { TARIFA } from '../lib/simulador'
-import { calcularConta, destinosDaConta, parteNaPonta, simularTarifaBranca, TARIFA_BRANCA } from '../lib/conta'
+import { destinosDaConta, parteNaPonta, simularTarifaBranca, TARIFA_BRANCA } from '../lib/conta'
 import { brl, kwh, num, pct } from '../lib/formato'
 import fatura from '../data/fatura.json'
 import Tela from '../components/Tela.jsx'
@@ -16,10 +15,11 @@ export default function Conta() {
   const { dados: d, ir } = useApp()
   const [termo, setTermo] = useState(null)
 
-  const { consumo, total } = calcularConta(d)
+  const { total, energia, taxas } = d.contaAnterior
+  const consumo = Math.round(d.kwhMesAnterior)
   const destinos = destinosDaConta(d)
   const ponta = parteNaPonta(d)
-  const branca = simularTarifaBranca(consumo, ponta)
+  const branca = simularTarifaBranca(consumo, ponta, d.tarifa)
   const vencimento = new Date(d.agora.getFullYear(), d.agora.getMonth(), 15).toLocaleDateString('pt-BR')
 
   return (
@@ -32,8 +32,14 @@ export default function Conta() {
               {fatura.distribuidora} · {fatura.classe}
             </p>
             <p className="mt-1 text-sm font-bold opacity-85">Conta de {d.mesAnteriorNome} · vence em {vencimento}</p>
-            <p className="mt-2 text-sm font-bold opacity-85">Total a pagar</p>
+            <p className="mt-2 text-sm font-bold opacity-85">Total da conta</p>
             <p className="text-5xl font-black">{brl(total)}</p>
+            <p className="mt-2 text-lg font-bold">
+              Você pagou {brl(energia)} de energia e {brl(taxas.total)} de taxas
+            </p>
+            <p className="mt-1 text-sm font-bold opacity-85">
+              Previsão de {d.mesNome}: {brl(d.conta.total)}
+            </p>
           </header>
 
           <div className="px-4 pt-4 pb-2">
@@ -69,7 +75,7 @@ export default function Conta() {
             </div>
             <div className="flex items-center gap-3">
               <span className="flex-1 text-sm font-semibold text-suave">
-                Leituras {num(fatura.leituraAnterior)} → {num(fatura.leituraAnterior + consumo)} · {brl(TARIFA)} por kWh (exemplo)
+                Leituras {num(fatura.leituraAnterior)} → {num(fatura.leituraAnterior + consumo)} · {brl(d.tarifa)} por kWh (exemplo)
               </span>
               <Ajuda id="leitura" aoAjuda={setTermo} />
             </div>

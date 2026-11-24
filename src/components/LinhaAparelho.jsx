@@ -23,7 +23,7 @@ export default function LinhaAparelho({ ap, aoTocar, mostrarKwh = false }) {
           <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: pct(ap.parte), background: ap.cor }} />
         </span>
         <span className="mt-1 block text-sm font-semibold text-suave">
-          {pct(ap.parte)} da conta
+          {pct(ap.parte)} da energia
           {mostrarKwh && ` · ${kwh(ap.kwhMes)}`}
           {ap.ligado && ' · ligado agora'}
         </span>

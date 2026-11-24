@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { calcularConta, destinosDaConta, etapasDoCaminho } from '../lib/conta'
+import { destinosDaConta, etapasDoCaminho } from '../lib/conta'
 import { brl, brl0, pct } from '../lib/formato'
 import rota from '../data/rota.json'
 import Icone from './Icone.jsx'
@@ -25,7 +25,7 @@ const fundo = (cor, quanto = 18) => ({ background: `color-mix(in srgb, ${cor} ${
 
 function useCaminho() {
   const { dados } = useApp()
-  const { total } = calcularConta(dados)
+  const { total } = dados.contaAnterior
   const passos = etapasDoCaminho(dados).map((e, i) => ({ ...ETAPAS[i], ...e }))
   return { passos, total, mes: dados.mesAnteriorNome, destinos: destinosDaConta(dados) }
 }

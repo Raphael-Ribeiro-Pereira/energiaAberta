@@ -1,21 +1,21 @@
-import { TARIFA } from './simulador.js'
 import { brl, pct } from './formato.js'
 import fatura from '../data/fatura.json' with { type: 'json' }
 import rota from '../data/rota.json' with { type: 'json' }
 import sensor from '../data/sensor.json' with { type: 'json' }
 
-export function calcularConta(dados) {
-  const consumo = Math.round(dados.kwhMesAnterior)
-  const energia = consumo * TARIFA
-  return { consumo, energia, total: energia + fatura.bandeira.valor + fatura.iluminacaoPublica }
+// ÚNICA fonte do valor da conta: toda tela que mostra R$ de conta passa por aqui.
+// taxas: lista de { id, valor }, com id iluminacaoPublica, bandeira ou impostosOutros.
+export function calcularConta({ kwh, tarifaKwh, taxas = [] }) {
+  const soma = (id) => taxas.filter((t) => t.id === id).reduce((s, t) => s + t.valor, 0)
+  const partes = { iluminacaoPublica: soma('iluminacaoPublica'), bandeira: soma('bandeira'), impostosOutros: soma('impostosOutros') }
+  const energia = kwh * tarifaKwh
+  const total = partes.iluminacaoPublica + partes.bandeira + partes.impostosOutros
+  return { energia, taxas: { ...partes, total }, total: energia + total }
 }
 
-// Conta do mês numa empresa (fictícia): energia (pela forma de cobrança dela) + bandeira + iluminação pública.
-// perfil = parte do consumo na ponta (18h–21h) e na madrugada (0h–6h); só a cobrança por horário usa.
-export const contaNaEmpresa = (consumo, empresa, perfil = { ponta: 0, madrugada: 0 }) =>
-  energiaNaEmpresa(consumo, empresa, perfil) + fatura.bandeira.valor + fatura.iluminacaoPublica
-
-function energiaNaEmpresa(consumo, { cobranca = { tipo: 'unico' }, precoKwh, taxaFixa = 0 }, { ponta, madrugada }) {
+// Só a energia do mês numa empresa (fictícia), pela forma de cobrança dela. Hipótese: as taxas não mudam na troca.
+// perfil = parte do consumo na ponta (18h às 21h) e na madrugada (0h às 6h); só a cobrança por horário usa.
+export function energiaNaEmpresa(consumo, { cobranca = { tipo: 'unico' }, precoKwh, taxaFixa = 0 }, { ponta, madrugada } = { ponta: 0, madrugada: 0 }) {
   if (cobranca.tipo === 'horario') {
     const normal = 1 - ponta - madrugada
     return consumo * (ponta * cobranca.ponta + madrugada * cobranca.madrugada + normal * cobranca.normal) + taxaFixa
@@ -24,12 +24,13 @@ function energiaNaEmpresa(consumo, { cobranca = { tipo: 'unico' }, precoKwh, tax
   return consumo * precoKwh * (1 - (cobranca.desconto ?? 0)) + taxaFixa
 }
 
-// Parte do consumo de um dia típico na ponta (18h às 21h) e na madrugada (0h às 6h)
-export function perfilDeHorario(dados) {
+// Parte do consumo de um dia típico entre duas horas (inclusive)
+function parteDoDia(dados, de, ate) {
   const total = dados.diaTipico.reduce((s, h) => s + h.kwh, 0)
-  const parte = (de, ate) => dados.diaTipico.filter((h) => h.hora >= de && h.hora <= ate).reduce((s, h) => s + h.kwh, 0) / total
-  return { ponta: parte(18, 20), madrugada: parte(0, 5) }
+  return dados.diaTipico.filter((h) => h.hora >= de && h.hora <= ate).reduce((s, h) => s + h.kwh, 0) / total
 }
+export const parteNaPonta = (dados) => parteDoDia(dados, 18, 20) // horário de ponta de exemplo: 18h às 21h
+export const perfilDeHorario = (dados) => ({ ponta: parteNaPonta(dados), madrugada: parteDoDia(dados, 0, 5) })
 
 // Níveis de instalação, do menor para o maior ("nenhum" = só o relógio da distribuidora)
 export const NIVEIS = ['nenhum', ...sensor.niveis.map((n) => n.id)]
@@ -37,17 +38,17 @@ export const nomeDoNivel = (id) => sensor.niveis.find((n) => n.id === id)?.nome 
 
 const ECONOMIA_MINIMA = 0.05 // abaixo de 5% a troca não compensa o trabalho
 
-// Relatório de troca: as contas dos últimos 3 meses na distribuidora e em cada empresa, com veredito e motivos.
+// Relatório de troca: a parte de energia dos últimos 3 meses na distribuidora e em cada empresa, com veredito e motivos.
 // shortcut: usa o mesmo perfil de horário (dia típico) nos 3 meses; com o sensor real, usar o perfil de cada mês.
-export function relatorioDeTroca(dados, { hoje, empresas }, meuNivel = 'nenhum') {
+export function relatorioDeTroca(dados, { empresas }, meuNivel = 'nenhum') {
   const meses = dados.historico.slice(-3).map((m) => ({ ...m, kwh: Math.round(m.kwh) })) // kWh inteiro, como na fatura
   const perfil = perfilDeHorario(dados)
-  const atual = meses.map((m) => contaNaEmpresa(m.kwh, hoje, perfil))
+  const atual = meses.map((m) => calcularConta({ kwh: m.kwh, tarifaKwh: dados.tarifa }).energia)
   const totalAtual = atual.reduce((a, b) => a + b, 0)
 
   const opcoes = empresas
     .map((e) => {
-      const contas = meses.map((m) => contaNaEmpresa(m.kwh, e, perfil))
+      const contas = meses.map((m) => energiaNaEmpresa(m.kwh, e, perfil))
       const total = contas.reduce((a, b) => a + b, 0)
       const economia = totalAtual - total
       const parteEconomia = economia / totalAtual
@@ -60,7 +61,7 @@ export function relatorioDeTroca(dados, { hoje, empresas }, meuNivel = 'nenhum')
           : `Em 3 meses você pagaria ${brl(-economia)} a mais do que paga hoje.`,
       ]
       if (economia > 0 && parteEconomia < ECONOMIA_MINIMA) motivos.push(`A diferença é pequena: uns ${brl(economia / 3)} por mês.`)
-      if (mesesMaisCara.length && economia > 0) motivos.push(`Em ${mesesMaisCara.join(' e ')} ela sairia mais cara que a sua conta de hoje.`)
+      if (mesesMaisCara.length && economia > 0) motivos.push(`Em ${mesesMaisCara.join(' e ')} ela sairia mais cara que a sua energia de hoje.`)
       if (e.cobranca?.tipo === 'horario')
         motivos.push(`${pct(perfil.ponta)} do seu consumo é entre 18h e 21h, quando ela cobra mais caro. Tirar o banho desse horário mudaria a conta.`)
       if (e.cobranca?.tipo === 'pacote')
@@ -87,7 +88,7 @@ export function relatorioDeTroca(dados, { hoje, empresas }, meuNivel = 'nenhum')
 
 // Para onde vai cada real da conta (valores de exemplo). A soma dá o total da fatura.
 export function destinosDaConta(dados) {
-  const { energia } = calcularConta(dados)
+  const { energia, taxas } = dados.contaAnterior
   const parte = Object.fromEntries(rota.dinheiro.map(({ id, pct }) => [id, (energia * pct) / 100]))
   const federal = parte.impostos * rota.dinheiro.find(({ id }) => id === 'impostos').fracaoFederal
   return [
@@ -97,9 +98,10 @@ export function destinosDaConta(dados) {
     { id: 'encargos', nome: 'Encargos do setor', valor: parte.encargos, icone: 'Landmark', cor: 'var(--g5)' },
     { id: 'federal', nome: 'Impostos federais (PIS/Cofins)', valor: federal, icone: 'Landmark', cor: 'var(--g1)' },
     { id: 'icms', nome: 'ICMS (estadual)', valor: parte.impostos - federal, icone: 'Coins', cor: 'var(--g1)' },
-    { id: 'iluminacao', nome: 'Iluminação pública (prefeitura)', valor: fatura.iluminacaoPublica, icone: 'Lightbulb', cor: 'var(--g6)' },
-    { id: 'bandeira', nome: `Bandeira ${fatura.bandeira.cor}`, valor: fatura.bandeira.valor, icone: 'Flag', cor: 'var(--g6)' },
-  ]
+    { id: 'iluminacao', nome: 'Iluminação pública (prefeitura)', valor: taxas.iluminacaoPublica, icone: 'Lightbulb', cor: 'var(--g6)' },
+    { id: 'bandeira', nome: dados.casa ? 'Bandeira tarifária' : `Bandeira ${fatura.bandeira.cor}`, valor: taxas.bandeira, icone: 'Flag', cor: 'var(--g6)' },
+    { id: 'outros', nome: 'Outras taxas', valor: taxas.impostosOutros, icone: 'Coins', cor: 'var(--g6)' },
+  ].filter((x) => x.valor > 0)
 }
 
 // O que cada etapa do caminho da energia acrescenta à conta: geração, transmissão,
@@ -107,11 +109,12 @@ export function destinosDaConta(dados) {
 export function etapasDoCaminho(dados) {
   const d = Object.fromEntries(destinosDaConta(dados).map((x) => [x.id, x]))
   const item = (id, nome = d[id].nome) => ({ nome, valor: d[id].valor })
+  const existentes = (...ids) => ids.filter((id) => d[id]).map((id) => item(id))
   const cobrancas = [
     [item('geracao', 'Produção da energia')],
     [item('transmissao', 'Transporte em alta tensão')],
     [item('distribuicao', 'Entrega pela rede local')],
-    [item('encargos'), item('federal'), item('icms'), item('iluminacao'), item('bandeira')],
+    existentes('encargos', 'federal', 'icms', 'iluminacao', 'bandeira', 'outros'),
   ]
   let acumulado = 0
   return cobrancas.map((itens) => {
@@ -123,13 +126,8 @@ export function etapasDoCaminho(dados) {
 
 // Simulação: quanto a mesma conta daria na Tarifa Branca (preços de exemplo, não reais)
 export const TARIFA_BRANCA = { ponta: 1.8, fora: 0.85 } // R$ por kWh
-export function simularTarifaBranca(consumo, parteNaPonta) {
+export function simularTarifaBranca(consumo, parteNaPonta, tarifaKwh) {
   const branca = consumo * (parteNaPonta * TARIFA_BRANCA.ponta + (1 - parteNaPonta) * TARIFA_BRANCA.fora)
-  return { branca, diferenca: branca - consumo * TARIFA }
+  return { branca, diferenca: branca - consumo * tarifaKwh }
 }
 
-// Parte do consumo de um dia típico que cai no horário de ponta (18h às 21h, exemplo)
-export function parteNaPonta(dados) {
-  const total = dados.diaTipico.reduce((s, h) => s + h.kwh, 0)
-  return dados.diaTipico.filter((h) => h.hora >= 18 && h.hora <= 20).reduce((s, h) => s + h.kwh, 0) / total
-}

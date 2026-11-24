@@ -5,10 +5,22 @@
   "classe": "Residencial · Bifásico",
   "leituraAnterior": 48213,
   "bandeira": {
-    "cor": "amarela",
-    "valor": 5
+    "cor": "amarela"
   },
-  "iluminacaoPublica": 15,
+  "taxas": [
+    {
+      "id": "iluminacaoPublica",
+      "valor": 15
+    },
+    {
+      "id": "bandeira",
+      "valor": 5
+    },
+    {
+      "id": "impostosOutros",
+      "valor": 0
+    }
+  ],
   "termos": {
     "instalacao": {
       "titulo": "Número da instalação",
@@ -73,6 +85,10 @@
     "ponta": {
       "titulo": "Horário de ponta",
       "texto": "É o horário em que o país todo usa mais energia, geralmente no começo da noite. Na Tarifa Branca (opcional), o kWh nesse horário custa mais caro e fora dele, mais barato. O horário exato depende da distribuidora."
+    },
+    "outros": {
+      "titulo": "Outras taxas",
+      "texto": "Outros valores cobrados na fatura além da energia, da bandeira e da iluminação pública."
     }
   }
 }
