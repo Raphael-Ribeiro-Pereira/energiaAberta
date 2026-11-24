@@ -17,7 +17,7 @@ const ETAPAS = [
     icone: 'Factory',
     cor: 'var(--g4)',
     onde: 'nas usinas',
-    texto: `A energia é produzida nas usinas. A da sua distribuidora vem de ${FONTES.map((f) => f.nome).join(' e ')}.`,
+    texto: `A energia é produzida nas usinas. Sua energia vem de: ${FONTES.map((f) => f.nome).join(' + ')} (mistura simulada).`,
   },
   ...rota.caminho.map((c, i) => ({ id: c.id, nome: c.nome, icone: c.icone, cor: ['var(--g3)', 'var(--g2)', 'var(--g1)'][i], onde: c.onde, texto: c.texto })),
 ]
@@ -33,7 +33,7 @@ function useCaminho() {
 function Fontes() {
   return (
     <div className="mt-3">
-      <p className="font-bold text-suave">A energia da sua distribuidora vem de:</p>
+      <p className="font-bold text-suave">Sua energia vem de (mistura simulada):</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {FONTES.map((f) => (
           <span key={f.id} className="inline-flex items-center gap-2 rounded-full bg-fundo-2 px-3 py-1.5 font-bold">

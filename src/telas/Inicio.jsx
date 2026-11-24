@@ -524,7 +524,7 @@ function Atalhos() {
         >
           {/* rota animada da usina até a casa */}
           <svg aria-hidden="true" viewBox="0 0 200 90" className="absolute inset-x-0 top-0 h-28 w-full">
-            {/* duas origens (as fontes da sua distribuidora) chegando na mesma casa */}
+            {/* duas origens (as fontes da mistura) chegando na mesma casa */}
             <path d="M30 20 Q 120 10 180 40" fill="none" stroke="#FBC729" strokeWidth="2" strokeLinecap="round" opacity=".7" />
             <path d="M30 20 Q 120 10 180 40" fill="none" stroke="#FFF6B3" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" className="traco-fluindo" />
             <circle cx="30" cy="20" r="6" fill="#FBC729" />
@@ -537,8 +537,8 @@ function Atalhos() {
           <span className="relative flex items-center gap-2 text-xl leading-tight font-black text-white">
             <Route size={22} aria-hidden="true" /> De onde vem sua energia?
           </span>
-          <span className="relative mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-sm font-bold text-white">
-            <span className="size-2 rounded-full bg-[#FBC729]" /> Sua distribuidora: {nomeDoMix()}
+          <span className="relative mt-2 inline-flex w-fit items-center gap-1.5 rounded-2xl bg-white/10 px-2.5 py-1 text-sm font-bold text-white">
+            <span className="size-2 shrink-0 rounded-full bg-[#FBC729]" /> Sua energia vem de: {nomeDoMix()} (mistura simulada)
           </span>
           <span className="relative mt-1 text-sm font-semibold text-[var(--mapa-texto)]">Siga no mapa a energia e o seu dinheiro</span>
         </button>
