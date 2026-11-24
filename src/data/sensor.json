@@ -1,11 +1,31 @@
 {
   "_aviso": "Roteiro baseado em pesquisa de mercado (nov/2026, ver docs/pesquisa-equipamentos.md). Modelos citados são exemplos a confirmar, não indicação de compra.",
   "paraVoce": [
-    { "nome": "Senha do Wi-Fi à mão", "detalhe": "Costuma estar na etiqueta embaixo do roteador. Tire uma foto dela.", "icone": "Lock" },
-    { "nome": "Wi-Fi chegando no quadro", "detalhe": "O medidor usa a rede 2,4 GHz. O eletricista testa o sinal perto do quadro.", "icone": "Radar" },
-    { "nome": "Caminho livre até o quadro", "detalhe": "Tire móveis e objetos da frente do quadro de luz.", "icone": "House" },
-    { "nome": "Um tempo sem luz", "detalhe": "Guarde remédios da geladeira numa caixa com gelo. Se alguém usa aparelho de saúde na tomada, conte antes de marcar.", "icone": "Refrigerator" },
-    { "nome": "Bichos em outro cômodo", "detalhe": "Gato e cachorro longe do quadro aberto e das ferramentas.", "icone": "PawPrint" }
+    {
+      "nome": "Senha do Wi-Fi à mão",
+      "detalhe": "Costuma estar na etiqueta embaixo do roteador. Tire uma foto dela.",
+      "icone": "Lock"
+    },
+    {
+      "nome": "Wi-Fi chegando no quadro",
+      "detalhe": "O medidor usa a rede 2,4 GHz. O eletricista testa o sinal perto do quadro.",
+      "icone": "Radar"
+    },
+    {
+      "nome": "Caminho livre até o quadro",
+      "detalhe": "Tire móveis e objetos da frente do quadro de luz.",
+      "icone": "House"
+    },
+    {
+      "nome": "Um tempo sem luz",
+      "detalhe": "Guarde remédios da geladeira numa caixa com gelo. Se alguém usa aparelho de saúde na tomada, conte antes de marcar.",
+      "icone": "Refrigerator"
+    },
+    {
+      "nome": "Bichos em outro cômodo",
+      "detalhe": "Gato e cachorro longe do quadro aberto e das ferramentas.",
+      "icone": "PawPrint"
+    }
   ],
   "niveis": [
     {
@@ -22,18 +42,34 @@
         "Não separa cômodo por cômodo nem mede fuga para a terra"
       ],
       "equipamentos": [
-        { "nome": "Medidor de energia com Wi-Fi", "detalhe": "Fica no trilho do quadro. Mede tensão, corrente, consumo e fator de potência, em 127 ou 220 V. Precisa ter homologação Anatel.", "exemplo": "Ex.: Elsys EMW-3, nacional, até 3 fases, ±2%", "icone": "Wifi" },
-        { "nome": "Sensores-alicate (um por fase)", "detalhe": "Abraçam o fio sem cortar. Cada um vem calibrado para uma entrada do medidor e tem seta de direção.", "exemplo": "Ex.: 3 sensores de 100 A, que vêm com o EMW-3", "icone": "Cable" },
-        { "nome": "Ligação de tensão com proteção", "detalhe": "Fios finos do medidor até as fases, com uma proteção só para ele.", "icone": "Plug" },
-        { "nome": "Ferramentas isoladas e EPI", "detalhe": "Detector de tensão, luvas isolantes, óculos e ferramentas próprias para eletricidade.", "icone": "HardHat" }
+        {
+          "nome": "Medidor de energia com Wi-Fi",
+          "detalhe": "Fica no trilho do quadro. Mede tensão, corrente, consumo e fator de potência, em 127 ou 220 V. Precisa ter homologação Anatel.",
+          "exemplo": "Ex.: Elsys EMW-3, nacional, até 3 fases, ±2%",
+          "icone": "Wifi"
+        },
+        {
+          "nome": "Sensores-alicate (um por fase)",
+          "detalhe": "Abraçam o fio sem cortar. Cada um vem calibrado para uma entrada do medidor e tem seta de direção.",
+          "exemplo": "Ex.: 3 sensores de 100 A, que vêm com o EMW-3",
+          "icone": "Cable"
+        },
+        {
+          "nome": "Ligação de tensão com proteção",
+          "detalhe": "Fios finos do medidor até as fases, com uma proteção só para ele.",
+          "icone": "Plug"
+        },
+        {
+          "nome": "Ferramentas isoladas e EPI",
+          "detalhe": "Detector de tensão, luvas isolantes, óculos e ferramentas próprias para eletricidade.",
+          "icone": "HardHat"
+        }
       ],
       "passos": [
-        "O eletricista olha o quadro. Se achar fio queimado, fusível antigo ou ligação irregular, ele não instala e explica o motivo.",
-        "Desliga o disjuntor geral, trava, e testa com aparelho se a energia acabou mesmo.",
-        "Prende um sensor-alicate em cada fio de fase que sai do disjuntor geral (depois dele, nunca antes), com a seta apontando para a casa. Nenhum fio é cortado e o relógio de luz não é tocado.",
-        "Liga os fios de tensão do medidor, na mesma ordem dos sensores (fase 1 com sensor 1), com uma proteção só dele.",
-        "Fecha o quadro, religa a energia e testa: se nada esquentou e se a medição bate com um aparelho conhecido, como um ferro de passar.",
-        "Troca a senha de fábrica do medidor e, com você do lado, conecta ao Wi-Fi da casa."
+        "O eletricista avalia a instalação. Se algo não estiver seguro, ele não instala e explica o motivo.",
+        "Ele faz a instalação, com a casa sem luz por cerca de 1 hora.",
+        "Ele testa tudo e compara a medição com um aparelho conhecido.",
+        "Com você do lado, conecta o medidor ao Wi-Fi da casa."
       ]
     },
     {
@@ -52,20 +88,41 @@
         "O DR comum corta a fuga, mas não informa o app"
       ],
       "equipamentos": [
-        { "nome": "Tudo do nível Simples", "detalhe": "Medidor, sensores e ligação de tensão.", "icone": "Wifi" },
-        { "nome": "Sensores por circuito", "detalhe": "Mais alicates nos circuitos que mais gastam. Numa casa de uma fase, um medidor de 3 canais mede a entrada e mais 2 circuitos.", "exemplo": "Ex.: EMW-3 no modo \"3 monofásicos\", ou um segundo medidor", "icone": "Cable" },
-        { "nome": "DR (diferencial residual) de 30 mA", "detalhe": "Desliga o circuito sozinho se a corrente escapar para a terra. A norma já exige em banheiro e tomadas externas. Precisa ter certificação Inmetro.", "exemplo": "Marcas comuns: WEG, Siemens, Schneider", "icone": "ShieldCheck" },
-        { "nome": "Tomadas inteligentes com medição", "detalhe": "Medem o gasto de um aparelho ligado na tomada.", "exemplo": "Ex.: Intelbras ETW 1002 (homologada pela Anatel)", "icone": "Plug" },
-        { "nome": "Disjuntor com DR inteligente (opcional)", "detalhe": "Mostra no app a fuga de cada circuito antes de desarmar. Hoje quase só há modelos importados: usar só com Inmetro, Anatel e a tensão da sua casa.", "icone": "Zap" }
+        {
+          "nome": "Tudo do nível Simples",
+          "detalhe": "Medidor, sensores e ligação de tensão.",
+          "icone": "Wifi"
+        },
+        {
+          "nome": "Sensores por circuito",
+          "detalhe": "Mais alicates nos circuitos que mais gastam. Numa casa de uma fase, um medidor de 3 canais mede a entrada e mais 2 circuitos.",
+          "exemplo": "Ex.: EMW-3 no modo \"3 monofásicos\", ou um segundo medidor",
+          "icone": "Cable"
+        },
+        {
+          "nome": "DR (diferencial residual) de 30 mA",
+          "detalhe": "Desliga o circuito sozinho se a corrente escapar para a terra. A norma já exige em banheiro e tomadas externas. Precisa ter certificação Inmetro.",
+          "exemplo": "Marcas comuns: WEG, Siemens, Schneider",
+          "icone": "ShieldCheck"
+        },
+        {
+          "nome": "Tomadas inteligentes com medição",
+          "detalhe": "Medem o gasto de um aparelho ligado na tomada.",
+          "exemplo": "Ex.: Intelbras ETW 1002 (homologada pela Anatel)",
+          "icone": "Plug"
+        },
+        {
+          "nome": "Disjuntor com DR inteligente (opcional)",
+          "detalhe": "Mostra no app a fuga de cada circuito antes de desarmar. Hoje quase só há modelos importados: usar só com Inmetro, Anatel e a tensão da sua casa.",
+          "icone": "Zap"
+        }
       ],
       "passos": [
-        "Faz tudo do nível Simples (olhar o quadro, desligar, travar, testar, sensores na entrada).",
-        "Identifica cada circuito do quadro e cola uma lista na tampa.",
-        "Mede a fuga de cada circuito antes de pôr o DR. Se um circuito já derruba o DR, ele precisa de conserto antes.",
-        "Instala os DRs e os sensores nos circuitos escolhidos.",
-        "Fecha o quadro, religa e testa cada DR no botão de teste (T).",
-        "Instala as tomadas inteligentes e dá um nome para cada uma no app.",
-        "Troca a senha de fábrica do medidor e, com você do lado, conecta tudo ao Wi-Fi."
+        "O eletricista avalia a instalação. Se algo não estiver seguro, ele não instala e explica o motivo.",
+        "Ele faz a instalação do medidor e das proteções, com a casa sem luz durante o serviço.",
+        "Ele entrega uma lista dos circuitos e testa as proteções.",
+        "Você liga as tomadas inteligentes e dá um nome para cada uma no app.",
+        "Com você do lado, conecta o medidor ao Wi-Fi da casa."
       ]
     },
     {
@@ -85,21 +142,44 @@
         "Não religa sozinho depois de um curto: alguém precisa ver a causa antes"
       ],
       "equipamentos": [
-        { "nome": "Tudo do nível Médio", "detalhe": "Medidor, sensores por circuito, DRs e tomadas inteligentes.", "icone": "Wifi" },
-        { "nome": "Disjuntores revisados", "detalhe": "Cada disjuntor tem que combinar com a grossura do fio. Disjuntor grande em fio fino não protege. Em casa, o mais comum é a curva C.", "icone": "ShieldCheck" },
-        { "nome": "Detector de falha de arco (AFDD)", "detalhe": "Desliga o circuito ao perceber faíscas perigosas. Segue a norma IEC 62606. Ainda é raro e caro no Brasil.", "exemplo": "Ex.: Siemens 5SM6 (vendido na Europa, confirmar no Brasil)", "icone": "Flame" },
-        { "nome": "DPS (protetor contra surtos)", "detalhe": "Fica no quadro, perto da entrada de energia. Depois de um surto forte, precisa ser trocado.", "icone": "Zap" },
-        { "nome": "Disjuntores inteligentes", "detalhe": "Desligam sozinhos, mostram no app e deixam desligar um circuito de longe. Mesmos cuidados de certificação do nível Médio.", "icone": "Wifi" },
-        { "nome": "Quadro com espaço", "detalhe": "Quadros antigos costumam não ter lugar para tudo isso.", "icone": "House" }
+        {
+          "nome": "Tudo do nível Médio",
+          "detalhe": "Medidor, sensores por circuito, DRs e tomadas inteligentes.",
+          "icone": "Wifi"
+        },
+        {
+          "nome": "Disjuntores revisados",
+          "detalhe": "Cada disjuntor tem que combinar com a grossura do fio. Disjuntor grande em fio fino não protege. Em casa, o mais comum é a curva C.",
+          "icone": "ShieldCheck"
+        },
+        {
+          "nome": "Detector de falha de arco (AFDD)",
+          "detalhe": "Desliga o circuito ao perceber faíscas perigosas. Segue a norma IEC 62606. Ainda é raro e caro no Brasil.",
+          "exemplo": "Ex.: Siemens 5SM6 (vendido na Europa, confirmar no Brasil)",
+          "icone": "Flame"
+        },
+        {
+          "nome": "DPS (protetor contra surtos)",
+          "detalhe": "Fica no quadro, perto da entrada de energia. Depois de um surto forte, precisa ser trocado.",
+          "icone": "Zap"
+        },
+        {
+          "nome": "Disjuntores inteligentes",
+          "detalhe": "Desligam sozinhos, mostram no app e deixam desligar um circuito de longe. Mesmos cuidados de certificação do nível Médio.",
+          "icone": "Wifi"
+        },
+        {
+          "nome": "Quadro com espaço",
+          "detalhe": "Quadros antigos costumam não ter lugar para tudo isso.",
+          "icone": "House"
+        }
       ],
       "passos": [
-        "Faz tudo do nível Médio (olhar o quadro, desligar, travar, testar, sensores, DRs).",
-        "Confere se cada disjuntor combina com a grossura do fio e troca o que estiver errado.",
-        "Se faltar espaço, troca o quadro por um maior.",
-        "Instala o DPS perto da entrada de energia.",
-        "Instala os detectores de arco nos circuitos dos quartos e onde houver mais risco.",
-        "Instala os disjuntores inteligentes e testa o desligamento de cada um pelo app.",
-        "Fecha, religa, testa cada DR e registra tudo: fotos, lista de circuitos na tampa e a responsabilidade técnica (ART/TRT)."
+        "O eletricista avalia a instalação e diz se o quadro precisa ser trocado.",
+        "Ele faz todo o serviço, com a casa sem luz durante o dia.",
+        "Ele testa cada proteção e o desligamento de cada circuito.",
+        "Ele entrega a lista dos circuitos e a responsabilidade técnica (ART/TRT).",
+        "Com você do lado, conecta o medidor ao Wi-Fi da casa."
       ]
     }
   ]

@@ -12,7 +12,7 @@ const ETAPAS = ['O que é', 'Nível', 'Materiais', 'Instalação', 'Conectar']
 
 // Passo a passo do sensor (padrão de configuração do Google Home): só visual, nada é conectado de verdade
 export default function Sensor() {
-  const { sensor } = useApp()
+  const { sensor, ir } = useApp()
   const [etapa, setEtapa] = useState(sensor ? 4 : 0)
   const [nivelId, setNivelId] = useState(() => ler('nivel', 'simples'))
   const nivel = info.niveis.find((n) => n.id === nivelId) ?? info.niveis[0]
@@ -20,6 +20,23 @@ export default function Sensor() {
 
   return (
     <Tela titulo="Conectar sensor" subtitulo="Simulação: nenhum aparelho real é conectado" voltar="mais">
+      <section className="cartao mb-6">
+        <h2 className="text-2xl leading-tight font-black">Para testar em casa, sem mexer no quadro</h2>
+        <p className="mt-1 font-semibold text-suave">
+          Use uma tomada inteligente com medição de energia (16 A, Wi-Fi 2,4 GHz), um aparelho por vez. Confira na etiqueta se o aparelho fica dentro do limite da
+          tomada. Não use com chuveiro elétrico.
+        </p>
+        <ol className="mt-3 list-decimal space-y-1 pl-6 font-bold">
+          <li>Ligue a tomada medidora na parede e o aparelho nela.</li>
+          <li>Depois de alguns dias, anote a leitura de kWh e por quantas horas ela mediu.</li>
+          <li>Digite a leitura na tela Minha casa.</li>
+        </ol>
+        <button onClick={() => ir('casa')} className="botao mt-4 w-full bg-fundo-2 text-marca">
+          Abrir Minha casa <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </section>
+
+      <h2 className="mb-2 text-2xl font-black">Medidor no quadro: ideia ainda a validar</h2>
       <ol className="mb-4 grid grid-cols-5 gap-1.5">
         {ETAPAS.map((nome, i) => (
           <li key={nome}>
@@ -41,7 +58,7 @@ export default function Sensor() {
       <div className="mb-4 flex items-start gap-3 rounded-2xl border-2 border-laranja bg-laranja/10 p-3">
         <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
         <p className="font-bold">
-          Não abra o quadro de luz: pode dar choque grave. Quem instala é um eletricista qualificado. Quem corta a energia num curto, fuga ou sobrecarga são os
+          Não abra o quadro de luz: pode dar choque grave. A instalação no quadro de disjuntores é SOMENTE por eletricista qualificado. Quem corta a energia num curto, fuga ou sobrecarga são os
           aparelhos de proteção do quadro (disjuntor, DR), sozinhos. O app só mostra.
         </p>
       </div>
@@ -246,7 +263,7 @@ function Instalacao({ nivel }) {
           </li>
         ))}
       </ol>
-      <p className="text-sm font-semibold text-suave">Roteiro baseado em pesquisa de mercado. Ainda precisa ser revisado por um engenheiro eletricista.</p>
+      <p className="text-sm font-semibold text-suave">O que você vai ver na visita. Baseado em pesquisa de mercado. Ainda precisa ser revisado por um engenheiro eletricista.</p>
     </section>
   )
 }
