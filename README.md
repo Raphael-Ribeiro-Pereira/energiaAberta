@@ -82,7 +82,7 @@ npx serve dist
 |---|---|
 | ☀️ Simular dia de calor | Ar-condicionado dispara, a previsão da conta sobe |
 | 📊 Simples/Completo | Troca o jeito de ver o painel |
-| 🌗 Tema claro/escuro | Mesma coisa que o interruptor do topo |
+| 🌗 Tema claro/escuro | Mesma coisa que em Mais |
 | 📡 Sensor | Marca o sensor como conectado/desconectado |
 | 🔤 Texto maior | Aumenta todas as letras |
 | ♻️ Resetar demonstração | Volta tudo ao começo (tela de boas-vindas) |
@@ -151,7 +151,7 @@ Outras decisões:
 - **Visual sério, humor só no movimento**: os textos são diretos, sem emojis nem piadas. O que descontrai são as animações: os ícones dos aparelhos "funcionam" (as gotas do chuveiro caem, o tambor da máquina gira), a lâmpada da dica acende, a conta "sai da impressora", a casa acende quando a energia chega e o Faísca sua no dia de calor.
 - **Cores dos gráficos testadas**: laranja, ciano, azul e amarelo passaram num verificador de daltonismo e de contraste, nos temas claro e escuro. Cada aparelho tem sempre a mesma cor, mesmo quando o ranking muda.
 - **Respeita "reduzir movimento"** do celular: quem ativou vê tudo parado.
-- **Tema claro/escuro** pelo interruptor de luz no topo (acender = claro, apagar = escuro).
+- **Tema claro/escuro** em Mais → Do seu jeito (o ícone de ajustes no topo leva até lá).
 
 ## Estrutura do projeto
 

@@ -523,7 +523,7 @@ function Atalhos() {
           className="mapa relative flex min-h-44 flex-col justify-end overflow-hidden rounded-3xl p-4 text-left shadow-lg"
         >
           {/* rota animada da usina até a casa */}
-          <svg aria-hidden="true" viewBox="0 0 200 90" className="absolute inset-x-0 top-0 h-28 w-full">
+          <svg aria-hidden="true" viewBox="0 0 200 90" className="mb-3 h-24 w-full shrink-0">
             {/* duas origens (as fontes da mistura) chegando na mesma casa */}
             <path d="M30 20 Q 120 10 180 40" fill="none" stroke="#FBC729" strokeWidth="2" strokeLinecap="round" opacity=".7" />
             <path d="M30 20 Q 120 10 180 40" fill="none" stroke="#FFF6B3" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" className="traco-fluindo" />
@@ -542,8 +542,8 @@ function Atalhos() {
           </span>
           <span className="relative mt-1 text-sm font-semibold text-[var(--mapa-texto)]">Siga no mapa a energia e o seu dinheiro</span>
         </button>
-        <button onClick={() => ir('sensor')} className="cartao relative flex min-h-44 flex-col justify-end overflow-hidden text-left">
-          <span aria-hidden="true" className="absolute top-4 right-4 grid size-20 place-items-center">
+        <button onClick={() => ir('sensor')} className="cartao flex min-h-44 flex-col justify-end overflow-hidden text-left">
+          <span aria-hidden="true" className="relative mb-3 grid size-20 shrink-0 place-items-center self-end">
             {!sensor && [0, 1].map((i) => <span key={i} className="absolute inset-0 animate-radar rounded-full border-4 border-amarelo" style={{ animationDelay: `${i * 0.9}s` }} />)}
             <span className="grid size-12 place-items-center rounded-full bg-amarelo text-[#1E2226]">
               <Radar size={26} />

@@ -62,13 +62,17 @@ function dia(data, calor, ajuste = 1) {
   return { data, total: soma(Object.values(porAparelho)), porAparelho }
 }
 
+// Ritmo da semana (dom a sáb): fim de semana mais alto e um dia fora de casa (quarta)
+const RITMO = [1.3, 0.95, 0.9, 0.45, 0.95, 1.05, 1.35]
+
 // Todos os dias de um mês (o Date ajusta sozinho meses fora de 0 a 11, ex.: mês -1 = dezembro do ano anterior)
 function diasDoMes(ano, mes, calorDesde = null, ajuste = 1) {
   const quantidade = new Date(ano, mes + 1, 0).getDate()
-  return Array.from({ length: quantidade }, (_, i) => {
-    const data = new Date(ano, mes, i + 1)
-    return dia(data, calorDesde !== null && data >= calorDesde, ajuste)
-  })
+  const datas = Array.from({ length: quantidade }, (_, i) => new Date(ano, mes, i + 1))
+  // o ritmo muda só a distribuição entre os dias: o total do mês fica igual
+  const base = datas.map((data) => dia(data, false).total)
+  const nivelar = soma(base) / soma(base.map((kwh, i) => kwh * RITMO[datas[i].getDay()]))
+  return datas.map((data) => dia(data, calorDesde !== null && data >= calorDesde, ajuste * nivelar * RITMO[data.getDay()]))
 }
 
 // Calcula tudo o que as telas mostram
@@ -94,10 +98,7 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
   const variacao = conta.total / contaAnterior.total - 1 // total com total
 
   // Últimos 30 dias, para os gráficos
-  const ultimos30 = Array.from({ length: 30 }, (_, i) => {
-    const data = new Date(ano, mes, diaHoje - 29 + i)
-    return dia(data, calorDesde !== null && data >= calorDesde)
-  })
+  const ultimos30 = [...doMesAnterior, ...doMes.slice(0, diaHoje)].slice(-30)
 
   // Por aparelho (previsão do mês), na ordem de casa.json
   const todos = aparelhos.map((ap, i) => {
