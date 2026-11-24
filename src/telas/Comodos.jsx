@@ -20,7 +20,7 @@ export default function Comodos() {
   const aparelho = d.porAparelho.find((a) => a.id === aparelhoId)
   const ligados = d.porAparelho.filter((a) => a.ligado).length
   const aberto = d.porComodo.find((c) => c.id === abertoId)
-  const maior = Math.max(...d.porComodo.map((c) => c.parte))
+  const maior = Math.max(...d.porComodo.map((c) => c.parte)) || 1
   const ranking = [...d.porComodo].sort((a, b) => b.kwhMes - a.kwhMes)
 
   return (
@@ -75,7 +75,7 @@ export default function Comodos() {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-sm font-semibold text-suave">As luzes da casa foram divididas igualmente entre os cômodos.</p>
+        <p className="mt-2 text-sm font-semibold text-suave">{d.casa ? 'O que é da casa toda foi dividido' : 'As luzes da casa foram divididas'} igualmente entre os cômodos.</p>
       </section>
 
       </div>
@@ -87,7 +87,7 @@ export default function Comodos() {
             <Plug size={16} aria-hidden="true" /> {d.porAparelho.length} aparelhos
           </span>
           <span className="inline-flex items-center gap-2 rounded-full bg-fundo-2 px-3 py-1.5">
-            <span className="size-2.5 animate-pulsar rounded-full bg-amarelo" /> {ligados} ligados agora
+            <span className="size-2.5 animate-pulsar rounded-full bg-amarelo" /> {d.casa ? 'valores por mês' : `${ligados} ligados agora`}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-fundo-2 px-3 py-1.5">
             Em espera: {num(d.fantasmaW)} W · {brl0(d.fantasmaReais)}/mês
@@ -100,14 +100,14 @@ export default function Comodos() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-sm font-semibold text-suave">Só a energia, sem as taxas. Estimativa com tarifa de exemplo: {brl(d.tarifa)} por kWh.</p>
+        <p className="mt-2 text-sm font-semibold text-suave">Só a energia, sem as taxas. {d.casa ? 'Estimativa com a sua tarifa' : 'Estimativa com tarifa de exemplo'}: {brl(d.tarifa)} por kWh.</p>
       </section>
       </div>
 
       {/* estatísticas por aparelho (antes ficavam no Início) */}
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <Participacao />
-        {modo === 'completo' && (
+        {modo === 'completo' && !d.casa && (
           <>
             <PorAparelho30Dias />
             <div className="lg:col-span-2">
@@ -140,14 +140,15 @@ export default function Comodos() {
                     <span className="flex-1">
                       <span className="block font-extrabold">{ap.nome}</span>
                       <span className="text-sm font-semibold text-suave">
-                        {pct(ap.kwhMes / aberto.kwhMes)} do cômodo{ap.ligado ? ' · ligado agora' : ''}
+                        {pct(ap.kwhMes / (aberto.kwhMes || 1))} do cômodo{ap.ligado ? ' · ligado agora' : ''}
                       </span>
                     </span>
                     <span className="text-lg font-black tabular-nums">{brl0(ap.reais)}</span>
                   </li>
                 ))}
             </ul>
-            <Dica>{aberto.itens.reduce((a, b) => (b.kwhMes > a.kwhMes ? b : a)).dica}</Dica>
+            {!aberto.itens.length && <p className="font-semibold">Nenhum aparelho neste cômodo.</p>}
+            {!d.casa && <Dica>{aberto.itens.reduce((a, b) => (b.kwhMes > a.kwhMes ? b : a)).dica}</Dica>}
           </div>
         )}
       </Folha>

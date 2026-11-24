@@ -5,12 +5,30 @@ import { perfilHora } from '../lib/simulador'
 import { brl, brl0, capitalizar, faixasHorarias, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
 import Icone from './Icone.jsx'
+import Etiqueta from './Etiqueta.jsx'
 import Dica from './Dica.jsx'
 import { fundoDaCor, iconeDaCor } from './LinhaAparelho.jsx'
 
 // Conteúdo do painel de detalhe de um aparelho (abre ao tocar na lista)
 export default function DetalheAparelho({ ap }) {
   const { modo, dados: d } = useApp()
+  if (d.casa)
+    return (
+      <div className="space-y-3">
+        <p className="text-4xl font-black tabular-nums">
+          {brl0(ap.reais)}
+          <span className="text-lg font-bold text-suave"> por mês</span>
+        </p>
+        <Etiqueta tipo={ap.origem} texto={ap.origem === 'real' ? 'medido' : undefined} />
+        <div className="grid grid-cols-2 gap-2">
+          <Dado nome="Consumo no mês" valor={kwh(ap.kwhMes, 1)} />
+          <Dado nome="Parte da energia" valor={pct(ap.parte)} />
+          <Dado nome="Potência" valor={`${ap.potencia} W`} />
+          <Dado nome="Uso informado" valor={`${ap.horas} h por dia`} />
+        </div>
+      </div>
+    )
+
   const porHora = perfilHora(ap).map((fracao, h) => ({ hora: `${h}h`, reais: d.emReais(fracao * ap.kwhDiaMedio) }))
   const custoUso = d.emReais((ap.potenciaW / 1000) * ap.uso.horas)
   const quando = ap.horarios === 'sempre' ? 'Fica ligado o dia todo' : `Mais usado ${faixasHorarias(ap.horarios)}`

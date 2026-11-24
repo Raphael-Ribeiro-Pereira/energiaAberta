@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CalendarDays, ChevronRight, Clock, Flag, Lightbulb, Moon, Plug, Radar, Route, Scale, Sun, TrendingDown, TrendingUp, Zap } from 'lucide-react'
+import { CalendarDays, ChevronRight, Clock, Flag, House, Lightbulb, Moon, Plug, Radar, Route, Scale, Sun, TrendingDown, TrendingUp, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { COR_OUTROS, MEDIA_CASAS_PARECIDAS } from '../lib/simulador'
 import { brl, brl0, DIAS_SEMANA, kwh, num, pct } from '../lib/formato'
@@ -42,13 +42,13 @@ export default function Inicio() {
       {/* celular: uma coluna · PC: duas colunas */}
       <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-4">
-          <Destaque />
+          {d.casa ? <DestaqueCasa /> : <Destaque />}
           {calor && <CartaoCalor />}
           <Atalhos />
         </div>
         <div className="space-y-4">
-          <DicaDaSemana />
-          {modo === 'completo' ? <PainelCompleto abrir={setAbertoId} /> : <PainelSimples abrir={setAbertoId} />}
+          {!d.casa && <DicaDaSemana />}
+          {d.casa ? <PainelCasa abrir={setAbertoId} /> : modo === 'completo' ? <PainelCompleto abrir={setAbertoId} /> : <PainelSimples abrir={setAbertoId} />}
         </div>
       </div>
       <Folha aberta={!!aberto} aoFechar={() => setAbertoId(null)} titulo={aberto?.nomeCompleto ?? aberto?.nome}>
@@ -65,7 +65,7 @@ function Destaque() {
   return (
     <section className="relative overflow-hidden rounded-3xl p-5 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
       {/* linhas de energia correndo no fundo */}
-      <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full opacity-60">
+      <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full opacity-20">
         <path d="M0 50 C 60 10, 110 80, 170 45 S 290 15, 400 50" fill="none" stroke="var(--amarelo)" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" className="traco-fluindo" />
         <path d="M0 64 C 70 34, 130 92, 200 60 S 320 32, 400 64" fill="none" stroke="#8CCBDD" strokeWidth="2.5" strokeDasharray="1 13" strokeLinecap="round" className="traco-fluindo [animation-duration:2.3s]" />
       </svg>
@@ -108,6 +108,39 @@ function Destaque() {
         </div>
       )}
     </section>
+  )
+}
+
+// Modo "casa": a conta que a pessoa digitou (sem previsão: só existe a fatura do mês)
+function DestaqueCasa() {
+  const { dados: d } = useApp()
+  return (
+    <section className="rounded-3xl p-5 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
+      <p className="text-lg font-bold text-white/85">Sua conta de {d.mesNome}</p>
+      <p className="mt-1 text-6xl font-black tracking-tight">{brl0(d.conta.total)}</p>
+      <p className="mt-1 text-lg font-bold text-white/85">
+        {brl0(d.conta.energia)} de energia + {brl0(d.conta.taxas.total)} de taxas
+      </p>
+      <p className="mt-3 font-bold text-white/85">{kwh(d.kwhPrevisto)} na fatura</p>
+    </section>
+  )
+}
+
+function PainelCasa({ abrir }) {
+  const { dados: d, modo, ir } = useApp()
+  return (
+    <>
+      <QuemMaisPesa abrir={abrir} />
+      {modo === 'completo' && (
+        <div className="grid grid-cols-2 gap-3">
+          <Indicador titulo="Soma dos aparelhos" valor={kwh(d.kwhEstimado)} detalhe="estimativa do mês" />
+          <Indicador titulo="Aparelhos em espera" valor={brl0(d.fantasmaReais)} detalhe={`por mês · ${num(d.fantasmaW)} W (estimativa)`} />
+        </div>
+      )}
+      <button onClick={() => ir('casa/resultado')} className="botao w-full bg-fundo-2 text-marca">
+        Ver o resultado da minha casa <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </>
   )
 }
 
@@ -407,13 +440,14 @@ function MapaCalor() {
 
 export function Participacao() {
   const { dados: d } = useApp()
-  const outros = d.kwhPrevisto - d.principais.reduce((s, a) => s + a.kwhMes, 0)
-  const partes = [...d.principais, { id: 'outros', nome: 'Outros aparelhos', cor: COR_OUTROS, kwhMes: outros }]
+  const total = d.casa ? Math.max(d.kwhPrevisto, d.kwhEstimado) : d.kwhPrevisto
+  const outros = total - d.principais.reduce((s, a) => s + a.kwhMes, 0)
+  const partes = [...d.principais, { id: 'outros', nome: d.casa ? 'Outros e não explicado' : 'Outros aparelhos', cor: COR_OUTROS, kwhMes: outros }]
   return (
     <section className="cartao">
       <h2 className="text-xl font-black">Parte de cada aparelho na energia</h2>
       <p className="font-semibold text-suave">
-        Energia prevista de {d.mesNome}: {brl0(d.conta.energia)}, sem as taxas
+        Energia {d.casa ? '' : 'prevista '}de {d.mesNome}: {brl0(d.conta.energia)}, sem as taxas{d.casa && ' (partes estimadas)'}
       </p>
       {/* barra dividida: cada pedaço tem a largura da sua parte; os valores ficam na lista abaixo */}
       <div aria-hidden="true" className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
@@ -427,7 +461,7 @@ export function Participacao() {
             <span className="size-3 shrink-0 rounded-full" style={{ background: p.cor }} />
             <span className="flex-1">{p.nome}</span>
             <span className="text-suave tabular-nums">{brl0(d.emReais(p.kwhMes))}</span>
-            <span className="w-11 text-right tabular-nums">{pct(p.kwhMes / d.kwhPrevisto)}</span>
+            <span className="w-11 text-right tabular-nums">{pct(p.kwhMes / total)}</span>
           </li>
         ))}
       </ul>
@@ -535,7 +569,7 @@ function Atalhos() {
             <circle cx="180" cy="40" r="7" fill="#E8F8FC" />
           </svg>
           <span className="relative flex items-center gap-2 text-xl leading-tight font-black text-white">
-            <Route size={22} aria-hidden="true" /> De onde vem sua energia?
+            <Route size={22} aria-hidden="true" className="shrink-0" /> De onde vem sua energia?
           </span>
           <span className="relative mt-2 inline-flex w-fit items-center gap-1.5 rounded-2xl bg-white/10 px-2.5 py-1 text-sm font-bold text-white">
             <span className="size-2 shrink-0 rounded-full bg-[#FBC729]" /> Sua energia vem de: {nomeDoMix()} (mistura simulada)
@@ -553,6 +587,16 @@ function Atalhos() {
           <span className="mt-1 text-sm font-semibold text-suave">{sensor ? 'Simulação ativa' : 'Materiais e passo a passo da instalação'}</span>
         </button>
       </div>
+      <button onClick={() => ir('casa')} className="cartao flex w-full items-center gap-3 text-left">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-marca text-sobre-marca">
+          <House size={26} aria-hidden="true" />
+        </span>
+        <span className="flex-1">
+          <span className="block text-lg leading-tight font-extrabold">Usar os dados da minha casa</span>
+          <span className="text-sm font-semibold text-suave">Digite sua conta e seus aparelhos</span>
+        </span>
+        <ChevronRight className="text-suave" aria-hidden="true" />
+      </button>
       <button onClick={() => ir('comparador')} className="cartao flex w-full items-center gap-3 text-left">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-marca text-sobre-marca">
           <Scale size={26} aria-hidden="true" />

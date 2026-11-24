@@ -13,6 +13,7 @@ import Mais from './telas/Mais.jsx'
 import Caminho from './telas/Caminho.jsx'
 import Comparador from './telas/Comparador.jsx'
 import Empresas from './telas/Empresas.jsx'
+import MinhaCasa from './telas/MinhaCasa.jsx'
 import Sensor from './telas/Sensor.jsx'
 import Interesse from './telas/Interesse.jsx'
 
@@ -26,6 +27,7 @@ const telas = {
   caminho: Caminho,
   comparador: Comparador,
   empresas: Empresas,
+  casa: MinhaCasa,
   sensor: Sensor,
   interesse: Interesse,
 }

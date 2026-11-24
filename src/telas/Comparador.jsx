@@ -25,16 +25,19 @@ const FILTROS = [
 // Fase 2: a conta da MESMA casa simulada em várias empresas fictícias.
 export default function Comparador() {
   const { dados: d, ir } = useApp()
-  const [consumo, setConsumo] = useState(() => Math.round(d.kwhPrevisto))
+  const doMes = d.casa ? d.kwhPrevisto : Math.round(d.kwhPrevisto)
+  const [consumo, setConsumo] = useState(doMes)
   const [filtros, setFiltros] = useState([])
   const [abertaId, setAbertaId] = useState(null)
 
   // no consumo do mês, este total é o mesmo do Início
   const contaHoje = calcularConta({ kwh: consumo, tarifaKwh: d.tarifa, taxas: d.taxas })
   const hoje = contaHoje.energia
-  const maximo = Math.max(600, Math.round(d.kwhPrevisto))
-  const perfil = perfilDeHorario(d)
+  const maximo = Math.max(600, Math.ceil(doMes))
+  const minimo = Math.min(100, Math.floor(doMes))
+  const perfil = d.casa ? undefined : perfilDeHorario(d)
   const empresas = dados.empresas
+    .filter((e) => !d.casa || e.cobranca.tipo !== 'horario') // sem medição por hora não dá para comparar
     .filter((e) => filtros.every((id) => FILTROS.find((f) => f.id === id).passa(e)))
     .map((e) => ({ ...e, conta: energiaNaEmpresa(consumo, e, perfil) }))
     .sort((a, b) => a.conta - b.conta)
@@ -61,7 +64,7 @@ export default function Comparador() {
             <input
               id="consumo"
               type="range"
-              min="100"
+              min={minimo}
               max={maximo}
               step="1"
               value={consumo}
@@ -69,10 +72,10 @@ export default function Comparador() {
               className="mt-2 w-full accent-[var(--marca)]"
             />
             <div className="flex justify-between text-xs font-bold text-suave">
-              <span>100 kWh</span>
+              <span>{kwh(minimo)}</span>
               <span>{kwh(maximo)}</span>
             </div>
-            <button onClick={() => setConsumo(Math.round(d.kwhPrevisto))} className="mt-2 text-sm font-extrabold text-marca underline">
+            <button onClick={() => setConsumo(doMes)} className="mt-2 text-sm font-extrabold text-marca underline">
               Usar o consumo do meu painel ({kwh(d.kwhPrevisto)})
             </button>
           </section>
