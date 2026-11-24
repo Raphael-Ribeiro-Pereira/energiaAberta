@@ -1,10 +1,9 @@
 import { useRef } from 'react'
-import { Info } from 'lucide-react'
+import { Info, Settings } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Logo from './Logo.jsx'
-import Interruptor from './Interruptor.jsx'
 
-// Cabeçalho fixo: logo, interruptor de tema e a faixa de dados de demonstração
+// Cabeçalho fixo: logo, ajustes e a faixa de dados de demonstração
 export default function Topo() {
   const { ir, abrirDemo, tela } = useApp()
   const toques = useRef([])
@@ -31,7 +30,9 @@ export default function Topo() {
           </span>
         </button>
         <div className="ml-auto flex items-center gap-1.5">
-          <Interruptor />
+          <button onClick={() => ir('mais')} aria-label="Perfil e ajustes" title="Perfil e ajustes" className="grid size-12 place-items-center rounded-full hover:bg-fundo-2">
+            <Settings size={27} aria-hidden="true" />
+          </button>
         </div>
       </div>
       <p className="flex items-center justify-center gap-1.5 border-y border-borda bg-amarelo/15 py-1 text-sm font-bold">
