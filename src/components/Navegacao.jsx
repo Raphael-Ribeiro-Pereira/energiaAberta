@@ -13,7 +13,7 @@ const abas = [
 
 export default function Navegacao() {
   const { tela, ir } = useApp()
-  const atual = tela === 'aparelhos' ? 'comodos' : tela
+  const atual = tela === 'aparelhos' ? 'comodos' : tela === 'empresas' ? 'conta' : tela
   const ativa = abas.some((a) => a.id === atual) ? atual : 'mais' // telas extras acendem a aba "Mais"
   return (
     <nav

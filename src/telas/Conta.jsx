@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis } from 'recharts'
-import { ChevronRight, CircleHelp, Clock, Route } from 'lucide-react'
+import { ChevronRight, CircleHelp, Clock, Scale } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { TARIFA } from '../lib/simulador'
 import { calcularConta, destinosDaConta, parteNaPonta, simularTarifaBranca, TARIFA_BRANCA } from '../lib/conta'
 import { brl, kwh, num, pct } from '../lib/formato'
-import { eixo } from '../lib/graficos'
 import fatura from '../data/fatura.json'
 import Tela from '../components/Tela.jsx'
 import Folha from '../components/Folha.jsx'
@@ -23,7 +21,6 @@ export default function Conta() {
   const ponta = parteNaPonta(d)
   const branca = simularTarifaBranca(consumo, ponta)
   const vencimento = new Date(d.agora.getFullYear(), d.agora.getMonth(), 15).toLocaleDateString('pt-BR')
-  const historico = d.historico.map((h, i) => ({ ...h, ultimo: i === d.historico.length - 1 }))
 
   return (
     <Tela ampla titulo="Sua conta" subtitulo="Toque no ? para entender cada parte. Conta fictícia.">
@@ -107,44 +104,16 @@ export default function Conta() {
             <p className="mt-2 text-sm font-semibold text-suave">Tirar o banho e a máquina de lavar do horário de ponta é o que mais muda esse valor.</p>
           </section>
 
-          <section className="cartao">
-            <div className="flex items-center gap-3">
-              <h2 className="flex-1 text-lg font-black">Histórico (kWh)</h2>
-              <Ajuda id="historico" aoAjuda={setTermo} />
-            </div>
-            <div className="mt-1 h-36">
-              <ResponsiveContainer>
-                <BarChart data={historico} margin={{ top: 22, right: 0, left: 0, bottom: 0 }}>
-                  <XAxis dataKey="mes" {...eixo} />
-                  <Bar dataKey="kwh" radius={[4, 4, 0, 0]} maxBarSize={26}>
-                    {historico.map((h) => (
-                      <Cell key={h.mes} fill={h.ultimo ? 'var(--amarelo)' : 'var(--logo-claro)'} />
-                    ))}
-                    <LabelList dataKey="kwh" position="top" formatter={(v) => num(v)} fill="var(--texto)" fontSize={12} fontWeight={800} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </section>
-
-          <button onClick={() => ir('caminho')} className="cartao flex w-full items-center gap-3 text-left">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-amarelo text-[#1E2226]">
-              <Route size={26} aria-hidden="true" />
+          <button onClick={() => ir('empresas')} className="cartao flex w-full items-center gap-3 border-l-8 text-left" style={{ borderLeftColor: 'var(--ciano)' }}>
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ciano/20">
+              <Scale size={26} aria-hidden="true" />
             </span>
             <span className="flex-1">
-              <span className="block text-lg leading-tight font-extrabold">Ver o caminho do dinheiro no mapa</span>
-              <span className="text-sm font-semibold text-suave">Da usina até a sua casa, barreira por barreira</span>
+              <span className="block text-lg leading-tight font-extrabold">Dá pra pagar menos?</span>
+              <span className="font-semibold text-suave">Sua conta em outras empresas e o relatório de 3 meses</span>
             </span>
             <ChevronRight className="text-suave" aria-hidden="true" />
           </button>
-
-          <section className="cartao border-l-8" style={{ borderLeftColor: 'var(--ciano)' }}>
-            <h2 className="text-lg font-black">Dá pra pagar menos?</h2>
-            <p className="mt-1 font-semibold">
-              Famílias inscritas no <b>CadÚnico</b> e com renda baixa podem ter direito à <b>Tarifa Social de Energia Elétrica</b>, um desconto na conta de luz.
-            </p>
-            <p className="mt-1 font-semibold text-suave">Pergunte à sua distribuidora ou no CRAS da sua cidade.</p>
-          </section>
         </div>
       </div>
       <p className="mt-3 text-sm font-semibold text-suave">Conta fictícia: a divisão do dinheiro e os preços são exemplos, não tarifas reais.</p>

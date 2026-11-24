@@ -1,51 +1,60 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronRight, Radar, TriangleAlert, Wifi } from 'lucide-react'
+import { Check, ChevronRight, Clock, Radar, TriangleAlert, Wifi, X } from 'lucide-react'
 import { useApp } from '../estado.jsx'
+import { ler, salvar } from '../lib/armazenamento'
 import info from '../data/sensor.json'
 import Tela from '../components/Tela.jsx'
 import Icone from '../components/Icone.jsx'
 import Faisca from '../components/Faisca.jsx'
 import { iconeDaCor } from '../components/LinhaAparelho.jsx'
 
-const ETAPAS = ['O que é', 'Materiais', 'Instalação', 'Conectar']
+const ETAPAS = ['O que é', 'Nível', 'Materiais', 'Instalação', 'Conectar']
 
 // Passo a passo do sensor (padrão de configuração do Google Home): só visual, nada é conectado de verdade
 export default function Sensor() {
   const { sensor } = useApp()
-  const [etapa, setEtapa] = useState(sensor ? 3 : 0)
+  const [etapa, setEtapa] = useState(sensor ? 4 : 0)
+  const [nivelId, setNivelId] = useState(() => ler('nivel', 'simples'))
+  const nivel = info.niveis.find((n) => n.id === nivelId) ?? info.niveis[0]
+  useEffect(() => salvar('nivel', nivelId), [nivelId])
 
   return (
     <Tela titulo="Conectar sensor" subtitulo="Simulação: nenhum aparelho real é conectado" voltar="mais">
-      <ol className="mb-4 grid grid-cols-4 gap-1.5">
+      <ol className="mb-4 grid grid-cols-5 gap-1.5">
         {ETAPAS.map((nome, i) => (
           <li key={nome}>
-            <button onClick={() => setEtapa(i)} aria-current={etapa === i ? 'step' : undefined} className="w-full text-left">
+            <button onClick={() => setEtapa(i)} aria-current={etapa === i ? 'step' : undefined} aria-label={`Etapa ${i + 1}: ${nome}`} className="w-full py-2 text-left">
               <span className={`block h-2 rounded-full transition-colors duration-300 ${i <= etapa ? 'bg-marca' : 'bg-borda'}`} />
-              <span className={`mt-1 block text-sm leading-tight font-extrabold ${i === etapa ? 'text-texto' : 'text-suave'}`}>
+              {/* no celular 5 nomes não cabem lado a lado: aparecem só em telas maiores */}
+              <span className={`mt-1 hidden text-sm leading-tight font-extrabold sm:block ${i === etapa ? 'text-texto' : 'text-suave'}`}>
                 {i + 1}. {nome}
               </span>
             </button>
           </li>
         ))}
       </ol>
+      <p className="-mt-3 mb-4 text-lg font-extrabold sm:hidden">
+        Etapa {etapa + 1} de {ETAPAS.length}: {ETAPAS[etapa]}
+      </p>
 
       {/* Fica em todas as etapas: dá para pular etapas pela barra acima */}
       <div className="mb-4 flex items-start gap-3 rounded-2xl border-2 border-laranja bg-laranja/10 p-3">
         <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
         <p className="font-bold">
-          Não abra o quadro de luz: pode dar choque grave. Quem instala é um eletricista qualificado. Este app mede o consumo, mas não protege contra choque,
-          curto-circuito ou incêndio. Quem protege a casa são o disjuntor e o DR.
+          Não abra o quadro de luz: pode dar choque grave. Quem instala é um eletricista qualificado. Quem corta a energia num curto, fuga ou sobrecarga são os
+          aparelhos de proteção do quadro (disjuntor, DR), sozinhos. O app só mostra e avisa.
         </p>
       </div>
 
       <div key={etapa} className="animate-entrar">
         {etapa === 0 && <OQueE />}
-        {etapa === 1 && <Materiais />}
-        {etapa === 2 && <Instalacao />}
-        {etapa === 3 && <Conectar />}
+        {etapa === 1 && <Nivel escolhido={nivel.id} aoEscolher={setNivelId} />}
+        {etapa === 2 && <Materiais nivel={nivel} />}
+        {etapa === 3 && <Instalacao nivel={nivel} />}
+        {etapa === 4 && <Conectar />}
       </div>
 
-      {etapa < 3 && (
+      {etapa < 4 && (
         <div className="mt-4 flex gap-3">
           {etapa > 0 && (
             <button onClick={() => setEtapa(etapa - 1)} className="botao flex-1 bg-fundo-2">
@@ -112,8 +121,59 @@ function Ilustracao() {
   )
 }
 
+// Três níveis de instalação: cada um diz o que faz e, tão importante quanto, o que NÃO faz
+function Nivel({ escolhido, aoEscolher }) {
+  return (
+    <section className="space-y-3">
+      <div className="cartao">
+        <h2 className="text-2xl font-black">Escolha o nível</h2>
+        <p className="font-semibold text-suave">Dá para começar no Simples e subir depois. Os aparelhos citados são exemplos de mercado, a confirmar.</p>
+      </div>
+      {info.niveis.map((n) => {
+        const ativo = n.id === escolhido
+        return (
+          <button
+            key={n.id}
+            onClick={() => aoEscolher(n.id)}
+            aria-pressed={ativo}
+            className={`cartao block w-full border-2 text-left transition-colors ${ativo ? 'border-marca bg-marca/10' : 'border-borda'}`}
+          >
+            <span className="flex items-start justify-between gap-3">
+              <span>
+                <span className="block text-2xl leading-tight font-black">{n.nome}</span>
+                <span className="block text-lg font-bold text-suave">{n.resumo}</span>
+              </span>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-full border-2 ${ativo ? 'border-marca bg-marca text-sobre-marca' : 'border-borda'}`}>
+                {ativo && <Check size={18} strokeWidth={3} aria-hidden="true" />}
+              </span>
+            </span>
+            <span className="mt-2 flex items-center gap-2 font-bold">
+              <Clock size={18} aria-hidden="true" /> {n.tempo}
+            </span>
+            <span className="mt-3 block space-y-1.5">
+              {n.faz.map((t) => (
+                <span key={t} className="flex items-start gap-2 font-semibold">
+                  <Check size={20} strokeWidth={3} aria-hidden="true" className="mt-0.5 shrink-0 text-ciano" /> {t}
+                </span>
+              ))}
+            </span>
+            <span className="mt-3 block space-y-1.5 rounded-2xl bg-fundo-2 p-3">
+              <span className="block font-black">O que não faz</span>
+              {n.naoFaz.map((t) => (
+                <span key={t} className="flex items-start gap-2 font-semibold text-suave">
+                  <X size={20} strokeWidth={3} aria-hidden="true" className="mt-0.5 shrink-0" /> {t}
+                </span>
+              ))}
+            </span>
+          </button>
+        )
+      })}
+    </section>
+  )
+}
+
 // Duas listas: o que a moradora deixa pronto (marca o que já fez) e o que o eletricista traz (só leitura)
-function Materiais() {
+function Materiais({ nivel }) {
   const [tenho, setTenho] = useState([])
   const alternar = (i) => setTenho((lista) => (lista.includes(i) ? lista.filter((x) => x !== i) : [...lista, i]))
   return (
@@ -150,16 +210,17 @@ function Materiais() {
       </p>
 
       <h2 className="mt-6 text-2xl font-black">O que o eletricista traz</h2>
-      <p className="font-semibold text-suave">Você não precisa comprar nada disso.</p>
+      <p className="font-semibold text-suave">Nível {nivel.nome}. Você não precisa comprar nada disso.</p>
       <ul className="mt-3 space-y-2">
-        {info.doEletricista.map((m) => (
+        {nivel.equipamentos.map((m) => (
           <li key={m.nome} className="flex items-start gap-3 rounded-2xl bg-fundo-2 p-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cartao">
               <Icone nome={m.icone} size={24} />
             </span>
             <span className="flex-1">
               <span className="block leading-tight font-extrabold">{m.nome}</span>
-              <span className="font-semibold text-suave">{m.detalhe}</span>
+              <span className="block font-semibold text-suave">{m.detalhe}</span>
+              {m.exemplo && <span className="mt-1 block text-sm font-bold text-suave italic">{m.exemplo}</span>}
             </span>
           </li>
         ))}
@@ -168,19 +229,24 @@ function Materiais() {
   )
 }
 
-function Instalacao() {
+function Instalacao({ nivel }) {
   return (
     <section className="cartao space-y-4">
-      <h2 className="text-2xl font-black">Como é a instalação</h2>
+      <div>
+        <h2 className="text-2xl font-black">Como é a instalação</h2>
+        <p className="font-bold text-suave">
+          Nível {nivel.nome} · {nivel.tempo}
+        </p>
+      </div>
       <ol className="space-y-3">
-        {info.passos.map((passo, i) => (
+        {nivel.passos.map((passo, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-marca text-lg font-black text-sobre-marca">{i + 1}</span>
             <p className="pt-1.5 font-semibold">{passo}</p>
           </li>
         ))}
       </ol>
-      <p className="text-sm font-semibold text-suave">Passo a passo ilustrativo. O kit real será definido no projeto.</p>
+      <p className="text-sm font-semibold text-suave">Roteiro baseado em pesquisa de mercado. Ainda precisa ser revisado por um engenheiro eletricista.</p>
     </section>
   )
 }
