@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, CircleCheck, CircleX, Lock, Scale } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { ler } from '../lib/armazenamento'
-import { calcularConta, contaNaEmpresa, nomeDoNivel, NIVEIS, perfilDeHorario, relatorioDeTroca } from '../lib/conta'
+import { energiaNaEmpresa, nomeDoNivel, NIVEIS, perfilDeHorario, relatorioDeTroca } from '../lib/conta'
 import { brl, capitalizar } from '../lib/formato'
 import ofertas from '../data/ofertas.json'
 import fatura from '../data/fatura.json'
@@ -23,8 +23,8 @@ export default function RelatorioTroca() {
   const meuNivel = sensor ? ler('nivel', 'simples') : 'nenhum'
 
   const perfil = perfilDeHorario(d)
-  const { consumo, total } = calcularConta(d)
-  const esteMes = ofertas.empresas.map((e) => ({ ...e, conta: contaNaEmpresa(consumo, e, perfil) })).sort((a, b) => a.conta - b.conta)
+  const { total, energia } = d.contaAnterior
+  const esteMes = ofertas.empresas.map((e) => ({ ...e, conta: energiaNaEmpresa(Math.round(d.kwhMesAnterior), e, perfil) })).sort((a, b) => a.conta - b.conta)
   const r = relatorioDeTroca(d, ofertas, meuNivel)
   const v = VEREDITOS[r.recomendada?.veredito ?? 'nao']
   const meses = r.meses.map((m) => capitalizar(m.mes)).join(', ')
@@ -37,11 +37,11 @@ export default function RelatorioTroca() {
           Quando o mercado abrir (previsão: 2028), você vai poder escolher de quem compra a energia. Os fios e o poste continuam da distribuidora.
         </p>
         <p className="mt-3 rounded-2xl bg-fundo-2 p-3 text-lg font-semibold">
-          Em {d.mesAnteriorNome}, a <b>{fatura.distribuidora}</b> cobrou <b>{brl(total)}</b>. A mesma casa pagaria:
+          Em {d.mesAnteriorNome}, a <b>{fatura.distribuidora}</b> cobrou <b>{brl(total)}</b>, sendo <b>{brl(energia)}</b> de energia. Pela mesma energia você pagaria (estimativa):
         </p>
         <ul className="mt-3 space-y-2">
           {esteMes.map((e) => {
-            const diferenca = e.conta - total
+            const diferenca = e.conta - energia
             const precisa = NIVEIS.indexOf(e.nivel) > NIVEIS.indexOf(meuNivel)
             return (
               <li key={e.id} className="rounded-2xl border-2 border-borda p-3">
@@ -90,7 +90,7 @@ export default function RelatorioTroca() {
             </p>
             <p className="mt-1 font-semibold">
               {!r.recomendada
-                ? `Nenhuma empresa economizaria pelo menos 5% com o seu consumo. Nos 3 meses você pagou ${brl(r.totalAtual)}.`
+                ? `Nenhuma empresa economizaria pelo menos 5% com o seu consumo. Nos 3 meses você pagou ${brl(r.totalAtual)} de energia.`
                 : r.recomendada.veredito === 'vale'
                   ? 'Ela foi mais barata nos 3 meses e você já tem tudo o que ela exige.'
                   : 'Ela economiza, mas depende de algo além do preço. Veja os motivos abaixo.'}
@@ -99,7 +99,7 @@ export default function RelatorioTroca() {
         </div>
 
         <h3 className="mt-4 text-lg font-black">Empresa por empresa</h3>
-        <p className="font-semibold text-suave">Nos 3 meses você pagou {brl(r.totalAtual)}. Toque para ver o porquê.</p>
+        <p className="font-semibold text-suave">Nos 3 meses você pagou {brl(r.totalAtual)} de energia. Toque para ver o porquê.</p>
         <ul className="mt-2 space-y-2">
           {r.opcoes.map((o) => {
             const vo = VEREDITOS[o.veredito]
@@ -147,7 +147,7 @@ export default function RelatorioTroca() {
             )
           })}
         </ul>
-        <p className="mt-3 text-sm font-semibold text-suave">Empresas, preços e condições fictícios. Bandeira e iluminação pública são iguais em todas.</p>
+        <p className="mt-3 text-sm font-semibold text-suave">Empresas, preços e condições fictícios. As taxas (iluminação pública etc.) não mudam ao trocar de fornecedor (estimativa).</p>
       </section>
     </div>
   )

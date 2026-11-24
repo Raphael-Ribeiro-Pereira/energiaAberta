@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CalendarDays, ChevronRight, Clock, Flag, Lightbulb, Moon, Plug, Radar, Route, Scale, Sun, TrendingDown, TrendingUp, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { COR_OUTROS, MEDIA_CASAS_PARECIDAS, TARIFA } from '../lib/simulador'
+import { COR_OUTROS, MEDIA_CASAS_PARECIDAS } from '../lib/simulador'
 import { brl, brl0, DIAS_SEMANA, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
 import Tela from '../components/Tela.jsx'
@@ -77,7 +77,10 @@ function Destaque() {
 
       <p className="relative text-lg font-bold text-white/85">{modo === 'simples' ? `Sua conta de ${d.mesNome} deve ficar em` : `Previsão da conta de ${d.mesNome}`}</p>
       <p className="relative mt-1 text-6xl font-black tracking-tight">
-        <NumeroAnimado valor={d.reaisPrevisto} formatar={brl0} />
+        <NumeroAnimado valor={d.conta.total} formatar={brl0} />
+      </p>
+      <p className="relative mt-1 text-lg font-bold text-white/85">
+        {brl0(d.conta.energia)} de energia + {brl0(d.conta.taxas.total)} de taxas
       </p>
       <p className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-extrabold ${subiu ? 'bg-laranja text-sobre-marca' : 'bg-white/20'}`}>
         {subiu ? <TrendingUp size={20} aria-hidden="true" /> : <TrendingDown size={20} aria-hidden="true" />}
@@ -85,7 +88,7 @@ function Destaque() {
       </p>
       <div className="relative mt-5">
         <div className="flex justify-between text-sm font-bold text-white/85">
-          <span>Até agora: {brl0(d.reaisAteHoje)}</span>
+          <span>Energia até agora: {brl0(d.reaisAteHoje)}</span>
           <span>
             Dia {d.diaHoje} de {d.diasNoMes}
           </span>
@@ -114,7 +117,7 @@ function CartaoCalor() {
     <section className="cartao flex items-center gap-3 border-2 border-laranja bg-laranja/10">
       <Faisca humor="calor" tamanho={46} />
       <p className="font-semibold">
-        <b>Dia de calor.</b> Com o ar-condicionado ligado por mais tempo, a previsão subiu <b>{brl0(d.reaisPrevisto - dadosSemCalor.reaisPrevisto)}</b>.{' '}
+        <b>Dia de calor.</b> Com o ar-condicionado ligado por mais tempo, a previsão subiu <b>{brl0(d.conta.total - dadosSemCalor.conta.total)}</b>.{' '}
         <span className="text-suave">(simulação)</span>
       </p>
     </section>
@@ -135,7 +138,7 @@ function QuemMaisPesa({ abrir }) {
   const { dados: d } = useApp()
   return (
     <section className="cartao">
-      <h2 className="text-xl font-black">Quem mais pesa na conta</h2>
+      <h2 className="text-xl font-black">Quem mais pesa na energia</h2>
       <ul className="mt-2 space-y-1">
         {d.porAparelho.slice(0, 3).map((ap) => (
           <li key={ap.id}>
@@ -150,11 +153,11 @@ function QuemMaisPesa({ abrir }) {
 
 function Semana() {
   const { dados: d } = useApp()
-  const dias = d.semana.map((dia, i) => ({ nome: i === 6 ? 'hoje' : DIAS_SEMANA[dia.data.getDay()], reais: dia.total * TARIFA, hoje: i === 6 }))
+  const dias = d.semana.map((dia, i) => ({ nome: i === 6 ? 'hoje' : DIAS_SEMANA[dia.data.getDay()], reais: d.emReais(dia.total), hoje: i === 6 }))
   return (
     <section className="cartao">
       <h2 className="text-xl font-black">Últimos 7 dias</h2>
-      <p className="font-semibold text-suave">Quanto sua casa gastou em cada dia</p>
+      <p className="font-semibold text-suave">Quanto sua casa gastou de energia em cada dia</p>
       <div className="mt-2 h-52">
         <ResponsiveContainer>
           <BarChart data={dias} margin={{ top: 28, right: 0, left: 0, bottom: 0 }}>
@@ -181,7 +184,7 @@ function PainelCompleto({ abrir }) {
     <>
       <div className="grid grid-cols-2 gap-3">
         <Indicador titulo="Consumo previsto" valor={kwh(d.kwhPrevisto)} detalhe={`${kwh(d.kwhAteHoje)} até hoje`} />
-        <Indicador titulo="Média por dia" valor={kwh(d.mediaDiaria, 1)} detalhe={`${brl(d.mediaDiaria * TARIFA)} por dia`} />
+        <Indicador titulo="Média por dia" valor={kwh(d.mediaDiaria, 1)} detalhe={`${brl(d.emReais(d.mediaDiaria))} por dia`} />
         <Indicador titulo="Horário de pico" valor={`${d.pico.hora}h`} detalhe={`${kwh(d.pico.kwh, 1)} nessa hora`} />
         <Indicador titulo="Consumo fantasma" valor={brl0(d.fantasmaReais)} detalhe={`por mês · ${num(d.fantasmaW)} W sempre ligados`} />
       </div>
@@ -242,7 +245,7 @@ function DicaDaSemana() {
 export function montarDicas(d) {
   const ponta = parteNaPonta(d)
   const madrugadaW = (d.diaTipico.filter((h) => h.hora >= 2 && h.hora <= 4).reduce((s, h) => s + h.kwh, 0) / 3) * 1000
-  const madrugadaReais = (madrugadaW / 1000) * 24 * 30 * TARIFA
+  const madrugadaReais = d.emReais((madrugadaW / 1000) * 24 * 30)
   return [
     {
       Icone: Clock,
@@ -253,7 +256,7 @@ export function montarDicas(d) {
     {
       Icone: Flag,
       titulo: `Bandeira ${fatura.bandeira.cor} na sua distribuidora`,
-      texto: `Na ${fatura.distribuidora}, a bandeira deste mês acrescenta ${brl(fatura.bandeira.valor)} na conta (exemplo). Em bandeira amarela ou vermelha, cada kWh fica mais caro: é a hora de segurar o ar-condicionado e encurtar o banho.`,
+      texto: `Na ${fatura.distribuidora}, a bandeira deste mês acrescenta ${brl(d.conta.taxas.bandeira)} na conta (exemplo). Em bandeira amarela ou vermelha, cada kWh fica mais caro: é a hora de segurar o ar-condicionado e encurtar o banho.`,
     },
     {
       Icone: Moon,
@@ -408,9 +411,9 @@ export function Participacao() {
   const partes = [...d.principais, { id: 'outros', nome: 'Outros aparelhos', cor: COR_OUTROS, kwhMes: outros }]
   return (
     <section className="cartao">
-      <h2 className="text-xl font-black">Parte de cada aparelho na conta</h2>
+      <h2 className="text-xl font-black">Parte de cada aparelho na energia</h2>
       <p className="font-semibold text-suave">
-        Previsão de {d.mesNome}: {brl0(d.reaisPrevisto)}
+        Energia prevista de {d.mesNome}: {brl0(d.conta.energia)}, sem as taxas
       </p>
       {/* barra dividida: cada pedaço tem a largura da sua parte; os valores ficam na lista abaixo */}
       <div aria-hidden="true" className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
@@ -423,7 +426,7 @@ export function Participacao() {
           <li key={p.id} className="flex items-center gap-2">
             <span className="size-3 shrink-0 rounded-full" style={{ background: p.cor }} />
             <span className="flex-1">{p.nome}</span>
-            <span className="text-suave tabular-nums">{brl0(p.kwhMes * TARIFA)}</span>
+            <span className="text-suave tabular-nums">{brl0(d.emReais(p.kwhMes))}</span>
             <span className="w-11 text-right tabular-nums">{pct(p.kwhMes / d.kwhPrevisto)}</span>
           </li>
         ))}

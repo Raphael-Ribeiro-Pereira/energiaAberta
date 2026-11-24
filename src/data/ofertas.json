@@ -1,9 +1,7 @@
 {
   "_aviso": "Empresas, preços e condições FICTÍCIOS. O mercado livre residencial ainda não abriu. Cada empresa tem uma forma de cobrança diferente para o público entender as opções.",
   "hoje": {
-    "nome": "Distribuidora Exemplo (hoje)",
-    "precoKwh": 1,
-    "taxaFixa": 0
+    "nome": "Distribuidora Exemplo (hoje)"
   },
   "empresas": [
     {

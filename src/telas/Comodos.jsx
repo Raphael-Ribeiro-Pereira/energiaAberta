@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Fan, Plug, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { brl0, num, pct } from '../lib/formato'
+import { brl, brl0, num, pct } from '../lib/formato'
 import Tela from '../components/Tela.jsx'
 import Folha from '../components/Folha.jsx'
 import Icone from '../components/Icone.jsx'
@@ -49,7 +49,7 @@ export default function Comodos() {
               <span>
                 <span className="block leading-tight font-extrabold">{c.nome}</span>
                 <span className="block text-2xl font-black tabular-nums">{brl0(c.reais)}</span>
-                <span className="text-sm font-bold opacity-80">{pct(c.parte)} da conta</span>
+                <span className="text-sm font-bold opacity-80">{pct(c.parte)} da energia</span>
               </span>
             </button>
           ))}
@@ -100,7 +100,7 @@ export default function Comodos() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-sm font-semibold text-suave">Estimativa com tarifa de exemplo: R$ 1,00 por kWh.</p>
+        <p className="mt-2 text-sm font-semibold text-suave">Só a energia, sem as taxas. Estimativa com tarifa de exemplo: {brl(d.tarifa)} por kWh.</p>
       </section>
       </div>
 
@@ -124,7 +124,7 @@ export default function Comodos() {
         {aberto && (
           <div className="space-y-3">
             <p className="text-lg font-semibold">
-              <b className="text-3xl font-black">{brl0(aberto.reais)}</b> por mês · {pct(aberto.parte)} da conta
+              <b className="text-3xl font-black">{brl0(aberto.reais)}</b> por mês · {pct(aberto.parte)} da energia
             </p>
             <ul className="space-y-2">
               {[...aberto.itens]

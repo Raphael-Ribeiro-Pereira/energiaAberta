@@ -1,7 +1,7 @@
 import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Banknote, Clock } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { perfilHora, TARIFA } from '../lib/simulador'
+import { perfilHora } from '../lib/simulador'
 import { brl, brl0, capitalizar, faixasHorarias, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
 import Icone from './Icone.jsx'
@@ -10,9 +10,9 @@ import { fundoDaCor, iconeDaCor } from './LinhaAparelho.jsx'
 
 // Conteúdo do painel de detalhe de um aparelho (abre ao tocar na lista)
 export default function DetalheAparelho({ ap }) {
-  const { modo } = useApp()
-  const porHora = perfilHora(ap).map((fracao, h) => ({ hora: `${h}h`, reais: fracao * ap.kwhDiaMedio * TARIFA }))
-  const custoUso = (ap.potenciaW / 1000) * ap.uso.horas * TARIFA
+  const { modo, dados: d } = useApp()
+  const porHora = perfilHora(ap).map((fracao, h) => ({ hora: `${h}h`, reais: d.emReais(fracao * ap.kwhDiaMedio) }))
+  const custoUso = d.emReais((ap.potenciaW / 1000) * ap.uso.horas)
   const quando = ap.horarios === 'sempre' ? 'Fica ligado o dia todo' : `Mais usado ${faixasHorarias(ap.horarios)}`
 
   return (
@@ -29,7 +29,7 @@ export default function DetalheAparelho({ ap }) {
             {brl0(ap.reais)}
             <span className="text-lg font-bold text-suave"> por mês</span>
           </p>
-          <p className="font-semibold text-suave">{pct(ap.parte)} da sua conta</p>
+          <p className="font-semibold text-suave">{pct(ap.parte)} da sua energia</p>
         </div>
       </div>
 
