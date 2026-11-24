@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Banknote, Hourglass, Leaf, Lock, Phone, Star, TrendingUp, TriangleAlert, Trophy } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { contaNaEmpresa } from '../lib/conta'
+import { contaNaEmpresa, nomeDoNivel, perfilDeHorario } from '../lib/conta'
 import { brl, brl0, kwh, num } from '../lib/formato'
 import dados from '../data/ofertas.json'
 import Tela from '../components/Tela.jsx'
@@ -30,9 +30,10 @@ export default function Comparador() {
   const [abertaId, setAbertaId] = useState(null)
 
   const hoje = contaNaEmpresa(consumo, dados.hoje)
+  const perfil = perfilDeHorario(d)
   const empresas = dados.empresas
     .filter((e) => filtros.every((id) => FILTROS.find((f) => f.id === id).passa(e)))
-    .map((e) => ({ ...e, conta: contaNaEmpresa(consumo, e) }))
+    .map((e) => ({ ...e, conta: contaNaEmpresa(consumo, e, perfil) }))
     .sort((a, b) => a.conta - b.conta)
   const maior = Math.max(hoje, ...empresas.map((e) => e.conta))
   const melhor = empresas[0]
@@ -117,7 +118,7 @@ export default function Comparador() {
                 </button>
                 {abertaId === e.id && (
                   <div className="grid animate-entrar grid-cols-2 gap-2 px-3 pb-3 text-center text-sm font-extrabold sm:grid-cols-4">
-                    <Condicao valor={`${brl(e.precoKwh)}/kWh`} nome="preço" />
+                    <Condicao valor={nomeDoNivel(e.nivel)} nome="instalação exigida" />
                     <Condicao valor={e.taxaFixa ? brl(e.taxaFixa) : 'Sem taxa'} nome="taxa fixa/mês" />
                     <Condicao valor={e.fidelidadeMeses ? `${e.fidelidadeMeses} meses${e.multaSaida ? ' + multa' : ''}` : 'Nenhuma'} nome="fidelidade" />
                     <Condicao
@@ -128,7 +129,9 @@ export default function Comparador() {
                       }
                       nome="atendimento"
                     />
-                    <p className="col-span-2 text-left font-semibold text-suave sm:col-span-4">Origem: {e.origem} (exemplo)</p>
+                    <p className="col-span-2 text-left font-semibold text-suave sm:col-span-4">
+                      Cobrança: {e.resumo}. Origem: {e.origem} (exemplo)
+                    </p>
                   </div>
                 )}
               </li>

@@ -1,6 +1,8 @@
 import { TARIFA } from './simulador.js'
+import { brl, pct } from './formato.js'
 import fatura from '../data/fatura.json' with { type: 'json' }
 import rota from '../data/rota.json' with { type: 'json' }
+import sensor from '../data/sensor.json' with { type: 'json' }
 
 export function calcularConta(dados) {
   const consumo = Math.round(dados.kwhMesAnterior)
@@ -8,9 +10,80 @@ export function calcularConta(dados) {
   return { consumo, energia, total: energia + fatura.bandeira.valor + fatura.iluminacaoPublica }
 }
 
-// Conta do mês numa empresa (fictícia): energia + taxa fixa da empresa + bandeira + iluminação pública
-export const contaNaEmpresa = (consumo, { precoKwh, taxaFixa }) =>
-  consumo * precoKwh + taxaFixa + fatura.bandeira.valor + fatura.iluminacaoPublica
+// Conta do mês numa empresa (fictícia): energia (pela forma de cobrança dela) + bandeira + iluminação pública.
+// perfil = parte do consumo na ponta (18h–21h) e na madrugada (0h–6h); só a cobrança por horário usa.
+export const contaNaEmpresa = (consumo, empresa, perfil = { ponta: 0, madrugada: 0 }) =>
+  energiaNaEmpresa(consumo, empresa, perfil) + fatura.bandeira.valor + fatura.iluminacaoPublica
+
+function energiaNaEmpresa(consumo, { cobranca = { tipo: 'unico' }, precoKwh, taxaFixa = 0 }, { ponta, madrugada }) {
+  if (cobranca.tipo === 'horario') {
+    const normal = 1 - ponta - madrugada
+    return consumo * (ponta * cobranca.ponta + madrugada * cobranca.madrugada + normal * cobranca.normal) + taxaFixa
+  }
+  if (cobranca.tipo === 'pacote') return cobranca.valor + Math.max(0, consumo - cobranca.franquiaKwh) * cobranca.excedente
+  return consumo * precoKwh * (1 - (cobranca.desconto ?? 0)) + taxaFixa
+}
+
+// Parte do consumo de um dia típico na ponta (18h às 21h) e na madrugada (0h às 6h)
+export function perfilDeHorario(dados) {
+  const total = dados.diaTipico.reduce((s, h) => s + h.kwh, 0)
+  const parte = (de, ate) => dados.diaTipico.filter((h) => h.hora >= de && h.hora <= ate).reduce((s, h) => s + h.kwh, 0) / total
+  return { ponta: parte(18, 20), madrugada: parte(0, 5) }
+}
+
+// Níveis de instalação, do menor para o maior ("nenhum" = só o relógio da distribuidora)
+export const NIVEIS = ['nenhum', ...sensor.niveis.map((n) => n.id)]
+export const nomeDoNivel = (id) => sensor.niveis.find((n) => n.id === id)?.nome ?? 'Nenhuma'
+
+const ECONOMIA_MINIMA = 0.05 // abaixo de 5% a troca não compensa o trabalho
+
+// Relatório de troca: as contas dos últimos 3 meses na distribuidora e em cada empresa, com veredito e motivos.
+// shortcut: usa o mesmo perfil de horário (dia típico) nos 3 meses; com o sensor real, usar o perfil de cada mês.
+export function relatorioDeTroca(dados, { hoje, empresas }, meuNivel = 'nenhum') {
+  const meses = dados.historico.slice(-3).map((m) => ({ ...m, kwh: Math.round(m.kwh) })) // kWh inteiro, como na fatura
+  const perfil = perfilDeHorario(dados)
+  const atual = meses.map((m) => contaNaEmpresa(m.kwh, hoje, perfil))
+  const totalAtual = atual.reduce((a, b) => a + b, 0)
+
+  const opcoes = empresas
+    .map((e) => {
+      const contas = meses.map((m) => contaNaEmpresa(m.kwh, e, perfil))
+      const total = contas.reduce((a, b) => a + b, 0)
+      const economia = totalAtual - total
+      const parteEconomia = economia / totalAtual
+      const mesesMaisCara = meses.filter((_, i) => contas[i] > atual[i]).map((m) => m.mes)
+      const precisaNivel = NIVEIS.indexOf(e.nivel) > NIVEIS.indexOf(meuNivel)
+
+      const motivos = [
+        economia > 0
+          ? `Em 3 meses você pagaria ${brl(economia)} a menos (${pct(parteEconomia)}), cerca de ${brl(economia * 4)} por ano.`
+          : `Em 3 meses você pagaria ${brl(-economia)} a mais do que paga hoje.`,
+      ]
+      if (economia > 0 && parteEconomia < ECONOMIA_MINIMA) motivos.push(`A diferença é pequena: uns ${brl(economia / 3)} por mês.`)
+      if (mesesMaisCara.length && economia > 0) motivos.push(`Em ${mesesMaisCara.join(' e ')} ela sairia mais cara que a sua conta de hoje.`)
+      if (e.cobranca?.tipo === 'horario')
+        motivos.push(`${pct(perfil.ponta)} do seu consumo é entre 18h e 21h, quando ela cobra mais caro. Tirar o banho desse horário mudaria a conta.`)
+      if (e.cobranca?.tipo === 'pacote')
+        motivos.push(
+          `Você paga ${brl(e.cobranca.valor)} até ${e.cobranca.franquiaKwh} kWh, mesmo gastando menos. O que passar custa ${brl(e.cobranca.excedente)} por kWh.`,
+        )
+      if (e.condicao) motivos.push(e.condicao)
+      if (precisaNivel)
+        motivos.push(
+          `Exige instalação nível ${nomeDoNivel(e.nivel)}. ${e.porqueNivel ?? ''} Você tem: ${meuNivel === 'nenhum' ? 'nenhum sensor' : `nível ${nomeDoNivel(meuNivel)}`}.`,
+        )
+      if (e.fidelidadeMeses) motivos.push(`Contrato de ${e.fidelidadeMeses} meses${e.multaSaida ? ', com multa para sair antes' : ''}.`)
+
+      // "talvez": a economia existe, mas depende de algo além do preço (obra, aceitar cortes ou meses mais caros)
+      const veredito =
+        parteEconomia < ECONOMIA_MINIMA ? 'nao' : precisaNivel || e.condicao || mesesMaisCara.length ? 'talvez' : 'vale'
+      return { ...e, contas, total, economia, parteEconomia, mesesMaisCara, precisaNivel, motivos, veredito }
+    })
+    .sort((a, b) => b.economia - a.economia)
+
+  const recomendada = opcoes.find((o) => o.veredito === 'vale') ?? opcoes.find((o) => o.veredito === 'talvez') ?? null
+  return { meses, atual, totalAtual, opcoes, recomendada }
+}
 
 // Para onde vai cada real da conta (valores de exemplo). A soma dá o total da fatura.
 export function destinosDaConta(dados) {
