@@ -16,7 +16,9 @@ export default function Sensor() {
   const [etapa, setEtapa] = useState(sensor ? 4 : 0)
   const [nivelId, setNivelId] = useState(() => ler('nivel', 'simples'))
   const nivel = info.niveis.find((n) => n.id === nivelId) ?? info.niveis[0]
-  useEffect(() => salvar('nivel', nivelId), [nivelId])
+  useEffect(() => {
+    salvar('nivel', nivelId)
+  }, [nivelId])
 
   return (
     <Tela titulo="Conectar sensor" subtitulo="Simulação: nenhum aparelho real é conectado" voltar="mais">

@@ -16,7 +16,7 @@ export const nomeMes = (data) => MESES[data.getMonth()]
 
 // Cada aparelho tem sempre a mesma cor, mesmo quando o ranking muda (ex.: no dia de calor).
 // Só os 4 primeiros de casa.json têm cor própria; os demais ficam cinza e viram "Outros" nos gráficos.
-const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)']
+export const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)']
 export const COR_OUTROS = 'var(--g6)'
 
 const emReais = (kwh) => calcularConta({ kwh, tarifaKwh: TARIFA }).energia

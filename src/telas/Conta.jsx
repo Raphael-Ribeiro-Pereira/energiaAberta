@@ -16,34 +16,37 @@ export default function Conta() {
   const [termo, setTermo] = useState(null)
 
   const { total, energia, taxas } = d.contaAnterior
-  const consumo = Math.round(d.kwhMesAnterior)
+  const consumo = d.casa ? d.kwhMesAnterior : Math.round(d.kwhMesAnterior)
   const destinos = destinosDaConta(d)
-  const ponta = parteNaPonta(d)
+  // sem medição por hora (modo casa) não dá para simular a Tarifa Branca
+  const ponta = d.casa ? 0 : parteNaPonta(d)
   const branca = simularTarifaBranca(consumo, ponta, d.tarifa)
   const vencimento = new Date(d.agora.getFullYear(), d.agora.getMonth(), 15).toLocaleDateString('pt-BR')
 
   return (
-    <Tela ampla titulo="Sua conta" subtitulo="Toque no ? para entender cada parte. Conta fictícia.">
+    <Tela ampla titulo="Sua conta" subtitulo={`Toque no ? para entender cada parte. ${d.casa ? 'Com os valores que você digitou.' : 'Conta fictícia.'}`}>
       <div className="grid items-start gap-4 lg:grid-cols-[1.2fr_1fr]">
         {/* a conta "sai da impressora" ao abrir a tela */}
         <article className="animate-imprimir overflow-hidden rounded-3xl border border-borda bg-cartao shadow-lg">
           <header className="bg-marca p-4 text-sobre-marca">
             <p className="text-sm font-bold opacity-85">
-              {fatura.distribuidora} · {fatura.classe}
+              {d.casa ? 'Dados da sua casa' : `${fatura.distribuidora} · ${fatura.classe}`}
             </p>
-            <p className="mt-1 text-sm font-bold opacity-85">Conta de {d.mesAnteriorNome} · vence em {vencimento}</p>
+            <p className="mt-1 text-sm font-bold opacity-85">Conta de {d.mesAnteriorNome}
+              {!d.casa && ` · vence em ${vencimento}`}</p>
             <p className="mt-2 text-sm font-bold opacity-85">Total da conta</p>
             <p className="text-5xl font-black">{brl(total)}</p>
             <p className="mt-2 text-lg font-bold">
               Você pagou {brl(energia)} de energia e {brl(taxas.total)} de taxas
             </p>
             <p className="mt-1 text-sm font-bold opacity-85">
-              Previsão de {d.mesNome}: {brl(d.conta.total)}
+              {!d.casa && `Previsão de ${d.mesNome}: ${brl(d.conta.total)}`}
             </p>
           </header>
 
           <div className="px-4 pt-4 pb-2">
             <h2 className="text-lg font-black">Para onde vai o seu dinheiro</h2>
+            {d.casa && <p className="text-sm font-semibold text-suave">A divisão da energia é estimativa, com proporções de exemplo.</p>}
             {/* barra dividida: cada pedaço tem o tamanho da sua parte na conta */}
             <div aria-hidden="true" className="mt-3 flex h-4 gap-0.5 overflow-hidden rounded-full">
               {destinos.map((x) => (
@@ -75,19 +78,22 @@ export default function Conta() {
             </div>
             <div className="flex items-center gap-3">
               <span className="flex-1 text-sm font-semibold text-suave">
-                Leituras {num(fatura.leituraAnterior)} → {num(fatura.leituraAnterior + consumo)} · {brl(d.tarifa)} por kWh (exemplo)
+                {d.casa ? `${brl(d.tarifa)} por kWh` : `Leituras ${num(fatura.leituraAnterior)} → ${num(fatura.leituraAnterior + consumo)} · ${brl(d.tarifa)} por kWh (exemplo)`}
               </span>
               <Ajuda id="leitura" aoAjuda={setTermo} />
             </div>
+            {!d.casa && (
             <div className="flex items-center gap-3">
               <span className="flex-1 text-sm font-semibold text-suave">Instalação nº {fatura.instalacao}</span>
               <Ajuda id="instalacao" aoAjuda={setTermo} />
             </div>
+            )}
           </div>
         </article>
 
         <div className="space-y-4">
           {/* simulação da taxa do horário de ponta (Tarifa Branca) */}
+          {!d.casa && (
           <section className="cartao">
             <div className="flex items-start gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amarelo/20">
@@ -109,6 +115,7 @@ export default function Conta() {
             </p>
             <p className="mt-2 text-sm font-semibold text-suave">Tirar o banho e a máquina de lavar do horário de ponta é o que mais muda esse valor.</p>
           </section>
+          )}
 
           <button onClick={() => ir('empresas')} className="cartao flex w-full items-center gap-3 border-l-8 text-left" style={{ borderLeftColor: 'var(--ciano)' }}>
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ciano/20">
@@ -122,7 +129,7 @@ export default function Conta() {
           </button>
         </div>
       </div>
-      <p className="mt-3 text-sm font-semibold text-suave">Conta fictícia: a divisão do dinheiro e os preços são exemplos, não tarifas reais.</p>
+      <p className="mt-3 text-sm font-semibold text-suave">{d.casa ? 'Estimativa, não é a fatura oficial.' : 'Conta fictícia: a divisão do dinheiro e os preços são exemplos, não tarifas reais.'}</p>
 
       <Folha aberta={!!termo} aoFechar={() => setTermo(null)} titulo={termo ? fatura.termos[termo].titulo : ''}>
         {termo && (

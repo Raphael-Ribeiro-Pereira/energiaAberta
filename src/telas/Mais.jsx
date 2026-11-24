@@ -1,4 +1,4 @@
-import { ChartColumn, GraduationCap, LogOut, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
+import { ChartColumn, GraduationCap, House, LogOut, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Tela from '../components/Tela.jsx'
 import Segmentos from '../components/Segmentos.jsx'
@@ -11,6 +11,7 @@ export default function Mais() {
   const { ir, modo, setModo, tema, setTema, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
   const atalhos = [
     { id: 'caminho', nome: 'Caminho da energia', texto: 'De onde vem e pra onde vai o R$', Icone: Route, cor: 'var(--ciano)' },
+    { id: 'casa', nome: 'Minha casa', texto: 'Simule com os seus dados', Icone: House, cor: 'var(--laranja)' },
     { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Sua conta em várias empresas', Icone: Scale, cor: 'var(--marca)' },
     { id: 'sensor', nome: 'Conectar sensor', texto: 'Como instalar', Icone: Radar, cor: 'var(--amarelo)' },
     { id: 'interesse', nome: 'Quero usar o app', texto: 'Deixe seu contato para testar', Icone: Users, cor: 'var(--g6)', largo: true },
@@ -86,8 +87,8 @@ export default function Mais() {
         <div>
           <h2 className="text-xl font-black">Sobre este protótipo</h2>
           <p className="mt-1 font-semibold text-suave">
-            Projeto da disciplina Inovações para Engenharia (UFABC), Grupo 2. Serve para mostrar a ideia e testar se ela faz sentido. Todos os números são
-            simulados; tarifas, ofertas e fornecedores são fictícios.
+            Projeto da disciplina Inovações para Engenharia (UFABC), Grupo 2. Serve para mostrar a ideia e testar se ela faz sentido. Os números são simulados
+            ou estimativas; tarifas, ofertas e fornecedores são fictícios.
           </p>
           <p className="mt-2 text-sm font-semibold text-suave">Apresentando? Toque 3 vezes no logo lá em cima para abrir o modo demonstração.</p>
         </div>

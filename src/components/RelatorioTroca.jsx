@@ -22,6 +22,17 @@ export default function RelatorioTroca() {
   // sem sensor conectado, a casa só tem o relógio da distribuidora
   const meuNivel = sensor ? ler('nivel', 'simples') : 'nenhum'
 
+  // o relatório precisa de 3 meses de histórico, e a "Minha casa" tem só uma fatura
+  if (d.casa)
+    return (
+      <section className="cartao">
+        <p className="text-lg font-semibold">O relatório usa 3 meses de consumo, e a Minha casa tem uma fatura só. Ele aparece na demonstração.</p>
+        <button onClick={() => ir('comparador')} className="botao mt-3 w-full bg-marca text-sobre-marca">
+          Comparar a conta deste mês
+        </button>
+      </section>
+    )
+
   const perfil = perfilDeHorario(d)
   const { total, energia } = d.contaAnterior
   const esteMes = ofertas.empresas.map((e) => ({ ...e, conta: energiaNaEmpresa(Math.round(d.kwhMesAnterior), e, perfil) })).sort((a, b) => a.conta - b.conta)

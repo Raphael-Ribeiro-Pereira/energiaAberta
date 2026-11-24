@@ -1,8 +1,9 @@
 // Estado global do app: tela atual, tema, modo, dados simulados...
 // Fica em memória; só as preferências são salvas no navegador.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { ler, limparTudo, salvar } from './lib/armazenamento'
+import { apagar, ler, limparTudo, salvar } from './lib/armazenamento'
 import { calcular } from './lib/simulador'
+import { conferirCasa, dadosDaCasa, resultado } from './lib/casa'
 
 const Contexto = createContext(null)
 export const useApp = () => useContext(Contexto)
@@ -25,6 +26,10 @@ export function Provedor({ children }) {
   const [usuario, setUsuario] = useState(() => ler('usuario', null))
   const [tutorial, setTutorial] = useState(false)
   const [calor, setCalor] = useState(false)
+  // "Minha casa": dados digitados (null = nenhum) e qual conjunto o app mostra
+  const [casa, setCasa] = useState(() => conferirCasa(ler('casa', null)))
+  const [casaSalva, setCasaSalva] = useState(true)
+  const [modoEscolhido, setModoDados] = useState(() => ler('modoDados', 'demo'))
   const [demoAberto, setDemoAberto] = useState(false)
 
   // Navegação pelo "#" do endereço: assim o botão Voltar do celular funciona
@@ -62,8 +67,20 @@ export function Provedor({ children }) {
     salvar('interesses', interesses)
   }, [interesses])
 
-  // Dados simulados: só recalcula quando liga/desliga o "dia de calor"
-  const dados = useMemo(() => calcular({ calor }), [calor])
+  useEffect(() => {
+    if (casa) setCasaSalva(salvar('casa', casa))
+    else {
+      apagar('casa')
+      setCasaSalva(true)
+    }
+  }, [casa])
+  useEffect(() => {
+    salvar('modoDados', modoEscolhido)
+  }, [modoEscolhido])
+
+  // Sem conta e aparelhos completos, o app mostra a demonstração
+  const modoDados = useMemo(() => (modoEscolhido === 'casa' && casa && resultado(casa).pronta ? 'casa' : 'demo'), [modoEscolhido, casa])
+  const dados = useMemo(() => (modoDados === 'casa' ? dadosDaCasa(casa) : calcular({ calor })), [modoDados, casa, calor])
   const dadosSemCalor = useMemo(() => calcular(), [])
 
   const alternarCalor = () => setCalor(!calor)
@@ -79,6 +96,7 @@ export function Provedor({ children }) {
     setSensor(false)
     setInteresses([])
     setCalor(false)
+    setModoDados('demo')
     setDemoAberto(false)
     ir('inicio')
   }
@@ -107,7 +125,12 @@ export function Provedor({ children }) {
     setSensor,
     interesses,
     setInteresses,
-    calor,
+    casa,
+    setCasa,
+    casaSalva,
+    modoDados,
+    setModoDados,
+    calor: calor && modoDados === 'demo',
     alternarCalor,
     dados,
     dadosSemCalor,
