@@ -15,6 +15,7 @@ import Comparador from './telas/Comparador.jsx'
 import Empresas from './telas/Empresas.jsx'
 import MinhaCasa from './telas/MinhaCasa.jsx'
 import Sensor from './telas/Sensor.jsx'
+import CasaDemo from './telas/CasaDemo.jsx'
 import Interesse from './telas/Interesse.jsx'
 
 // Cada endereço (#/nome) abre uma tela
@@ -30,6 +31,7 @@ const telas = {
   casa: MinhaCasa,
   sensor: Sensor,
   interesse: Interesse,
+  'casa-demo': CasaDemo,
 }
 
 export default function App() {
@@ -42,6 +44,8 @@ export default function App() {
   }, [tela])
 
   // Ordem da primeira vez: entrar/cadastrar → tutorial → escolher Simples ou Completo
+  const convite = new URLSearchParams(location.search).get('controle')
+  if (convite) return <CasaDemo convite={convite} />
   if (!usuario) return <Entrar />
   return (
     <>
