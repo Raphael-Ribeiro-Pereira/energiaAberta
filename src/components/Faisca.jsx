@@ -1,4 +1,4 @@
-// Faísca: o mascote do app, um raio simpático que aparece em dicas, alertas e comemorações.
+// Faísca: o mascote do app, um raio simpático que aparece em dicas e comemorações.
 // humor: 'feliz' | 'surpreso' | 'calor'
 export default function Faisca({ humor = 'feliz', tamanho = 56, parado = false, className = '' }) {
   return (

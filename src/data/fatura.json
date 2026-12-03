@@ -5,10 +5,22 @@
   "classe": "Residencial · Bifásico",
   "leituraAnterior": 48213,
   "bandeira": {
-    "cor": "amarela",
-    "valor": 5
+    "cor": "amarela"
   },
-  "iluminacaoPublica": 15,
+  "taxas": [
+    {
+      "id": "iluminacaoPublica",
+      "valor": 15
+    },
+    {
+      "id": "bandeira",
+      "valor": 5
+    },
+    {
+      "id": "impostosOutros",
+      "valor": 0
+    }
+  ],
   "termos": {
     "instalacao": {
       "titulo": "Número da instalação",
@@ -29,6 +41,10 @@
     "historico": {
       "titulo": "Histórico de consumo",
       "texto": "Mostra quanto você gastou nos últimos meses. Ótimo para ver se a conta subiu por causa do calor, de visita em casa ou de um aparelho novo."
+    },
+    "energia": {
+      "titulo": "Energia informada",
+      "texto": "É o valor em reais que você informou para a energia consumida no mês. A conta soma a essa parcela as cobranças que você cadastrou separadamente, como iluminação pública e bandeira tarifária."
     },
     "consumo": {
       "titulo": "Energia consumida",
@@ -73,6 +89,10 @@
     "ponta": {
       "titulo": "Horário de ponta",
       "texto": "É o horário em que o país todo usa mais energia, geralmente no começo da noite. Na Tarifa Branca (opcional), o kWh nesse horário custa mais caro e fora dele, mais barato. O horário exato depende da distribuidora."
+    },
+    "outros": {
+      "titulo": "Outras taxas",
+      "texto": "Outros valores cobrados na fatura além da energia, da bandeira e da iluminação pública."
     }
   }
 }

@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useApp } from './estado.jsx'
 import Topo from './components/Topo.jsx'
 import Navegacao from './components/Navegacao.jsx'
-import Aviso from './components/Aviso.jsx'
 import BoasVindas from './telas/BoasVindas.jsx'
 import ModoDemo from './telas/ModoDemo.jsx'
 import Inicio from './telas/Inicio.jsx'
@@ -11,11 +10,15 @@ import Tutorial from './telas/Tutorial.jsx'
 import Comodos from './telas/Comodos.jsx'
 import Conta from './telas/Conta.jsx'
 import Mais from './telas/Mais.jsx'
-import Alertas from './telas/Alertas.jsx'
 import Caminho from './telas/Caminho.jsx'
 import Comparador from './telas/Comparador.jsx'
+import Empresas from './telas/Empresas.jsx'
+import MinhaCasa from './telas/MinhaCasa.jsx'
 import Sensor from './telas/Sensor.jsx'
+import CasaDemo from './telas/CasaDemo.jsx'
+import ConectarControle from './telas/ConectarControle.jsx'
 import Interesse from './telas/Interesse.jsx'
+import Relatorio from './telas/Relatorio.jsx'
 
 // Cada endereço (#/nome) abre uma tela
 const telas = {
@@ -24,11 +27,14 @@ const telas = {
   comodos: Comodos,
   conta: Conta,
   mais: Mais,
-  alertas: Alertas,
   caminho: Caminho,
   comparador: Comparador,
+  empresas: Empresas,
+  casa: MinhaCasa,
   sensor: Sensor,
   interesse: Interesse,
+  'casa-demo': ConectarControle,
+  relatorio: Relatorio,
 }
 
 export default function App() {
@@ -41,6 +47,8 @@ export default function App() {
   }, [tela])
 
   // Ordem da primeira vez: entrar/cadastrar → tutorial → escolher Simples ou Completo
+  const convite = new URLSearchParams(location.search).get('controle')
+  if (convite) return <CasaDemo convite={convite} />
   if (!usuario) return <Entrar />
   return (
     <>
@@ -50,7 +58,6 @@ export default function App() {
         <TelaAtual key={tela} />
       </div>
       <Navegacao />
-      <Aviso />
       <ModoDemo />
       {tutorial ? <Tutorial /> : modo === null && <BoasVindas />}
     </>

@@ -1,11 +1,11 @@
 import Tela from '../components/Tela.jsx'
-import MapaEnergia from '../components/MapaEnergia.jsx'
+import RotaDoDinheiro from '../components/RotaDoDinheiro.jsx'
 
-// Caminho da energia: um só mapa mostra de onde a energia vem e onde o dinheiro da conta fica
+// Aberto pelo botão "Veja de onde vem a sua energia", dentro da Conta
 export default function Caminho() {
   return (
-    <Tela ampla titulo="Caminho da energia" subtitulo="De onde vem a sua energia e para onde vai o seu dinheiro (simulação)" voltar="inicio">
-      <MapaEnergia />
+    <Tela ampla titulo="De onde vem a sua energia" subtitulo="Siga a moeda: em cada parada, um pedaço da sua conta fica para trás." voltar="conta">
+      <RotaDoDinheiro />
     </Tela>
   )
 }

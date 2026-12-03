@@ -5,9 +5,7 @@ import { etapasDoCaminho } from '../lib/conta'
 import { brl } from '../lib/formato'
 import malha from '../data/mapa-brasil.json'
 import rota from '../data/rota.json'
-import fatura from '../data/fatura.json'
 import Icone from './Icone.jsx'
-import NumeroAnimado from './NumeroAnimado.jsx'
 
 const LARGURA = 500
 const ALTURA = 448
@@ -88,13 +86,13 @@ const FONTES = rota.fontes.map((fonte) => {
 
 // A energia da SUA distribuidora: de quais fontes ela compra (mistura simulada, em rota.json)
 export const MIX = rota.distribuidora.mix
-export const nomeDoMix = (ids = MIX) => ids.map((id) => rota.fontes.find((f) => f.id === id).nomeCurto).join(' + ')
+export const nomeDoMix = (ids = MIX) => ids.map((id) => rota.fontes.find((f) => f.id === id).nomeCurto).map((n, i) => (i ? n.toLowerCase() : n)).join(' + ')
 
 // Onde ficam as "barreiras" na rota (0 = usina, 1 = casa): em cada uma, um pedaço do dinheiro fica
 const BARREIRAS = [0, 0.42, SUBESTACAO, 1]
 
 export default function MapaEnergia() {
-  const { dados } = useApp()
+  const { dadosSemCalor: dados } = useApp()
   const [selecao, setSelecao] = useState(MIX) // fontes cuja rota aparece acesa
   const [etapa, setEtapa] = useState(0)
   const [seguindo, setSeguindo] = useState(false)
@@ -105,7 +103,7 @@ export default function MapaEnergia() {
   const escolhidas = FONTES.filter((f) => selecao.includes(f.id))
   // a moedinha anda pela rota mais longa: assim as barreiras ficam bem separadas
   const fonte = escolhidas.reduce((a, b) => (distancia(b.ponto, PONTO_CASA) > distancia(a.ponto, PONTO_CASA) ? b : a))
-  const minhaDistribuidora = selecao.join() === MIX.join()
+  const minhaMistura = selecao.join() === MIX.join()
   const custos = etapasDoCaminho(dados)
   const total = custos.at(-1).acumulado
   const etapas = [
@@ -114,8 +112,8 @@ export default function MapaEnergia() {
       nome: 'Geração',
       titulo: escolhidas.map((f) => f.nome).join(' + '),
       icone: fonte.icone,
-      texto: minhaDistribuidora
-        ? `A ${fatura.distribuidora} compra a energia que chega na sua casa de ${nomeDoMix().toLowerCase()} (mistura simulada).`
+      texto: minhaMistura
+        ? `Mistura do exemplo: ${nomeDoMix()} (mistura simulada).`
         : fonte.texto,
       local: escolhidas.map((f) => f.mapa.local).join(' · '),
       onde: 'na usina',
@@ -192,7 +190,7 @@ export default function MapaEnergia() {
   }
 
   const fichas = [
-    { ids: MIX, nome: `Sua distribuidora: ${nomeDoMix()}`, icone: 'UtilityPole' },
+    { ids: MIX, nome: `Mistura do exemplo: ${nomeDoMix()} (mistura simulada)`, icone: 'Zap' },
     ...FONTES.map((f) => ({ ids: [f.id], nome: f.nome, icone: f.icone, pct: f.participacao })),
   ]
 
@@ -353,7 +351,7 @@ export default function MapaEnergia() {
               <p className="shrink-0 text-right leading-tight">
                 <span className="block text-xs font-bold text-[var(--mapa-texto)]">Conta até aqui</span>
                 <b className="text-xl font-black text-[var(--mapa-energia)]">
-                  <NumeroAnimado valor={atual.acumulado} formatar={brl} />
+                  {brl(atual.acumulado)}
                 </b>
               </p>
             </div>
@@ -430,7 +428,7 @@ export default function MapaEnergia() {
       </div>
 
       <footer className="border-t border-borda bg-fundo-2 px-4 py-3 text-xs font-semibold text-suave sm:px-5">
-        As fontes se misturam no Sistema Interligado Nacional. A mistura da distribuidora, a rota e os valores são ilustrativos.
+        As fontes se misturam no Sistema Interligado Nacional. A mistura, a rota e os valores são ilustrativos.
         {' '}<a className="font-extrabold text-marca underline" href="https://www.gov.br/mme/pt-br/assuntos/secretarias/secretaria-nacional-energia-eletrica/mais-noticias/entenda-cada-item-cobrado-na-conta-de-luz-e-como-acompanhar-o-consumo/" target="_blank" rel="noreferrer">Entenda as cobranças no MME</a>.
         {' '}<a className="font-extrabold text-marca underline" href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=4" target="_blank" rel="noreferrer">Base cartográfica do IBGE</a>.
       </footer>

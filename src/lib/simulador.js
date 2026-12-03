@@ -3,8 +3,10 @@
 // É determinístico: o mesmo dia sempre dá o mesmo número, então os gráficos
 // ficam iguais em todas as apresentações.
 import casa from '../data/casa.json' with { type: 'json' }
+import fatura from '../data/fatura.json' with { type: 'json' }
+import { calcularConta } from './conta.js'
 
-export const TARIFA = casa.tarifaExemplo // R$ por kWh. EXEMPLO, não é tarifa real.
+const TARIFA = casa.tarifaExemplo // R$ por kWh. EXEMPLO, não é tarifa real.
 export const aparelhos = casa.aparelhos
 export const comodos = casa.comodos
 export const MEDIA_CASAS_PARECIDAS = casa.mediaCasasParecidasKwh
@@ -14,8 +16,12 @@ export const nomeMes = (data) => MESES[data.getMonth()]
 
 // Cada aparelho tem sempre a mesma cor, mesmo quando o ranking muda (ex.: no dia de calor).
 // Só os 4 primeiros de casa.json têm cor própria; os demais ficam cinza e viram "Outros" nos gráficos.
-const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)']
+export const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)']
 export const COR_OUTROS = 'var(--g6)'
+
+const emReais = (kwh) => calcularConta({ kwh, tarifaKwh: TARIFA }).energia
+// O medidor lê kWh inteiros, então a conta também
+const contaDoMes = (kwh) => calcularConta({ kwh: Math.round(kwh), tarifaKwh: TARIFA, taxas: fatura.taxas })
 
 const soma = (lista) => lista.reduce((a, b) => a + b, 0)
 
@@ -56,13 +62,17 @@ function dia(data, calor, ajuste = 1) {
   return { data, total: soma(Object.values(porAparelho)), porAparelho }
 }
 
-// Todos os dias de um mês (o Date ajusta sozinho meses fora de 0–11, ex.: mês -1 = dezembro do ano anterior)
+// Ritmo da semana (dom a sáb): fim de semana mais alto e um dia fora de casa (quarta)
+const RITMO = [1.3, 0.95, 0.9, 0.45, 0.95, 1.05, 1.35]
+
+// Todos os dias de um mês (o Date ajusta sozinho meses fora de 0 a 11, ex.: mês -1 = dezembro do ano anterior)
 function diasDoMes(ano, mes, calorDesde = null, ajuste = 1) {
   const quantidade = new Date(ano, mes + 1, 0).getDate()
-  return Array.from({ length: quantidade }, (_, i) => {
-    const data = new Date(ano, mes, i + 1)
-    return dia(data, calorDesde !== null && data >= calorDesde, ajuste)
-  })
+  const datas = Array.from({ length: quantidade }, (_, i) => new Date(ano, mes, i + 1))
+  // o ritmo muda só a distribuição entre os dias: o total do mês fica igual
+  const base = datas.map((data) => dia(data, false).total)
+  const nivelar = soma(base) / soma(base.map((kwh, i) => kwh * RITMO[datas[i].getDay()]))
+  return datas.map((data) => dia(data, calorDesde !== null && data >= calorDesde, ajuste * nivelar * RITMO[data.getDay()]))
 }
 
 // Calcula tudo o que as telas mostram
@@ -83,14 +93,12 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
   // Mês anterior (fictício: um pouco mais ameno que este)
   const doMesAnterior = diasDoMes(ano, mes - 1, null, casa.ajusteMesAnterior)
   const kwhMesAnterior = soma(doMesAnterior.map((d) => d.total))
-  const variacao = kwhPrevisto / kwhMesAnterior - 1
-  const status = variacao <= 0 ? 'bom' : variacao <= 0.15 ? 'atencao' : 'alto'
+  const conta = contaDoMes(kwhPrevisto)
+  const contaAnterior = contaDoMes(kwhMesAnterior)
+  const variacao = conta.total / contaAnterior.total - 1 // total com total
 
   // Últimos 30 dias, para os gráficos
-  const ultimos30 = Array.from({ length: 30 }, (_, i) => {
-    const data = new Date(ano, mes, diaHoje - 29 + i)
-    return dia(data, calorDesde !== null && data >= calorDesde)
-  })
+  const ultimos30 = [...doMesAnterior, ...doMes.slice(0, diaHoje)].slice(-30)
 
   // Por aparelho (previsão do mês), na ordem de casa.json
   const todos = aparelhos.map((ap, i) => {
@@ -100,7 +108,7 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
       ...ap,
       cor: CORES[i] ?? COR_OUTROS,
       kwhMes,
-      reais: kwhMes * TARIFA,
+      reais: emReais(kwhMes),
       parte: kwhMes / kwhPrevisto,
       variacao: kwhMes / kwhAnterior - 1,
       kwhDiaMedio: kwhMes / diasNoMes,
@@ -117,7 +125,7 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
       .filter((ap) => ap.comodo === c.id || ap.comodo === 'todos')
       .map((ap) =>
         ap.comodo === 'todos'
-          ? { ...ap, nome: ap.nomeNoComodo ?? ap.nome, kwhMes: ap.kwhMes / comodos.length, reais: ap.reais / comodos.length }
+          ? { ...ap, nome: ap.nomeNoComodo ?? ap.nome, kwhMes: ap.kwhMes / comodos.length, reais: emReais(ap.kwhMes / comodos.length) }
           : ap,
       )
     const kwhMes = soma(itens.map((ap) => ap.kwhMes))
@@ -125,7 +133,7 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
       ...c,
       itens,
       kwhMes,
-      reais: kwhMes * TARIFA,
+      reais: emReais(kwhMes),
       parte: kwhMes / kwhPrevisto,
       ligado: itens.some((ap) => ap.ligado && ap.comodo === c.id && !ap.standby),
     }
@@ -175,16 +183,18 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
     diaHoje,
     diasNoMes,
     horaAgora,
-    mesNome: nomeMes(agora),
-    mesAnteriorNome: nomeMes(new Date(ano, mes - 1, 1)),
+    mesNome: nomeMes(agora) + ' de ' + ano,
+    mesAnteriorNome: nomeMes(new Date(ano, mes - 1, 1)) + ' de ' + new Date(ano, mes - 1, 1).getFullYear(),
     kwhAteHoje,
-    reaisAteHoje: kwhAteHoje * TARIFA,
+    reaisAteHoje: emReais(kwhAteHoje),
     kwhPrevisto,
-    reaisPrevisto: kwhPrevisto * TARIFA,
     kwhMesAnterior,
-    reaisMesAnterior: kwhMesAnterior * TARIFA,
     variacao,
-    status,
+    tarifa: TARIFA,
+    taxas: fatura.taxas,
+    emReais,
+    conta,
+    contaAnterior,
     mediaDiaria: kwhAteHoje / diaHoje,
     ultimos30,
     semana: ultimos30.slice(-7),

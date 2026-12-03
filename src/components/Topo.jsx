@@ -1,12 +1,11 @@
 import { useRef } from 'react'
-import { Bell, Info } from 'lucide-react'
+import { Info, Settings } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Logo from './Logo.jsx'
-import Interruptor from './Interruptor.jsx'
 
-// Cabeçalho fixo: logo, sininho de alertas, interruptor de tema e o aviso de dados de demonstração
+// Cabeçalho fixo: logo, ajustes e a faixa de dados de demonstração
 export default function Topo() {
-  const { ir, abrirDemo, naoLidos, tela } = useApp()
+  const { ir, abrirDemo, tela, modoDados, inicioAoVivo } = useApp()
   const toques = useRef([])
 
   // 1 toque no logo: volta ao início. 3 toques rápidos: abre o modo demonstração (escondido).
@@ -31,23 +30,13 @@ export default function Topo() {
           </span>
         </button>
         <div className="ml-auto flex items-center gap-1.5">
-          <button
-            onClick={() => ir('alertas')}
-            aria-label={naoLidos ? `Alertas: ${naoLidos} novo(s)` : 'Alertas'}
-            className="relative grid size-12 place-items-center rounded-full hover:bg-fundo-2"
-          >
-            <Bell key={naoLidos} size={27} className={naoLidos ? 'animate-[choque_.6s_ease-in-out_2]' : ''} />
-            {naoLidos > 0 && (
-              <span className="absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-laranja px-1 text-xs font-black text-sobre-marca">
-                {naoLidos}
-              </span>
-            )}
+          <button onClick={() => ir('mais')} aria-label="Perfil e ajustes" title="Perfil e ajustes" className="grid size-12 place-items-center rounded-full hover:bg-fundo-2">
+            <Settings size={27} aria-hidden="true" />
           </button>
-          <Interruptor />
         </div>
       </div>
       <p className="flex items-center justify-center gap-1.5 border-y border-borda bg-amarelo/15 py-1 text-sm font-bold">
-        <Info size={15} aria-hidden="true" /> Dados de demonstração · valores fictícios
+        <Info size={15} aria-hidden="true" /> {tela === 'casa-demo' || (['inicio', 'relatorio'].includes(tela) && inicioAoVivo) ? 'Homologação · conta dos aparelhos controlados' : tela === 'caminho' ? 'Rota e fatura didáticas' : modoDados === 'casa' ? 'Seus dados · estimativa, não é a fatura oficial' : 'Dados de demonstração · valores fictícios'}
       </p>
     </header>
   )

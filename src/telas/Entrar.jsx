@@ -1,45 +1,22 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Lock } from 'lucide-react'
+import { HardDrive } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { ler, salvar } from '../lib/armazenamento'
 import Logo from '../components/Logo.jsx'
-import Segmentos from '../components/Segmentos.jsx'
 
-const emailValido = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
-
-// Login e cadastro do protótipo. Não existe servidor: a conta (nome e e-mail) fica só neste
-// aparelho e a senha é apenas conferida no formulário, nunca guardada.
 export default function Entrar() {
   const { entrar } = useApp()
-  const [aba, setAba] = useState(() => (ler('conta', null) ? 'entrar' : 'cadastrar'))
+  const perfil = ler('conta', null)
   const [nome, setNome] = useState('')
-  const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
-  const [verSenha, setVerSenha] = useState(false)
-  const [erros, setErros] = useState({})
-  const cadastro = aba === 'cadastrar'
+  const [erro, setErro] = useState('')
 
   function enviar(evento) {
     evento.preventDefault()
-    const problemas = {}
-    if (cadastro && nome.trim().length < 2) problemas.nome = 'Escreva seu nome.'
-    if (!emailValido(email)) problemas.email = 'Confira o e-mail (exemplo: maria@email.com).'
-    if (senha.length < 6) problemas.senha = 'A senha precisa ter pelo menos 6 caracteres.'
-    const salva = ler('conta', null)
-    if (!cadastro && emailValido(email) && salva?.email !== email.trim().toLowerCase())
-      problemas.email = 'Não achamos essa conta neste aparelho. Crie uma conta.'
-    setErros(problemas)
-    if (Object.keys(problemas).length) return
-
-    if (cadastro) {
-      const conta = { nome: nome.trim(), email: email.trim().toLowerCase() }
-      salvar('conta', conta)
-      entrar(conta, true)
-    } else entrar(salva, false)
+    if (nome.trim().length < 2) return setErro('Escreva seu nome.')
+    const conta = { nome: nome.trim(), email: '', local: true }
+    salvar('conta', conta)
+    entrar(conta, true)
   }
-
-  // Entrar sem cadastro (útil na apresentação)
-  const visitante = () => entrar({ nome: 'Visitante', email: '' }, true)
 
   return (
     <main className="grid min-h-dvh md:grid-cols-2">
@@ -70,54 +47,25 @@ export default function Entrar() {
             <Logo tamanho={110} entrada />
             <p className="mt-2 text-3xl font-black text-[var(--logo-porta)] dark:text-texto">Energia Aberta</p>
           </div>
-          <h2 className="mb-4 text-2xl font-black">{cadastro ? 'Criar sua conta' : 'Bem-vindo de volta'}</h2>
-          <Segmentos
-            cheio
-            rotulo="Entrar ou criar conta"
-            valor={aba}
-            aoMudar={(id) => {
-              setAba(id)
-              setErros({})
-            }}
-            opcoes={[
-              { id: 'entrar', nome: 'Entrar' },
-              { id: 'cadastrar', nome: 'Criar conta' },
-            ]}
-          />
-          <form onSubmit={enviar} noValidate className="mt-5 space-y-4">
-            {cadastro && (
-              <Campo id="nome" rotulo="Nome" erro={erros.nome}>
-                <input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" className={classeCampo(erros.nome)} placeholder="Maria da Silva" />
-              </Campo>
-            )}
-            <Campo id="email" rotulo="E-mail" erro={erros.email}>
-              <input id="email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={classeCampo(erros.email)} placeholder="maria@email.com" />
-            </Campo>
-            <Campo id="senha" rotulo="Senha" erro={erros.senha}>
-              <span className="relative block">
-                <input
-                  id="senha"
-                  type={verSenha ? 'text' : 'password'}
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  autoComplete={cadastro ? 'new-password' : 'current-password'}
-                  className={`${classeCampo(erros.senha)} pr-14`}
-                />
-                <button type="button" onClick={() => setVerSenha(!verSenha)} aria-label={verSenha ? 'Esconder senha' : 'Mostrar senha'} className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-suave">
-                  {verSenha ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
-                </button>
-              </span>
-            </Campo>
-            <button type="submit" className="botao w-full bg-marca text-lg text-sobre-marca">
-              {cadastro ? 'Criar conta' : 'Entrar'}
+          <h2 className="mb-4 text-2xl font-black">Começar no Energia Aberta</h2>
+          {perfil ? (
+            <button className="botao w-full bg-marca text-sobre-marca" onClick={() => entrar({ ...perfil, local: true }, false)}>
+              Continuar como {perfil.nome}
             </button>
-          </form>
-          <button onClick={visitante} className="botao mt-3 w-full border-2 border-borda text-suave">
-            Só quero conhecer o app
+          ) : (
+            <form onSubmit={enviar} className="space-y-3">
+              <Campo id="nome" rotulo="Nome do perfil" erro={erro}>
+                <input id="nome" value={nome} maxLength={80} onChange={e => setNome(e.target.value)} autoComplete="given-name" className={classeCampo(erro)} />
+              </Campo>
+              <button className="botao w-full bg-marca text-sobre-marca">Criar perfil local</button>
+            </form>
+          )}
+          <button onClick={() => entrar({ nome: 'Visitante', email: '' }, true)} className="botao mt-3 w-full border-2 border-borda text-suave">
+            Entrar como visitante
           </button>
-          <p className="mt-5 flex items-start gap-2 text-sm font-semibold text-suave">
-            <Lock size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
-            Protótipo: nada é enviado. Nome e e-mail ficam só neste aparelho; a senha não é guardada.
+          <p className="mt-5 flex items-start gap-2 text-sm text-suave">
+            <HardDrive size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+            O perfil e a casa ficam neste navegador. Quem usa este navegador pode abrir o perfil local.
           </p>
         </div>
       </section>

@@ -1,10 +1,9 @@
-// Estado global do app: tela atual, tema, modo, alertas, dados simulados...
+// Estado global do app: tela atual, tema, modo, dados simulados...
 // Fica em memória; só as preferências são salvas no navegador.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { ler, limparTudo, salvar } from './lib/armazenamento'
-import { aparelhos, calcular, TARIFA } from './lib/simulador'
-import { brl } from './lib/formato'
-import modelos from './data/alertas.json'
+import { apagar, chaveSessao, ler, limparTudo, salvar } from './lib/armazenamento'
+import { calcular } from './lib/simulador'
+import { conferirCasa, dadosDaCasa, resultado } from './lib/casa'
 
 const Contexto = createContext(null)
 export const useApp = () => useContext(Contexto)
@@ -14,10 +13,28 @@ function lerEndereco() {
   const [tela, sub = ''] = location.hash.replace(/^#\/?/, '').split('/')
   return { tela: tela || 'inicio', sub }
 }
+function lerCasaAplicada() {
+  // Perfis antigos guardavam só a casa e o modo selecionado.
+  const antiga = ler('modoDados', 'demo') === 'casa' ? ler('casa', null) : null
+  return conferirCasa(ler('casaAplicada', antiga))
+}
 const temaDoSistema = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
-const alertasIniciais = () => modelos.historico.map((a) => ({ ...a, novo: false }))
 
 export function Provedor({ children }) {
+  const [chavePainel, atualizarChavePainel] = useState(() => ler('painel-remoto', chaveSessao('ea:inicio-ao-vivo') === 'sim' ? chaveSessao('ea:casa-demo') : ''))
+  const vincularPainel = useCallback(chave => {
+    salvar('painel-remoto', chave)
+    chaveSessao('ea:inicio-ao-vivo', chave ? 'sim' : 'nao')
+    if (chave) chaveSessao('ea:casa-demo', chave)
+    atualizarChavePainel(chave)
+  }, [])
+  useEffect(() => {
+    const sincronizar = evento => {
+      if (evento.key === 'ea:painel-remoto' || evento.key === null) atualizarChavePainel(ler('painel-remoto', ''))
+    }
+    window.addEventListener('storage', sincronizar)
+    return () => window.removeEventListener('storage', sincronizar)
+  }, [])
   const [endereco, setEndereco] = useState(lerEndereco)
   const [tema, setTema] = useState(() => ler('tema', temaDoSistema()))
   const [modo, setModo] = useState(() => ler('modo', null)) // null = ainda não escolheu (mostra as boas-vindas)
@@ -28,10 +45,23 @@ export function Provedor({ children }) {
   const [usuario, setUsuario] = useState(() => ler('usuario', null))
   const [tutorial, setTutorial] = useState(false)
   const [calor, setCalor] = useState(false)
-  const [alertas, setAlertas] = useState(alertasIniciais)
-  const [aviso, setAviso] = useState(null) // o alerta que aparece no topo da tela
+  // "Minha casa": dados digitados (null = nenhum) e qual conjunto o app mostra
+  const perfilLocal = Boolean(usuario?.local || usuario?.email)
+  const [casa, setCasa] = useState(() => { const u = ler('usuario', null); return u?.local || u?.email ? conferirCasa(ler('casa', null)) : null })
+  const [casaAplicada, setCasaAplicada] = useState(() => { const u = ler('usuario', null); return u?.local || u?.email ? lerCasaAplicada() : null })
+  const versaoLida = useRef(JSON.stringify(ler('casa', null)))
+  const [conflito, setConflito] = useState(false)
+  const [aplicadaSalva, setAplicadaSalva] = useState(true)
+  const [dia, setDia] = useState(() => new Date().toDateString())
+  useEffect(() => {
+    const atualizar = () => setDia(new Date().toDateString())
+    const timer = setInterval(atualizar, 30000)
+    window.addEventListener('focus', atualizar)
+    return () => { clearInterval(timer); window.removeEventListener('focus', atualizar) }
+  }, [])
+  const [casaSalva, setCasaSalva] = useState(true)
+  const [modoEscolhido, setModoDados] = useState(() => ler('modoDados', 'demo'))
   const [demoAberto, setDemoAberto] = useState(false)
-  const proximoAlerta = useRef(0)
 
   // Navegação pelo "#" do endereço: assim o botão Voltar do celular funciona
   useEffect(() => {
@@ -68,48 +98,42 @@ export function Provedor({ children }) {
     salvar('interesses', interesses)
   }, [interesses])
 
-  // Dados simulados: só recalcula quando liga/desliga o "dia de calor"
-  const dados = useMemo(() => calcular({ calor }), [calor])
-  const dadosSemCalor = useMemo(() => calcular(), [])
-
-  // ----- Alertas -----
-  const mostrarAlerta = useCallback((modelo) => {
-    const alerta = { ...modelo, id: 'a' + Date.now(), quando: 'agora', novo: true }
-    setAlertas((lista) => [alerta, ...lista])
-    setAviso(alerta)
-  }, [])
-
-  // "Simular alerta agora": usa os modelos de data/alertas.json, um de cada vez
-  const simularAlerta = useCallback(() => {
-    const modelo = modelos.aoVivo[proximoAlerta.current++ % modelos.aoVivo.length]
-    const ap = aparelhos.find((a) => a.id === modelo.aparelho)
-    const custo = ap && modelo.minutos ? brl((ap.potenciaW / 1000) * (modelo.minutos / 60) * TARIFA) : ''
-    mostrarAlerta({ ...modelo, texto: modelo.texto.replace('{custo}', custo) })
-  }, [mostrarAlerta])
-
-  // O aviso some sozinho depois de 7 segundos
   useEffect(() => {
-    if (!aviso) return
-    const t = setTimeout(() => setAviso(null), 7000)
-    return () => clearTimeout(t)
-  }, [aviso])
-
-  const marcarLidos = useCallback(() => setAlertas((lista) => lista.map((a) => ({ ...a, novo: false }))), [])
-
-  // Ao sair da tela de alertas, eles contam como lidos
-  const telaAnterior = useRef(endereco.tela)
+    if (!perfilLocal) return
+    if (JSON.stringify(ler('casa', null)) !== versaoLida.current) {
+      setConflito(true)
+      setCasaSalva(false)
+      return
+    }
+    if (casa) {
+      const ok = salvar('casa', casa)
+      if (ok) versaoLida.current = JSON.stringify(casa)
+      setCasaSalva(ok)
+    }
+    else {
+      apagar('casa')
+      versaoLida.current = 'null'
+      setCasaSalva(true)
+    }
+  }, [casa, perfilLocal])
   useEffect(() => {
-    if (telaAnterior.current === 'alertas' && endereco.tela !== 'alertas') marcarLidos()
-    telaAnterior.current = endereco.tela
-  }, [endereco.tela, marcarLidos])
+    if (perfilLocal) setAplicadaSalva(salvar('casaAplicada', casaAplicada))
+  }, [casaAplicada, perfilLocal])
+  useEffect(() => {
+    if (perfilLocal) salvar('modoDados', modoEscolhido)
+  }, [modoEscolhido, perfilLocal])
 
-  const alternarCalor = () => {
-    if (!calor) mostrarAlerta(modelos.calor)
-    setCalor(!calor)
-  }
+  // Sem conta e aparelhos completos, o app mostra a demonstração
+  const modoDados = useMemo(() => (modoEscolhido === 'casa' && casaAplicada && resultado(casaAplicada).pronta ? 'casa' : 'demo'), [modoEscolhido, casaAplicada])
+  const dados = useMemo(() => (modoDados === 'casa' ? dadosDaCasa(casaAplicada) : calcular({ calor })), [modoDados, casaAplicada, calor, dia])
+  const dadosSemCalor = useMemo(() => calcular(), [dia])
+
+  const alternarCalor = () => setCalor(!calor)
 
   // Volta tudo ao começo (apaga também os interessados salvos neste aparelho)
   const resetar = () => {
+    vincularPainel('')
+    chaveSessao('ea:casa-demo', '')
     limparTudo()
     setUsuario(null)
     setTutorial(false)
@@ -118,16 +142,17 @@ export function Provedor({ children }) {
     setTextoGrande(false)
     setSensor(false)
     setInteresses([])
+    setCasa(null)
+    setCasaAplicada(null)
     setCalor(false)
-    setAlertas(alertasIniciais())
-    setAviso(null)
+    setModoDados('demo')
     setDemoAberto(false)
-    proximoAlerta.current = 0
     ir('inicio')
   }
 
   const valor = {
     tela: endereco.tela,
+    inicioAoVivo: Boolean(chavePainel), chavePainel, vincularPainel,
     sub: endereco.sub,
     ir,
     tema,
@@ -137,11 +162,17 @@ export function Provedor({ children }) {
     usuario,
     // novo = true: conta recém-criada, então começa pelo tutorial
     entrar: (conta, novo) => {
+      const local = conta.local || conta.email
+      setCasa(local ? conferirCasa(ler('casa', null)) : null)
+      setCasaAplicada(local ? lerCasaAplicada() : null)
+      setModoDados(local ? ler('modoDados', 'demo') : 'demo')
+      versaoLida.current = JSON.stringify(ler('casa', null))
+      setConflito(false)
       setUsuario(conta)
       setTutorial(novo)
       ir('inicio', true)
     },
-    sair: () => setUsuario(null),
+    sair: () => { vincularPainel(''); chaveSessao('ea:casa-demo', ''); setUsuario(null); setCasa(null); setCasaAplicada(null); setModoDados('demo') },
     tutorial,
     setTutorial,
     textoGrande,
@@ -150,15 +181,21 @@ export function Provedor({ children }) {
     setSensor,
     interesses,
     setInteresses,
-    calor,
+    casa,
+    setCasa,
+    casaSalva, aplicadaSalva, casaAplicada, conflito,
+    rascunhoAlterado: Boolean(casaAplicada) && JSON.stringify(casaAplicada) !== JSON.stringify(casa),
+    modoDados,
+    setModoDados: escolha => {
+      vincularPainel('')
+      if (escolha === 'casa' && casa && resultado(casa).pronta) setCasaAplicada(casa)
+      setModoDados(escolha)
+    },
+    limparCasaAplicada: () => setCasaAplicada(null),
+    calor: calor && modoDados === 'demo',
     alternarCalor,
     dados,
     dadosSemCalor,
-    alertas,
-    naoLidos: alertas.filter((a) => a.novo).length,
-    simularAlerta,
-    aviso,
-    fecharAviso: () => setAviso(null),
     demoAberto,
     abrirDemo: () => setDemoAberto(true),
     fecharDemo: () => setDemoAberto(false),

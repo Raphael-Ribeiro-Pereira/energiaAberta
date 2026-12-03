@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Banknote, Hourglass, Leaf, Lock, Phone, Star, TrendingUp, TriangleAlert, Trophy } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { contaNaEmpresa } from '../lib/conta'
+import { calcularConta, energiaNaEmpresa, nomeDoNivel, perfilDeHorario } from '../lib/conta'
 import { brl, brl0, kwh, num } from '../lib/formato'
 import dados from '../data/ofertas.json'
 import Tela from '../components/Tela.jsx'
 import Icone from '../components/Icone.jsx'
-import NumeroAnimado from '../components/NumeroAnimado.jsx'
 import { iconeDaCor } from '../components/LinhaAparelho.jsx'
 
 const CRITERIOS = [
@@ -25,14 +24,21 @@ const FILTROS = [
 // Fase 2: a conta da MESMA casa simulada em várias empresas fictícias.
 export default function Comparador() {
   const { dados: d, ir } = useApp()
-  const [consumo, setConsumo] = useState(() => Math.round(d.kwhPrevisto / 10) * 10)
+  const doMes = d.casa ? d.kwhPrevisto : Math.round(d.kwhPrevisto)
+  const [consumo, setConsumo] = useState(doMes)
   const [filtros, setFiltros] = useState([])
   const [abertaId, setAbertaId] = useState(null)
 
-  const hoje = contaNaEmpresa(consumo, dados.hoje)
+  const maximo = Math.max(600, Math.ceil(doMes))
+  const minimo = Math.min(100, Math.floor(doMes))
+  const consumoValido = Math.min(maximo, Math.max(minimo, Number(consumo) || doMes))
+  const contaHoje = calcularConta({ kwh: consumoValido, tarifaKwh: d.tarifa, taxas: d.taxas })
+  const hoje = contaHoje.energia
+  const perfil = d.casa ? undefined : perfilDeHorario(d)
   const empresas = dados.empresas
+    .filter((e) => !d.casa || e.cobranca.tipo !== 'horario') // sem medição por hora não dá para comparar
     .filter((e) => filtros.every((id) => FILTROS.find((f) => f.id === id).passa(e)))
-    .map((e) => ({ ...e, conta: contaNaEmpresa(consumo, e) }))
+    .map((e) => ({ ...e, conta: energiaNaEmpresa(consumoValido, e, perfil) }))
     .sort((a, b) => a.conta - b.conta)
   const maior = Math.max(hoje, ...empresas.map((e) => e.conta))
   const melhor = empresas[0]
@@ -43,47 +49,57 @@ export default function Comparador() {
     <Tela ampla titulo="Comparar fornecedores" subtitulo="Sua conta simulada em várias empresas (fictícias)" voltar="mais">
       <p className="mb-4 flex items-start gap-2 rounded-2xl border-2 border-dashed border-laranja/70 p-3 font-semibold">
         <Lock size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
-        Disponível quando o mercado residencial abrir (previsão: nov/2028). Empresas e preços são de exemplo.
+        O decreto fixa 25/11/2028 para abertura residencial em baixa tensão. Empresas e preços são fictícios.
       </p>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.4fr]">
         {/* painel de controle: consumo e filtros */}
         <div className="space-y-4">
           <section className="cartao">
             <label htmlFor="consumo" className="text-sm font-bold text-suave">
               Consumo por mês
             </label>
-            <p className="text-3xl font-black">{kwh(consumo)}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <input aria-label="Consumo mensal em kWh" type="number" min={minimo} max={maximo} step="any"
+                value={consumo} onChange={e => setConsumo(e.target.value)} onBlur={() => setConsumo(Math.min(maximo, Math.max(minimo, Number(consumo) || doMes)))}
+                className="min-w-0 w-32 rounded-xl border border-borda bg-fundo-2 p-2 text-xl font-bold" />
+              <span>kWh/mês</span>
+            </div>
             <input
               id="consumo"
               type="range"
-              min="100"
-              max="600"
-              step="10"
-              value={consumo}
+              min={minimo}
+              max={maximo}
+              step="1"
+              value={consumoValido}
               onChange={(e) => setConsumo(Number(e.target.value))}
               className="mt-2 w-full accent-[var(--marca)]"
             />
             <div className="flex justify-between text-xs font-bold text-suave">
-              <span>100 kWh</span>
-              <span>600 kWh</span>
+              <span>{kwh(minimo)}</span>
+              <span>{kwh(maximo)}</span>
             </div>
-            <button onClick={() => setConsumo(Math.round(d.kwhPrevisto / 10) * 10)} className="mt-2 text-sm font-extrabold text-marca underline">
+            <button onClick={() => setConsumo(doMes)} className="mt-2 text-sm font-extrabold text-marca underline">
               Usar o consumo do meu painel ({kwh(d.kwhPrevisto)})
             </button>
           </section>
 
           <section className="cartao">
-            <p className="text-sm font-bold text-suave">Hoje, na distribuidora</p>
+            <p className="text-sm font-bold text-suave">Energia na distribuidora</p>
             <p className="text-3xl font-black">
-              <NumeroAnimado valor={hoje} formatar={brl0} />
+              {brl(hoje)}
               <span className="text-base font-bold text-suave"> por mês</span>
+            </p>
+            <p className="font-semibold text-suave">
+              Total de referência com taxas: {brl(contaHoje.total)}
             </p>
             {melhor && melhor.conta < hoje && (
               <p className="mt-3 flex items-start gap-2 rounded-2xl bg-ciano/10 p-3 font-semibold">
                 <Trophy size={20} aria-hidden="true" className="mt-0.5 shrink-0" style={{ color: iconeDaCor('var(--ciano)') }} />
                 <span>
-                  Na <b>{melhor.nome}</b>, a mesma casa pagaria <b>{brl0(hoje - melhor.conta)}</b> a menos por mês, cerca de <b>{brl0((hoje - melhor.conta) * 12)}</b> por ano (exemplo, não garantido).
+                                    Menor preço simulado da energia: <b>{melhor.nome}</b>, {brl(hoje - melhor.conta)} a menos por mês.
+                  {' '}Instalação exigida: {nomeDoNivel(melhor.nivel)}. {melhor.condicao}
+                  {melhor.nivel !== 'nenhum' && ' O custo da instalação fica fora da comparação.'}
                 </span>
               </p>
             )}
@@ -104,8 +120,9 @@ export default function Comparador() {
 
         {/* ranking: a mesma conta em cada empresa */}
         <section className="cartao">
-          <h2 className="text-xl font-black">A mesma conta em cada empresa</h2>
-          <p className="font-semibold text-suave">Da mais barata para a mais cara. Toque para ver as condições.</p>
+          <h2 className="text-xl font-black">A mesma energia em cada empresa</h2>
+          <p className="text-sm text-suave">Referência do painel: {d.mesNome}.</p>
+          <p className="font-semibold text-suave">Da mais barata para a mais cara. Toque para ver as condições. {d.casa && "A oferta por horário exige dados de consumo por hora."}</p>
           <ul className="mt-4 space-y-3">
             <li className="rounded-2xl bg-fundo-2 p-3">
               <Linha nome={dados.hoje.nome} icone="UtilityPole" conta={hoje} largura={hoje / maior} cor="var(--g6)" />
@@ -114,10 +131,11 @@ export default function Comparador() {
               <li key={e.id} className={`rounded-2xl border-2 ${i === 0 ? 'border-ciano' : 'border-transparent'}`}>
                 <button onClick={() => setAbertaId(abertaId === e.id ? null : e.id)} aria-expanded={abertaId === e.id} className="w-full p-3 text-left">
                   <Linha nome={e.nome} icone={e.icone} conta={e.conta} largura={e.conta / maior} cor={i === 0 ? 'var(--ciano)' : 'var(--marca)'} diferenca={e.conta - hoje} />
+                  <span className="mt-2 block text-sm text-suave">Instalação {nomeDoNivel(e.nivel)} · {e.fidelidadeMeses ? e.fidelidadeMeses + ' meses de fidelidade' : 'sem fidelidade'}. {e.condicao}</span>
                 </button>
                 {abertaId === e.id && (
                   <div className="grid animate-entrar grid-cols-2 gap-2 px-3 pb-3 text-center text-sm font-extrabold sm:grid-cols-4">
-                    <Condicao valor={`${brl(e.precoKwh)}/kWh`} nome="preço" />
+                    <Condicao valor={nomeDoNivel(e.nivel)} nome="instalação exigida" />
                     <Condicao valor={e.taxaFixa ? brl(e.taxaFixa) : 'Sem taxa'} nome="taxa fixa/mês" />
                     <Condicao valor={e.fidelidadeMeses ? `${e.fidelidadeMeses} meses${e.multaSaida ? ' + multa' : ''}` : 'Nenhuma'} nome="fidelidade" />
                     <Condicao
@@ -128,24 +146,27 @@ export default function Comparador() {
                       }
                       nome="atendimento"
                     />
-                    <p className="col-span-2 text-left font-semibold text-suave sm:col-span-4">Origem: {e.origem} (exemplo)</p>
+                    <p className="col-span-2 text-left font-semibold text-suave sm:col-span-4">
+                      Cobrança: {e.resumo}. Origem: {e.origem} (exemplo). {e.condicao}
+                    </p>
                   </div>
                 )}
               </li>
             ))}
             {!empresas.length && <li className="font-semibold text-suave">Nenhuma empresa com esses filtros.</li>}
           </ul>
-          <p className="mt-3 text-sm font-semibold text-suave">Todas incluem bandeira e iluminação pública, iguais em todas as empresas.</p>
+          <p className="mt-3 text-sm font-semibold text-suave">Só a parte de energia. As taxas (iluminação pública etc.) não mudam ao trocar de fornecedor (estimativa).</p>
         </section>
       </div>
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section className="cartao flex items-start gap-3 border-2 border-laranja bg-laranja/10">
           <TriangleAlert size={28} aria-hidden="true" className="shrink-0" style={{ color: iconeDaCor('var(--laranja)') }} />
           <div>
             <h2 className="text-lg font-black">E se eu quiser voltar para a distribuidora?</h2>
             <p className="font-semibold">
-              Regra de retorno ao mercado regulado: <b>a confirmar</b>. Antes de trocar, será importante saber se dá para voltar, em quanto tempo e com qual custo.
+                            Para consumidores em baixa tensão, o retorno ao mercado regulado é garantido com aviso à distribuidora um ano antes. O prazo pode ser reduzido pela distribuidora ou pela regulação da ANEEL.
+              {' '}<a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13097.htm#art5">Decreto nº 13.097, art. 5º</a>.
             </p>
           </div>
         </section>
@@ -165,7 +186,7 @@ export default function Comparador() {
       </div>
 
       <button onClick={() => ir('interesse')} className="botao mt-5 w-full bg-marca text-lg text-sobre-marca lg:w-auto">
-        Quero ser avisado quando abrir
+        Responder pesquisa da demonstração
       </button>
     </Tela>
   )
@@ -174,13 +195,13 @@ export default function Comparador() {
 function Linha({ nome, icone, conta, largura, cor, diferenca }) {
   return (
     <>
-      <span className="flex items-center gap-3">
+      <span className="flex flex-wrap items-center gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-cartao">
           <Icone nome={icone} size={22} />
         </span>
-        <span className="min-w-0 flex-1 font-extrabold">{nome}</span>
-        <span className="text-right">
-          <b className="block text-xl font-black tabular-nums">{brl0(conta)}</b>
+        <span className="min-w-24 flex-1 font-extrabold [overflow-wrap:anywhere]">{nome}</span>
+        <span className="ml-auto text-right">
+          <b className="block text-xl font-black tabular-nums">{brl(conta)}</b>
           {diferenca !== undefined && (
             <span className="text-xs font-bold text-suave">{diferenca < 0 ? `${brl0(-diferenca)} a menos` : `${brl0(diferenca)} a mais`}</span>
           )}

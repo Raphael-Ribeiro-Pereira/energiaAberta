@@ -1,16 +1,18 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CalendarDays, ChevronRight, CircleCheckBig, Clock, Flag, Flame, Lightbulb, Moon, Plug, Radar, Route, Scale, Sun, TrendingDown, TrendingUp, TriangleAlert, Zap } from 'lucide-react'
+import { CalendarDays, ChartColumn, ChevronRight, Clock, Flag, House, Lightbulb, Moon, Plug, Radar, Scale, Sun, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { COR_OUTROS, MEDIA_CASAS_PARECIDAS, TARIFA } from '../lib/simulador'
+import { COR_OUTROS, MEDIA_CASAS_PARECIDAS } from '../lib/simulador'
 import { brl, brl0, DIAS_SEMANA, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
+import { usePainelRemoto } from '../lib/usePainelRemoto'
+import { consumoDaSessao, comodos as comodosRemotos } from '../lib/casaDemo'
+import ValoresGrafico from '../components/ValoresGrafico.jsx'
 import Tela from '../components/Tela.jsx'
 import Faisca from '../components/Faisca.jsx'
 import fatura from '../data/fatura.json'
 import { parteNaPonta } from '../lib/conta'
-import { nomeDoMix } from '../components/MapaEnergia.jsx'
-import NumeroAnimado from '../components/NumeroAnimado.jsx'
+import { iconeDoAparelho } from '../components/IconeAparelho.jsx'
 import Segmentos from '../components/Segmentos.jsx'
 import LinhaAparelho, { iconeDaCor } from '../components/LinhaAparelho.jsx'
 import Folha from '../components/Folha.jsx'
@@ -21,8 +23,18 @@ const saudacao = (hora) => (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'B
 
 // Tela inicial (painel). Tem dois jeitos: Simples (o essencial) e Completo (gráficos e análises).
 export default function Inicio() {
-  const { dados: d, modo, setModo, calor } = useApp()
+  const { dados: d, modo, setModo, calor, inicioAoVivo, chavePainel, vincularPainel, rascunhoAlterado, aplicadaSalva, ir } = useApp()
+  const { estado, erro } = usePainelRemoto(chavePainel)
+  const consumo = estado && consumoDaSessao(estado)
   const [abertoId, setAbertoId] = useState(null)
+  // Quando o celular fecha o mês, o relatório abre sozinho (só para fechamentos novos)
+  const fechamentoVisto = useRef(null)
+  const numeroFechamento = estado ? (estado.fechamento?.numero ?? 0) : null
+  useEffect(() => {
+    if (numeroFechamento === null) return
+    if (fechamentoVisto.current !== null && numeroFechamento > fechamentoVisto.current) ir('relatorio')
+    fechamentoVisto.current = numeroFechamento
+  }, [numeroFechamento, ir])
   const aberto = d.porAparelho.find((a) => a.id === abertoId)
 
   return (
@@ -39,19 +51,26 @@ export default function Inicio() {
           ]}
         />
       </div>
-      {/* celular: uma coluna · PC: duas colunas */}
-      <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <div className="space-y-4">
-          <Destaque />
-          {calor && <AvisoCalor />}
-          <Situacao />
-          <Atalhos />
+      {!inicioAoVivo && d.casa && !aplicadaSalva && <p role="alert" className="mb-3">Esta fatura está na memória da aba. Acesse Minha casa para exportar seus dados.</p>}
+      {!inicioAoVivo && d.casa && rascunhoAlterado && <p className="mb-3">Você está vendo a última fatura aplicada. <a className="font-bold text-marca underline" href="#/casa/resultado">Revisar mudanças do rascunho</a></p>}
+      {inicioAoVivo && erro && <p role="alert" className="mb-3">{erro}</p>}
+      {/* celular: uma coluna · PC: duas colunas de altura parecida (sem buraco embaixo do valor) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <div className="flex flex-col gap-4">
+          {/* no PC, o valor e a dica crescem até as duas colunas terminarem juntas */}
+          <div className="flex-1 [&>section]:h-full">{inicioAoVivo ? consumo ? <Destaque consumo={consumo} status={statusDoControle(estado, consumo)} /> : !erro && <p role="status" className="cartao">Buscando a fatura da casa…</p> : d.casa ? <DestaqueCasa /> : <Destaque />}</div>
+          {!inicioAoVivo && calor && <CartaoCalor />}
         </div>
-        <div className="space-y-4">
-          <DicaDaSemana />
-          {modo === 'completo' ? <PainelCompleto /> : <PainelSimples abrir={setAbertoId} />}
+        <div className="flex flex-col gap-4">
+          {d.casa && !inicioAoVivo ? <PainelCasa abrir={setAbertoId} /> : <>
+            <div className="flex-1 [&>section]:h-full"><DicaDaSemana /></div>
+            {/* quem mais pesou, comparação com o mês anterior e gráficos ficam no relatório */}
+            <CartaoRelatorio aoVivo={inicioAoVivo} />
+          </>}
         </div>
       </div>
+      <h2 className="mt-8 mb-3 text-lg font-black">Atalhos</h2>
+      <Atalhos />
       <Folha aberta={!!aberto} aoFechar={() => setAbertoId(null)} titulo={aberto?.nomeCompleto ?? aberto?.nome}>
         {aberto && <DetalheAparelho ap={aberto} />}
       </Folha>
@@ -60,13 +79,43 @@ export default function Inicio() {
 }
 
 // Cartão grande do topo: quanto a conta deve dar (padrão "saldo em destaque" de apps de banco)
-function Destaque() {
-  const { dados: d, modo, calor } = useApp()
-  const subiu = d.variacao > 0
+// O que está ligado agora, em ícones. Quem fica sempre ligado (geladeira) vai à parte, mais apagado.
+function Ligados({ itens }) {
+  const sempre = itens.filter((a) => a.automatico)
+  const agora = itens.filter((a) => !a.automatico)
+  const Icone = ({ a, fraco }) => {
+    const Desenho = iconeDoAparelho(a.nome)
+    return (
+      <li title={`${a.nome} · ${comodosRemotos[a.comodo].nome} · ${num(a.watts)} W`} className="animate-entrar">
+        <span className={`grid size-11 place-items-center rounded-2xl ${fraco ? 'bg-white/10 text-white/60' : 'bg-amarelo text-[#1E2226]'}`}>
+          <Desenho size={22} aria-hidden="true" />
+        </span>
+        <span className="sr-only">{a.nome}, {comodosRemotos[a.comodo].nome}</span>
+      </li>
+    )
+  }
   return (
-    <section className="relative overflow-hidden rounded-3xl p-5 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
+    <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-3">
+      <div className="min-w-0 flex-1">
+        <p className="mb-1.5 text-sm font-bold text-white/85">{agora.length ? `Ligados agora · ${agora.length}` : 'Nada ligado agora'}</p>
+        <ul className="flex flex-wrap gap-2">{agora.map((a) => <Icone key={a.id} a={a} />)}</ul>
+      </div>
+      {sempre.length > 0 && (
+        <div className="shrink-0 border-l border-white/20 pl-4">
+          <p className="mb-1.5 text-sm font-bold text-white/60">Sempre ligados</p>
+          <ul className="flex gap-2">{sempre.map((a) => <Icone key={a.id} a={a} fraco />)}</ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Destaque({ consumo, status }) {
+  const { dados: d, modo, calor } = useApp()
+  return (
+    <section className="relative flex flex-col overflow-hidden rounded-3xl p-5 pb-10 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
       {/* linhas de energia correndo no fundo */}
-      <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full opacity-60">
+      <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-7 w-full opacity-30">
         <path d="M0 50 C 60 10, 110 80, 170 45 S 290 15, 400 50" fill="none" stroke="var(--amarelo)" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" className="traco-fluindo" />
         <path d="M0 64 C 70 34, 130 92, 200 60 S 320 32, 400 64" fill="none" stroke="#8CCBDD" strokeWidth="2.5" strokeDasharray="1 13" strokeLinecap="round" className="traco-fluindo [animation-duration:2.3s]" />
       </svg>
@@ -74,19 +123,23 @@ function Destaque() {
       <svg aria-hidden="true" viewBox="0 0 64 64" className="raio-brilho pointer-events-none absolute -top-3 -right-6 size-40 opacity-25">
         <path d={RAIO} fill="var(--amarelo)" />
       </svg>
-      {calor && <Sun aria-hidden="true" className="absolute top-4 right-4 animate-girar text-amarelo [animation-duration:6s]" size={42} />}
+      {!consumo && calor && <Sun aria-hidden="true" className="absolute top-4 right-4 animate-girar text-amarelo [animation-duration:6s]" size={42} />}
 
-      <p className="relative text-lg font-bold text-white/85">{modo === 'simples' ? `Sua conta de ${d.mesNome} deve ficar em` : `Previsão da conta de ${d.mesNome}`}</p>
-      <p className="relative mt-1 text-6xl font-black tracking-tight">
-        <NumeroAnimado valor={d.reaisPrevisto} formatar={brl0} />
+      <p className="relative text-lg font-bold text-white/85">{consumo ? 'Sua fatura da casa ao vivo' : modo === 'simples' ? `Sua conta de ${d.mesNome} deve ficar em` : `Previsão da conta de ${d.mesNome}`}</p>
+      <p className="relative mt-1 text-[clamp(2.5rem,11vw,3.75rem)] leading-none font-black tracking-tight">
+        {brl(consumo ? consumo.custo : d.conta.total)}
       </p>
-      <p className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-extrabold ${subiu ? 'bg-laranja text-sobre-marca' : 'bg-white/20'}`}>
-        {subiu ? <TrendingUp size={20} aria-hidden="true" /> : <TrendingDown size={20} aria-hidden="true" />}
-        {pct(Math.abs(d.variacao))} {subiu ? 'a mais' : 'a menos'} que em {d.mesAnteriorNome}
+      {consumo ? <div className="relative mt-3">
+        <p className="text-lg font-bold">{kwh(consumo.kwh, 3)} acumulados · {num(consumo.watts)} W agora</p>
+        <Ligados itens={consumo.ligados} />
+        {status && <p className="mt-3 text-sm text-white/75" role="status">{status}</p>}
+      </div> : <>
+      <p className="relative mt-1 text-lg font-bold text-white/85">
+        {brl(d.conta.energia)} de energia + {brl(d.conta.taxas.total)} de taxas
       </p>
-      <div className="relative mt-5">
+      <div className="relative mt-auto pt-5">
         <div className="flex justify-between text-sm font-bold text-white/85">
-          <span>Até agora: {brl0(d.reaisAteHoje)}</span>
+          <span>Energia até agora: {brl0(d.reaisAteHoje)}</span>
           <span>
             Dia {d.diaHoje} de {d.diasNoMes}
           </span>
@@ -105,140 +158,123 @@ function Destaque() {
           </span>
         </div>
       )}
+      </>}
     </section>
   )
 }
 
-function AvisoCalor() {
+// Uma linha sobre o celular conectado e o último comando
+function statusDoControle(estado, consumo) {
+  const conexao = estado.conectado ? 'Celular conectado' : estado.celularEntrou ? 'Aguardando o celular reconectar' : estado.codigo ? 'Aguardando o celular escanear o QR' : 'Controle encerrado'
+  const acao = estado.ultimaAcao
+  const alterado = consumo.itens.find((ap) => ap.id === acao?.id)
+  const ultimo = !acao ? '' : acao.tipo === 'finalizar' ? 'mês fechado' : alterado ? alterado.nome + (acao.ligar ? ' ligado' : ' desligado') : 'avanço de ' + num(acao.horas) + ' h'
+  return conexao + (ultimo ? ' · último comando: ' + ultimo : '')
+}
+
+// Atalho para o relatório do mês (no lugar das listas que antes ficavam no Início)
+function CartaoRelatorio({ aoVivo }) {
+  const { ir } = useApp()
+  return <Atalho Desenho={ChartColumn} titulo="Relatório do mês" texto={aoVivo ? 'Feche o mês no celular e ele abre aqui' : 'Quem mais pesou, comparação e dicas'} aoTocar={() => ir('relatorio')} />
+}
+
+function Atalho({ Desenho, titulo, texto, aoTocar }) {
+  return (
+    <button onClick={aoTocar} className="cartao flex h-full w-full items-center gap-3 text-left">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-marca text-sobre-marca">
+        <Desenho size={24} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg leading-tight font-extrabold">{titulo}</span>
+        <span className="text-sm font-semibold text-suave">{texto}</span>
+      </span>
+      <ChevronRight className="shrink-0 text-suave" aria-hidden="true" />
+    </button>
+  )
+}
+
+// Modo "casa": a conta que a pessoa digitou (sem previsão: só existe a fatura do mês)
+function DestaqueCasa() {
+  const { dados: d } = useApp()
+  return (
+    <section className="rounded-3xl p-5 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
+      <p className="text-lg font-bold text-white/85">Sua conta de {d.mesNome}</p>
+      <p className="mt-1 text-[clamp(2.5rem,11vw,3.75rem)] leading-none font-black tracking-tight">{brl(d.conta.total)}</p>
+      <p className="mt-1 text-lg font-bold text-white/85">
+        {brl(d.conta.energia)} de energia + {brl(d.conta.taxas.total)} de taxas
+      </p>
+      <p className="mt-3 font-bold text-white/85">{kwh(d.kwhPrevisto)} na fatura</p>
+    </section>
+  )
+}
+
+function PainelCasa({ abrir }) {
+  const { dados: d, modo, ir } = useApp()
+  return (
+    <>
+      <QuemMaisPesa abrir={abrir} />
+      {modo === 'completo' && (
+        <div className="grid grid-cols-2 gap-3">
+          <Indicador titulo="Soma dos aparelhos" valor={kwh(d.kwhEstimado)} detalhe="estimativa do mês" />
+          <Indicador titulo="Aparelhos em espera" valor={brl0(d.fantasmaReais)} detalhe={`por mês · ${num(d.fantasmaW)} W (estimativa)`} />
+        </div>
+      )}
+      <button onClick={() => ir('casa/resultado')} className="botao w-full bg-fundo-2 text-marca">
+        Ver o resultado da minha casa <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </>
+  )
+}
+
+function CartaoCalor() {
   const { dados: d, dadosSemCalor } = useApp()
   return (
     <section className="cartao flex items-center gap-3 border-2 border-laranja bg-laranja/10">
       <Faisca humor="calor" tamanho={46} />
       <p className="font-semibold">
-        <b>Dia de calor.</b> Com o ar-condicionado ligado por mais tempo, a previsão subiu <b>{brl0(d.reaisPrevisto - dadosSemCalor.reaisPrevisto)}</b>.{' '}
+        <b>Dia de calor.</b> Com o ar-condicionado ligado por mais tempo, a previsão subiu <b>{brl0(d.conta.total - dadosSemCalor.conta.total)}</b>.{' '}
         <span className="text-suave">(simulação)</span>
       </p>
     </section>
   )
 }
 
-// "Semáforo" da conta: cor + ícone + frase (nunca só a cor)
-const SITUACOES = {
-  bom: { humor: 'feliz', cor: 'var(--ciano)', Icone: CircleCheckBig, titulo: 'Tudo sob controle' },
-  atencao: { humor: 'surpreso', cor: 'var(--amarelo)', Icone: TriangleAlert, titulo: 'Atenção: a conta está subindo' },
-  alto: { humor: 'calor', cor: 'var(--laranja)', Icone: Flame, titulo: 'Conta bem acima do mês passado' },
-}
-function Situacao() {
+function QuemMaisPesa({ abrir }) {
   const { dados: d } = useApp()
-  const s = SITUACOES[d.status]
-  const [primeiro, segundo] = d.porAparelho
-  const frase = {
-    bom: `Você está gastando menos que em ${d.mesAnteriorNome}.`,
-    atencao: `Quem mais pesa: ${primeiro.nome.toLowerCase()} e ${segundo.nome.toLowerCase()}.`,
-    alto: `A previsão é pagar ${brl0(d.reaisPrevisto - d.reaisMesAnterior)} a mais que em ${d.mesAnteriorNome}. Quem mais pesa: ${primeiro.nome.toLowerCase()}.`,
-  }[d.status]
-  return (
-    <section className="cartao flex items-center gap-3 border-l-8" style={{ borderLeftColor: s.cor, background: `color-mix(in srgb, ${s.cor} 9%, var(--cartao))` }}>
-      <Faisca humor={s.humor} tamanho={48} />
-      <div>
-        <p className="flex items-center gap-1.5 text-lg font-black">
-          <s.Icone size={22} aria-hidden="true" style={{ color: iconeDaCor(s.cor) }} /> {s.titulo}
-        </p>
-        <p className="font-semibold text-suave">{frase}</p>
-      </div>
-    </section>
-  )
-}
-
-// ---------- Modo simples ----------
-function PainelSimples({ abrir }) {
-  const { dados: d, ir } = useApp()
-  return (
-    <>
-      <section className="cartao">
-        <h2 className="text-xl font-black">Quem mais pesa na conta</h2>
-        <ul className="mt-2 space-y-1">
-          {d.porAparelho.slice(0, 3).map((ap) => (
-            <li key={ap.id}>
-              <LinhaAparelho ap={ap} aoTocar={() => abrir(ap.id)} />
-            </li>
-          ))}
-        </ul>
-        <VerComodos />
-      </section>
-      <Semana />
-    </>
-  )
-}
-
-function Semana() {
-  const { dados: d } = useApp()
-  const dias = d.semana.map((dia, i) => ({ nome: i === 6 ? 'hoje' : DIAS_SEMANA[dia.data.getDay()], reais: dia.total * TARIFA, hoje: i === 6 }))
   return (
     <section className="cartao">
-      <h2 className="text-xl font-black">Últimos 7 dias</h2>
-      <p className="font-semibold text-suave">Quanto sua casa gastou em cada dia</p>
-      <div className="mt-2 h-52">
-        <ResponsiveContainer>
-          <BarChart data={dias} margin={{ top: 28, right: 0, left: 0, bottom: 0 }}>
-            <XAxis dataKey="nome" {...eixo} />
-            <Bar dataKey="reais" radius={[4, 4, 0, 0]} maxBarSize={26}>
-              {dias.map((x) => (
-                <Cell key={x.nome} fill={x.hoje ? 'var(--amarelo)' : 'var(--marca)'} />
-              ))}
-              {/* espaço "inquebrável" para o "R$ 9" não quebrar em duas linhas */}
-              <LabelList dataKey="reais" position="top" formatter={(v) => brl0(v).replace(' ', ' ')} fill="var(--texto)" fontSize={13} fontWeight={800} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <h2 className="text-xl font-black">Quem mais pesa na energia</h2>
+      <ul className="mt-2 space-y-1">
+        {d.porAparelho.slice(0, 3).map((ap) => (
+          <li key={ap.id}>
+            <LinhaAparelho ap={ap} aoTocar={() => abrir(ap.id)} />
+          </li>
+        ))}
+      </ul>
+      <VerComodos />
     </section>
-  )
-}
-
-// ---------- Modo completo ----------
-// Os gráficos por aparelho ficam em Cômodos; aqui fica a visão da casa toda
-function PainelCompleto() {
-  const { dados: d } = useApp()
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        <Indicador titulo="Consumo previsto" valor={kwh(d.kwhPrevisto)} detalhe={`${kwh(d.kwhAteHoje)} até hoje`} />
-        <Indicador titulo="Média por dia" valor={kwh(d.mediaDiaria, 1)} detalhe={`${brl(d.mediaDiaria * TARIFA)} por dia`} />
-        <Indicador titulo="Horário de pico" valor={`${d.pico.hora}h`} detalhe={`${kwh(d.pico.kwh, 1)} nessa hora`} />
-        <Indicador titulo="Consumo fantasma" valor={brl0(d.fantasmaReais)} detalhe={`por mês · ${num(d.fantasmaW)} W sempre ligados`} />
-      </div>
-      <Comparativo />
-      <MapaCalor />
-      <CasasParecidas />
-      <section className="cartao">
-        <h2 className="text-xl font-black">Aparelho por aparelho</h2>
-        <p className="font-semibold text-suave">Gráficos, tabela e detalhes de cada aparelho estão em Cômodos.</p>
-        <VerComodos />
-      </section>
-    </>
   )
 }
 
 function VerComodos() {
   const { ir } = useApp()
   return (
-    <button onClick={() => ir('comodos')} className="botao mt-3 w-full bg-fundo-2 text-marca">
-      Ver cômodos e aparelhos <ChevronRight size={20} aria-hidden="true" />
+    <button onClick={() => ir('relatorio')} className="botao mt-3 w-full bg-fundo-2 text-marca">
+      Ver o relatório do mês <ChevronRight size={20} aria-hidden="true" />
     </button>
   )
 }
 
 // ---------- Dica da semana ----------
 // Dicas montadas com os dados simulados da casa: horário de ponta, distribuidora e possível fuga.
-function DicaDaSemana() {
+export function DicaDaSemana() {
   const { dados: d } = useApp()
   const dicas = montarDicas(d)
   const semana = Math.floor(d.agora.getTime() / (7 * 864e5)) // muda a dica de abertura toda semana
   const [n, setN] = useState(semana % dicas.length)
   const dica = dicas[n]
   return (
-    <section className="cartao border-amarelo/70" aria-live="polite">
+    <section className="cartao flex flex-col border-amarelo/70" aria-live="polite">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-black tracking-wide text-marca uppercase">
           <span className="vivo" style={{ '--vezes': 3 }}>
@@ -259,9 +295,12 @@ function DicaDaSemana() {
           <p className="mt-1 font-semibold text-suave">{dica.texto}</p>
         </div>
       </div>
-      <button onClick={() => setN((n + 1) % dicas.length)} className="botao mt-4 min-h-11 w-full bg-fundo-2 text-marca">
-        Próxima dica <ChevronRight size={20} aria-hidden="true" />
-      </button>
+      {/* o botão fica sempre no rodapé, mesmo quando o cartão cresce */}
+      <div className="mt-auto pt-4">
+        <button onClick={() => setN((n + 1) % dicas.length)} className="botao min-h-11 w-full bg-fundo-2 text-marca">
+          Próxima dica <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </div>
     </section>
   )
 }
@@ -269,7 +308,7 @@ function DicaDaSemana() {
 export function montarDicas(d) {
   const ponta = parteNaPonta(d)
   const madrugadaW = (d.diaTipico.filter((h) => h.hora >= 2 && h.hora <= 4).reduce((s, h) => s + h.kwh, 0) / 3) * 1000
-  const madrugadaReais = (madrugadaW / 1000) * 24 * 30 * TARIFA
+  const madrugadaReais = d.emReais((madrugadaW / 1000) * 24 * 30)
   return [
     {
       Icone: Clock,
@@ -280,12 +319,12 @@ export function montarDicas(d) {
     {
       Icone: Flag,
       titulo: `Bandeira ${fatura.bandeira.cor} na sua distribuidora`,
-      texto: `Na ${fatura.distribuidora}, a bandeira deste mês acrescenta ${brl(fatura.bandeira.valor)} na conta (exemplo). Em bandeira amarela ou vermelha, cada kWh fica mais caro: é a hora de segurar o ar-condicionado e encurtar o banho.`,
+      texto: `Na ${fatura.distribuidora}, a bandeira deste mês acrescenta ${brl(d.conta.taxas.bandeira)} na conta (exemplo). Em bandeira amarela ou vermelha, cada kWh fica mais caro: é a hora de segurar o ar-condicionado e encurtar o banho.`,
     },
     {
       Icone: Moon,
       titulo: `De madrugada a casa ainda usa ${num(madrugadaW)} W`,
-      texto: `Isso dá cerca de ${brl0(madrugadaReais)} por mês, quase tudo geladeira e aparelhos em espera. Se esse número subir sem motivo, pode ser fuga de energia: desligue tudo e veja se o relógio de luz continua girando. Se continuar, chame um eletricista.`,
+      texto: `Isso dá cerca de ${brl0(madrugadaReais)} por mês, quase tudo geladeira e aparelhos em espera. Se esse número subir sem motivo, tire da tomada o que não precisa ficar ligado e veja se ele cai. Se não cair, chame um eletricista. Não abra o quadro de luz.`,
     },
     {
       Icone: Plug,
@@ -305,7 +344,7 @@ function Indicador({ titulo, valor, detalhe }) {
   )
 }
 
-function Grafico({ titulo, texto, altura = 'h-60', children, rodape }) {
+function Grafico({ titulo, texto, altura = 'h-60', children, rodape, tabela }) {
   return (
     <section className="cartao">
       <h2 className="text-xl font-black">{titulo}</h2>
@@ -314,6 +353,7 @@ function Grafico({ titulo, texto, altura = 'h-60', children, rodape }) {
         <ResponsiveContainer>{children}</ResponsiveContainer>
       </div>
       {rodape}
+      {tabela && <ValoresGrafico titulo={titulo} {...tabela}/>}
     </section>
   )
 }
@@ -345,6 +385,7 @@ export function PorAparelho30Dias() {
   return (
     <Grafico
       titulo="Consumo por aparelho"
+      tabela={{colunas: ['Dia', ...top.map(ap => ap.nome), 'Outros'], linhas: serie.map(p => [p.dia, ...top.map(ap => kwh(p[ap.id], 2)), kwh(p.outros, 2)])}}
       texto="Últimos 30 dias, em kWh por dia"
       rodape={<Legenda itens={[...top.map((ap) => ({ nome: ap.nome, cor: ap.cor })), { nome: 'Outros', cor: COR_OUTROS }]} />}
     >
@@ -362,11 +403,12 @@ export function PorAparelho30Dias() {
   )
 }
 
-function Comparativo() {
+export function Comparativo() {
   const { dados: d } = useApp()
   return (
     <Grafico
       titulo="Este mês × mês passado"
+      tabela={{colunas: ['Dia', 'Mês anterior', 'Mês atual', 'Previsão'], linhas: d.comparativo.map(p => [p.dia, ...['anterior', 'atual', 'previsao'].map(c => p[c] == null ? '—' : kwh(p[c], 2))])}}
       texto="Consumo acumulado (kWh). A parte tracejada é previsão."
       rodape={
         <Legenda
@@ -390,7 +432,7 @@ function Comparativo() {
   )
 }
 
-function MapaCalor() {
+export function MapaCalor() {
   const { dados: d } = useApp()
   const maior = Math.max(...d.mapaCalor.flat())
   const ordem = [1, 2, 3, 4, 5, 6, 0] // segunda a domingo
@@ -398,7 +440,7 @@ function MapaCalor() {
     <section className="cartao">
       <h2 className="text-xl font-black">Quando sua casa mais gasta</h2>
       <p className="font-semibold text-suave">Média por dia da semana e hora. Mais laranja = mais gasto.</p>
-      <div className="mt-3 grid grid-cols-[2.2rem_repeat(24,minmax(0,1fr))] gap-[2px] text-xs font-bold text-suave">
+      <div aria-hidden="true" className="mt-3 grid grid-cols-[2.2rem_repeat(24,minmax(0,1fr))] gap-[2px] text-xs font-bold text-suave">
         {ordem.map((ds) => (
           <Fragment key={ds}>
             <span className="self-center">{DIAS_SEMANA[ds]}</span>
@@ -419,6 +461,16 @@ function MapaCalor() {
           </span>
         ))}
       </div>
+      <details className="mt-3">
+        <summary className="cursor-pointer font-bold">Consultar valores por dia e hora</summary>
+        <div tabIndex={0} role="region" aria-label="Tabela de consumo por dia e hora" className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Consumo médio em kWh por hora</caption>
+            <thead><tr><th scope="col">Hora</th>{ordem.map(ds => <th key={ds} scope="col" className="px-2">{DIAS_SEMANA[ds]}</th>)}</tr></thead>
+            <tbody>{Array.from({ length: 24 }, (_, h) => <tr key={h}><th scope="row">{h}h</th>{ordem.map(ds => <td key={ds} className="px-2">{num(d.mapaCalor[ds][h], 2)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
       <p className="mt-3 flex items-start gap-1.5 font-semibold">
         <Clock size={18} aria-hidden="true" className="mt-1 shrink-0 text-suave" />
         <span>
@@ -431,14 +483,16 @@ function MapaCalor() {
 
 export function Participacao() {
   const { dados: d } = useApp()
-  const outros = d.kwhPrevisto - d.principais.reduce((s, a) => s + a.kwhMes, 0)
-  const partes = [...d.principais, { id: 'outros', nome: 'Outros aparelhos', cor: COR_OUTROS, kwhMes: outros }]
+  const total = d.casa ? Math.max(d.kwhPrevisto, d.kwhEstimado) : d.kwhPrevisto
+  const outros = total - d.principais.reduce((s, a) => s + a.kwhMes, 0)
+  const partes = [...d.principais, { id: 'outros', nome: d.casa ? 'Outros aparelhos e saldo da fatura' : 'Outros aparelhos', cor: COR_OUTROS, kwhMes: outros }]
   return (
     <section className="cartao">
-      <h2 className="text-xl font-black">Parte de cada aparelho na conta</h2>
+      <h2 className="text-xl font-black">Parte de cada aparelho na energia</h2>
       <p className="font-semibold text-suave">
-        Previsão de {d.mesNome}: {brl0(d.reaisPrevisto)}
+        Energia {d.casa ? '' : 'prevista '}de {d.mesNome}: {brl0(d.conta.energia)}, sem as taxas{d.casa && ' (partes estimadas)'}
       </p>
+      {d.casa && d.kwhEstimado > d.kwhPrevisto && <p className="mt-2 font-bold">A estimativa supera a fatura em {kwh(d.kwhEstimado - d.kwhPrevisto, 1)}. Os percentuais usam a fatura como base.</p>}
       {/* barra dividida: cada pedaço tem a largura da sua parte; os valores ficam na lista abaixo */}
       <div aria-hidden="true" className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
         {partes.map((p) => (
@@ -450,8 +504,8 @@ export function Participacao() {
           <li key={p.id} className="flex items-center gap-2">
             <span className="size-3 shrink-0 rounded-full" style={{ background: p.cor }} />
             <span className="flex-1">{p.nome}</span>
-            <span className="text-suave tabular-nums">{brl0(p.kwhMes * TARIFA)}</span>
-            <span className="w-11 text-right tabular-nums">{pct(p.kwhMes / d.kwhPrevisto)}</span>
+            <span className="text-suave tabular-nums">{brl0(d.emReais(p.kwhMes))}</span>
+            <span className="w-11 text-right tabular-nums">{pct(p.kwhMes / (d.casa ? d.kwhPrevisto : total))}</span>
           </li>
         ))}
       </ul>
@@ -459,7 +513,7 @@ export function Participacao() {
   )
 }
 
-function CasasParecidas() {
+export function CasasParecidas() {
   const { dados: d } = useApp()
   const maior = Math.max(d.kwhPrevisto, MEDIA_CASAS_PARECIDAS)
   const diferenca = d.kwhPrevisto / MEDIA_CASAS_PARECIDAS - 1
@@ -538,55 +592,14 @@ export function Tabela({ abrir }) {
 // ---------- Atalhos (nos dois modos) ----------
 // Os dois destaques do app ficam grandes, logo abaixo da previsão
 function Atalhos() {
-  const { ir, sensor } = useApp()
+  const { ir, sensor, modoDados, inicioAoVivo, vincularPainel } = useApp()
   return (
-    <>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <button
-          onClick={() => ir('caminho')}
-          className="mapa relative flex min-h-44 flex-col justify-end overflow-hidden rounded-3xl p-4 text-left shadow-lg"
-        >
-          {/* rota animada da usina até a casa */}
-          <svg aria-hidden="true" viewBox="0 0 200 90" className="absolute inset-x-0 top-0 h-28 w-full">
-            {/* duas origens (as fontes da sua distribuidora) chegando na mesma casa */}
-            <path d="M30 20 Q 120 10 180 40" fill="none" stroke="#FBC729" strokeWidth="2" strokeLinecap="round" opacity=".7" />
-            <path d="M30 20 Q 120 10 180 40" fill="none" stroke="#FFF6B3" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" className="traco-fluindo" />
-            <circle cx="30" cy="20" r="6" fill="#FBC729" />
-            <path d="M20 70 Q 90 0 180 40" fill="none" stroke="#081A21" strokeWidth="7" strokeLinecap="round" />
-            <path d="M20 70 Q 90 0 180 40" fill="none" stroke="#FBC729" strokeWidth="3" strokeLinecap="round" />
-            <path d="M20 70 Q 90 0 180 40" fill="none" stroke="#FFF6B3" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" className="traco-fluindo" />
-            <circle cx="20" cy="70" r="7" fill="#FBC729" />
-            <circle cx="180" cy="40" r="7" fill="#E8F8FC" />
-          </svg>
-          <span className="relative flex items-center gap-2 text-xl leading-tight font-black text-white">
-            <Route size={22} aria-hidden="true" /> De onde vem sua energia?
-          </span>
-          <span className="relative mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-sm font-bold text-white">
-            <span className="size-2 rounded-full bg-[#FBC729]" /> Sua distribuidora: {nomeDoMix()}
-          </span>
-          <span className="relative mt-1 text-sm font-semibold text-[var(--mapa-texto)]">Siga no mapa a energia e o seu dinheiro</span>
-        </button>
-        <button onClick={() => ir('sensor')} className="cartao relative flex min-h-44 flex-col justify-end overflow-hidden text-left">
-          <span aria-hidden="true" className="absolute top-4 right-4 grid size-20 place-items-center">
-            {!sensor && [0, 1].map((i) => <span key={i} className="absolute inset-0 animate-radar rounded-full border-4 border-amarelo" style={{ animationDelay: `${i * 0.9}s` }} />)}
-            <span className="grid size-12 place-items-center rounded-full bg-amarelo text-[#1E2226]">
-              <Radar size={26} />
-            </span>
-          </span>
-          <span className="text-xl leading-tight font-black">{sensor ? 'Sensor conectado' : 'Como conectar o sensor?'}</span>
-          <span className="mt-1 text-sm font-semibold text-suave">{sensor ? 'Simulação ativa' : 'Materiais e passo a passo da instalação'}</span>
-        </button>
-      </div>
-      <button onClick={() => ir('comparador')} className="cartao flex w-full items-center gap-3 text-left">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-marca text-sobre-marca">
-          <Scale size={26} aria-hidden="true" />
-        </span>
-        <span className="flex-1">
-          <span className="block text-lg leading-tight font-extrabold">Escolher seu fornecedor de energia</span>
-          <span className="text-sm font-semibold text-suave">Sua conta simulada em 5 empresas</span>
-        </span>
-        <ChevronRight className="text-suave" aria-hidden="true" />
-      </button>
-    </>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Atalho Desenho={House} titulo={inicioAoVivo ? 'Controle da casa' : 'Conectar controle da casa'} texto={inicioAoVivo ? 'Novo QR ou outro celular' : 'Ligue os aparelhos pelo celular'} aoTocar={() => ir('casa-demo')} />
+      <Atalho Desenho={Radar} titulo={sensor ? 'Sensor conectado' : 'Como conectar o sensor?'} texto={sensor ? 'Simulação ativa' : 'Materiais e passo a passo'} aoTocar={() => ir('sensor')} />
+      <Atalho Desenho={House} titulo={modoDados === 'casa' ? 'Editar minha casa' : 'Usar os dados da minha casa'} texto="Digite sua conta e seus aparelhos" aoTocar={() => ir('casa')} />
+      <Atalho Desenho={Scale} titulo="Escolher seu fornecedor" texto="Compare preços e condições simulados" aoTocar={() => ir('comparador')} />
+      {inicioAoVivo && <button className="botao bg-fundo-2 sm:col-span-2" onClick={() => vincularPainel('')}>Voltar à fatura anterior</button>}
+    </div>
   )
 }

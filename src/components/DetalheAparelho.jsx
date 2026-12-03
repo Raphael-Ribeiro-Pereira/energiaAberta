@@ -1,18 +1,37 @@
 import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Banknote, Clock } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { perfilHora, TARIFA } from '../lib/simulador'
+import { perfilHora } from '../lib/simulador'
 import { brl, brl0, capitalizar, faixasHorarias, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
 import Icone from './Icone.jsx'
+import Etiqueta from './Etiqueta.jsx'
+import ValoresGrafico from './ValoresGrafico.jsx'
 import Dica from './Dica.jsx'
 import { fundoDaCor, iconeDaCor } from './LinhaAparelho.jsx'
 
 // Conteúdo do painel de detalhe de um aparelho (abre ao tocar na lista)
 export default function DetalheAparelho({ ap }) {
-  const { modo } = useApp()
-  const porHora = perfilHora(ap).map((fracao, h) => ({ hora: `${h}h`, reais: fracao * ap.kwhDiaMedio * TARIFA }))
-  const custoUso = (ap.potenciaW / 1000) * ap.uso.horas * TARIFA
+  const { modo, dados: d } = useApp()
+  if (d.casa)
+    return (
+      <div className="space-y-3">
+        <p className="text-4xl font-black tabular-nums">
+          {brl0(ap.reais)}
+          <span className="text-lg font-bold text-suave"> por mês</span>
+        </p>
+        <Etiqueta tipo={ap.origem} texto={ap.origem === 'projetado' ? 'projeção a partir de leitura' : undefined} />
+        <div className="grid grid-cols-2 gap-2">
+          <Dado nome="Consumo no mês" valor={kwh(ap.kwhMes, 1)} />
+          <Dado nome="Parte da energia" valor={pct(ap.parte)} />
+          <Dado nome="Potência" valor={`${ap.potencia} W`} />
+          <Dado nome="Uso informado" valor={`${ap.horas} h por dia`} />
+        </div>
+      </div>
+    )
+
+  const porHora = perfilHora(ap).map((fracao, h) => ({ hora: `${h}h`, reais: d.emReais(fracao * ap.kwhDiaMedio) }))
+  const custoUso = d.emReais((ap.potenciaW / 1000) * ap.uso.horas)
   const quando = ap.horarios === 'sempre' ? 'Fica ligado o dia todo' : `Mais usado ${faixasHorarias(ap.horarios)}`
 
   return (
@@ -29,7 +48,7 @@ export default function DetalheAparelho({ ap }) {
             {brl0(ap.reais)}
             <span className="text-lg font-bold text-suave"> por mês</span>
           </p>
-          <p className="font-semibold text-suave">{pct(ap.parte)} da sua conta</p>
+          <p className="font-semibold text-suave">{pct(ap.parte)} da sua energia</p>
         </div>
       </div>
 
@@ -44,7 +63,7 @@ export default function DetalheAparelho({ ap }) {
       </p>
 
       <div>
-        <h3 className="text-lg font-extrabold">Quando ele gasta (dia típico)</h3>
+        <h3 className="text-lg font-extrabold">Gasto por hora em um dia típico da simulação</h3>
         <div className="mt-1 h-44">
           <ResponsiveContainer>
             <BarChart data={porHora} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
@@ -54,6 +73,7 @@ export default function DetalheAparelho({ ap }) {
             </BarChart>
           </ResponsiveContainer>
         </div>
+        <ValoresGrafico titulo="Gasto por hora" colunas={['Hora', 'Energia (R$)']} linhas={porHora.map(p => [p.hora, brl(p.reais)])}/>
       </div>
 
       {modo === 'completo' && (
@@ -76,6 +96,7 @@ export default function DetalheAparelho({ ap }) {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            <ValoresGrafico titulo="Consumo diário do aparelho" colunas={['Dia', 'Consumo']} linhas={ap.serie.map(p => [p.dia, kwh(p.kwh, 2)])}/>
           </div>
         </>
       )}
