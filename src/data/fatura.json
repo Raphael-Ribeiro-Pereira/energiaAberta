@@ -42,6 +42,10 @@
       "titulo": "Histórico de consumo",
       "texto": "Mostra quanto você gastou nos últimos meses. Ótimo para ver se a conta subiu por causa do calor, de visita em casa ou de um aparelho novo."
     },
+    "energia": {
+      "titulo": "Energia informada",
+      "texto": "É o valor em reais que você informou para a energia consumida no mês. A conta soma a essa parcela as cobranças que você cadastrou separadamente, como iluminação pública e bandeira tarifária."
+    },
     "consumo": {
       "titulo": "Energia consumida",
       "texto": "É a energia que sua casa usou no mês vezes o preço de cada kWh. É a parte da conta que você mais consegue controlar."

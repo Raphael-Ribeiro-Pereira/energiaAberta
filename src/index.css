@@ -439,3 +439,71 @@
 @keyframes balao { from { opacity: 0; transform: translateY(8px) scale(0.7) } to { opacity: 1; transform: none } }
 /* perto da borda direita, o balão abre para a esquerda (não sai da tela) */
 .mapa-moeda-balao[data-lado="esquerda"] { left: auto; right: -6px; translate: 0 0; }
+
+/* Barras que "enchem" ao aparecer (relatório e conta) */
+.barra-crescer { transform-origin: left; animation: crescer 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes crescer { from { transform: scaleX(0) } }
+
+/* ===== Caminho do dinheiro (mapa dentro da Conta) ===== */
+.rota-parada {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  border: 2px solid #8AB4BE;
+  border-radius: 50%;
+  background: #102E3A;
+  transition: background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+.rota-parada::before { content: ""; position: absolute; inset: -14px; } /* área de toque de 44px */
+.rota-parada-paga { border-color: #FFF3B0; background: var(--mapa-energia); }
+.rota-parada-atual { box-shadow: 0 0 0 6px rgb(251 199 41 / 25%); }
+.rota-parada-nome {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  translate: 0 -50%;
+  color: var(--mapa-texto);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rota-parada-nome[data-esquerda] { left: auto; right: calc(100% + 6px); }
+.rota-moeda {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  translate: -50% -50%;
+  border: 2px solid #FFF3B0;
+  border-radius: 50%;
+  background: var(--mapa-energia);
+  color: #1E2226;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 0 14px 2px rgb(251 199 41 / 55%);
+  transition: scale 0.35s, opacity 0.35s;
+  pointer-events: none;
+}
+/* ao parar, a moeda "entra" no ponto: encolhe e fica mais apagada */
+.rota-moeda-dentro { scale: 0.55; opacity: 0.7; }
+.rota-balao {
+  position: absolute;
+  z-index: 3;
+  translate: -50% calc(-100% - 22px);
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #1E2226;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+  animation: balao 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  pointer-events: none;
+}
+.rota-balao[data-esquerda] { translate: calc(-100% + 18px) calc(-100% - 22px); }
+.rota-balao b { font-weight: 800; }

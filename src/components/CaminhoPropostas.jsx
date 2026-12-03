@@ -24,7 +24,7 @@ const ETAPAS = [
 const fundo = (cor, quanto = 18) => ({ background: `color-mix(in srgb, ${cor} ${quanto}%, var(--cartao))` })
 
 function useCaminho() {
-  const { dados } = useApp()
+  const { dadosSemCalor: dados } = useApp()
   const { total } = dados.contaAnterior
   const passos = etapasDoCaminho(dados).map((e, i) => ({ ...ETAPAS[i], ...e }))
   return { passos, total, mes: dados.mesAnteriorNome, destinos: destinosDaConta(dados) }

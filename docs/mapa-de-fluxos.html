@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de fluxos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: auditoria de produto, direta, para o grupo decidir o que corta.
+   IDEA: planta de navegação: as 5 abas como trilhos, telas como estações.
+   PICTURE: matriz "de → para" com as abas no topo e as repetições marcadas.
+   COLOUR and TYPE: Manrope; branco, tinta #101418, amarelo #ffd84a só no que está repetido; azul-petróleo da marca.
+   LAYOUT: achado principal primeiro, depois matriz, telas secundárias, ranking. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5a636c,#a9b2bb);--line:light-dark(#e3e6ea,#2a3138);--card:light-dark(#f6f7f8,#171d22);--marca:light-dark(#01617b,#43bcd3);--rep:#ffd84a;--corta:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 8px;font-weight:800}
+p{max-width:70ch}.mut{color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.num{background:var(--card);border-radius:12px;padding:14px 16px}.num b{display:block;font-size:34px;line-height:1.1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+thead th{font-size:13px;color:var(--mut);font-weight:700}
+.mx td{text-align:center;white-space:nowrap}.mx td:first-child,.mx th:first-child{text-align:left;white-space:normal}
+.ok{color:var(--marca);font-weight:800}.rep{background:var(--rep);color:#101418;border-radius:6px;padding:1px 7px;font-weight:800}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0}
+.tab{border:2px solid var(--marca);border-radius:12px;padding:12px}.tab b{display:block;color:var(--marca)}
+.tab ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:13px;margin:2px 2px 0 0}
+.chip.r{border-color:var(--rep);background:color-mix(in srgb,var(--rep) 30%,transparent)}
+.tier{display:inline-block;font-weight:800;font-size:13px;border-radius:6px;padding:2px 8px}
+.t1{background:var(--marca);color:var(--bg)}.t2{background:color-mix(in srgb,var(--marca) 25%,transparent)}.t3{background:var(--card)}.t4{background:color-mix(in srgb,var(--corta) 18%,transparent);color:var(--corta)}
+.onb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.onb span{background:var(--card);border-radius:10px;padding:8px 12px;font-weight:700}.onb i{font-style:normal;color:var(--mut)}
+@media(max-width:760px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+  <h1>O Início leva para 6 lugares; 4 deles já estão na barra de baixo ou no Mais</h1>
+  <p class="mut">Mapa de navegação do Energia Aberta, levantado no código em 2/12/2026 (commit 511633e mais as alterações ainda não commitadas). Cada seta é um botão que existe hoje.</p>
+  <div class="nums">
+    <div class="num"><b>5</b>abas na barra de baixo</div>
+    <div class="num"><b>8</b>telas fora da barra</div>
+    <div class="num"><b>11</b>atalhos que repetem um caminho já existente</div>
+    <div class="num"><b>2</b>telas que fazem a mesma coisa (Comparador e Empresas)</div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>As 5 abas e para onde cada uma leva</h2>
+  <p class="mut">Em amarelo, o destino que a pessoa já alcança por outro caminho mais direto.</p>
+  <div class="tabs">
+    <div class="tab"><b>Início</b><ul>
+      <li><span class="chip r">Energia</span> é aba</li>
+      <li><span class="chip r">Cômodos</span> é aba</li>
+      <li><span class="chip r">Sensor</span> está no Mais</li>
+      <li><span class="chip r">Minha casa</span> está no Mais</li>
+      <li><span class="chip r">Comparador</span> está no Mais</li>
+      <li><span class="chip">Minha casa: resultado</span></li></ul></div>
+    <div class="tab"><b>Cômodos</b><ul><li>Só painéis internos (cômodo e aparelho)</li><li class="mut">Não leva a outra tela</li></ul></div>
+    <div class="tab"><b>Energia</b><ul><li>Só o mapa</li><li class="mut">5 propostas escondidas, só pelo endereço #/caminho/1 a 5</li></ul></div>
+    <div class="tab"><b>Conta</b><ul><li><span class="chip r">Empresas</span> repete o Comparador</li></ul></div>
+    <div class="tab"><b>Mais</b><ul>
+      <li><span class="chip r">Energia</span> é aba</li>
+      <li><span class="chip">Controle da casa</span></li>
+      <li><span class="chip">Minha casa</span></li>
+      <li><span class="chip">Comparador</span></li>
+      <li><span class="chip">Sensor</span></li>
+      <li><span class="chip">Pesquisa</span></li>
+      <li>Ver tutorial, tema, texto, sair</li></ul></div>
+  </div>
+  <p class="mut">No topo: o logo volta ao Início (3 toques abrem o Modo demonstração) e o ícone de perfil abre o Mais, que <span class="rep">já é aba</span>.</p>
+</section>
+
+<section class="band">
+  <h2>Quem leva até cada tela</h2>
+  <div class="scroll"><table class="mx">
+    <thead><tr><th>Tela</th><th>Barra</th><th>Início</th><th>Mais</th><th>Conta</th><th>Outras</th><th>Caminhos</th></tr></thead>
+    <tbody>
+      <tr><td>Energia (mapa)</td><td class="ok">●</td><td><span class="rep">●</span></td><td><span class="rep">●</span></td><td></td><td>Tutorial</td><td>4</td></tr>
+      <tr><td>Cômodos</td><td class="ok">●</td><td><span class="rep">●</span></td><td></td><td></td><td>Tutorial</td><td>3</td></tr>
+      <tr><td>Sensor</td><td></td><td>●</td><td><span class="rep">●</span></td><td></td><td>Empresas</td><td>3</td></tr>
+      <tr><td>Minha casa</td><td></td><td>●</td><td><span class="rep">●</span></td><td></td><td>Sensor</td><td>3</td></tr>
+      <tr><td>Comparador</td><td></td><td>●</td><td><span class="rep">●</span></td><td></td><td>Empresas</td><td>3</td></tr>
+      <tr><td>Empresas (relatório)</td><td></td><td></td><td></td><td>●</td><td></td><td>1</td></tr>
+      <tr><td>Controle da casa</td><td></td><td></td><td>●</td><td></td><td>Tutorial</td><td>2</td></tr>
+      <tr><td>Pesquisa</td><td></td><td></td><td>●</td><td></td><td>Comparador</td><td>2</td></tr>
+      <tr><td>Mais</td><td class="ok">●</td><td></td><td></td><td></td><td><span class="rep">Ícone do topo</span></td><td>2</td></tr>
+    </tbody>
+  </table></div>
+  <h2 style="margin-top:32px">Primeira vez no app</h2>
+  <div class="onb"><span>Entrar / Criar conta</span><i>→</i><span>Tutorial (5 passos)</span><i>→</i><span class="rep">Boas-vindas: Simples ou Completo</span><i>→</i><span>Início</span></div>
+  <p class="mut">São 3 telas antes de ver o app. A escolha Simples/Completo pode virar o último passo do tutorial.</p>
+</section>
+
+<section class="band">
+  <h2>Ranking de necessidade</h2>
+  <p class="mut">Nota de 1 a 4. Critério: quanto cada parte ajuda a pessoa a entender e baixar a conta, que é a proposta do app. A coluna "Sugestão" é ponto de partida para a gente discutir.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>#</th><th>Parte</th><th>Onde está</th><th>Nota</th><th>Sugestão</th></tr></thead>
+    <tbody id="rk"></tbody>
+  </table></div>
+  <p class="mut">Notas: <span class="tier t1">1 essencial</span> <span class="tier t2">2 importante</span> <span class="tier t3">3 útil</span> <span class="tier t4">4 cortar ou juntar</span></p>
+</section>
+
+<script>
+{
+  const R = [
+    ['Previsão da conta do mês', 'Início', 1, 'Manter no topo. É o motivo de abrir o app.'],
+    ['Conta dividida por destino', 'Conta', 1, 'Manter. Diferencial do app.'],
+    ['Cômodos e aparelhos', 'Cômodos', 1, 'Manter. É onde a pessoa descobre o que cortar.'],
+    ['Login e cadastro', 'Entrar', 1, 'Manter.'],
+    ['Mapa da energia (moedinha)', 'Energia', 2, 'Manter a aba. Tirar o cartão grande do Início, que repete a aba.'],
+    ['Minha casa (dados reais)', 'Mais, Início, Sensor', 2, 'Deixar só no Mais e no Sensor. No Início, só se a pessoa ainda não preencheu.'],
+    ['Dica da semana', 'Início', 2, 'Manter. Conteúdo próprio, não leva a outra tela.'],
+    ['Sensor (como instalar)', 'Mais, Início, Empresas', 2, 'Tirar o cartão do Início. Fica no Mais.'],
+    ['Comparador de empresas', 'Mais, Início', 2, 'Juntar com Empresas numa tela só, acessada pela Conta.'],
+    ['Tutorial', 'Primeira vez, Mais', 2, 'Manter, levando a escolha Simples/Completo para o último passo.'],
+    ['Quem mais pesa + últimos 7 dias', 'Início (Simples)', 2, 'Manter.'],
+    ['Taxa do horário de ponta', 'Conta', 3, 'Manter dentro da Conta.'],
+    ['Modo Simples / Completo', 'Início, Mais', 3, 'Manter só no Mais (ajuste); no Início ocupa espaço do topo.'],
+    ['Gráficos do Completo (comparativo, mapa de calor, casas parecidas)', 'Início (Completo)', 3, 'Mover para Cômodos ou para uma aba "Análises", deixando o Início leve.'],
+    ['Controle remoto da casa (demo)', 'Mais, Tutorial', 3, 'Manter para a apresentação; tirar do tutorial de usuário comum.'],
+    ['Tema, texto maior, sair', 'Mais', 3, 'Manter.'],
+    ['Modo demonstração (3 toques)', 'Logo', 3, 'Manter, só para apresentar.'],
+    ['Empresas (relatório de 3 meses)', 'Conta', 4, 'Juntar com o Comparador.'],
+    ['Boas-vindas Simples/Completo', 'Primeira vez', 4, 'Virar último passo do tutorial.'],
+    ['Ícone de perfil no topo', 'Topo', 4, 'Cortar ou trocar por sino de alertas: repete a aba Mais.'],
+    ['Cartões do Início para Energia, Sensor, Comparador', 'Início', 4, 'Cortar os três; os destinos já estão na barra ou no Mais.'],
+    ['Pesquisa da demonstração', 'Mais, Comparador', 4, 'Deixar só no Mais; tirar o botão do Comparador.'],
+    ['5 propostas de visual do caminho', 'Só pelo endereço', 4, 'Escolher uma e apagar as outras.'],
+    ['Rota antiga "aparelhos"', 'Código', 4, 'Pode apagar: ninguém mais leva até ela.'],
+  ]
+  const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const nome = ['', '1 essencial', '2 importante', '3 útil', '4 cortar ou juntar']
+  document.getElementById('rk').innerHTML = R.map(([p, o, t, s], i) =>
+    `<tr><td>${i + 1}</td><td><b>${e(p)}</b></td><td>${e(o)}</td><td><span class="tier t${t}">${nome[t]}</span></td><td>${e(s)}</td></tr>`).join('')
+}
+</script>
+</body>
+</html>

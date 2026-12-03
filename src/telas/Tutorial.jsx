@@ -1,20 +1,27 @@
-import { useState } from 'react'
-import { ChevronLeft, ChevronRight, House, LayoutGrid, Radar, ReceiptText, Route } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, House, LayoutGrid, Smartphone, ReceiptText } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Faisca from '../components/Faisca.jsx'
 
 // Tutorial para quem acabou de criar a conta: um passo por área do app.
 // Cada passo leva a pessoa para a tela que está sendo explicada (o tutorial fica por cima).
 const PASSOS = [
-  { tela: 'inicio', Icone: House, titulo: 'Sua conta antes de chegar', texto: 'No Início você vê quanto a conta do mês deve dar, se está subindo e a dica da semana.' },
-  { tela: 'comodos', Icone: LayoutGrid, titulo: 'Cômodo por cômodo', texto: 'Veja quanto cada cômodo e cada aparelho gasta. Toque num cômodo para abrir os detalhes.' },
-  { tela: 'caminho', Icone: Route, titulo: 'De onde vem sua energia', texto: 'Siga no mapa o caminho da usina até a sua tomada e veja quanto cada etapa custa.' },
-  { tela: 'conta', Icone: ReceiptText, titulo: 'A conta explicada', texto: 'Cada linha da conta de luz em palavras simples. Toque no "?" para entender.' },
-  { tela: 'sensor', Icone: Radar, titulo: 'Conecte o sensor', texto: 'Com um sensor no quadro de luz, os números passam a ser os da sua casa. Veja como instalar.' },
+  { tela: 'inicio', Icone: House, titulo: 'Seu painel de energia', texto: 'No Início você vê quanto a conta do mês deve dar, o que está ligado e a dica da semana.' },
+  { tela: 'relatorio', Icone: LayoutGrid, titulo: 'Relatório do mês', texto: 'Quem mais pesou, cada cômodo, a comparação com o mês anterior e dicas para economizar.' },
+  { tela: 'conta', Icone: ReceiptText, titulo: 'Para onde vai o seu dinheiro', texto: 'A conta dividida em fatias e, no mapa, o caminho da energia até a sua casa.' },
+  { tela: 'casa-demo', Icone: Smartphone, titulo: 'Controle a casa de demonstração', texto: 'Conecte um celular pelo QR, ligue os aparelhos e feche o mês para ver o relatório.' },
 ]
 
 export default function Tutorial() {
-  const { usuario, setTutorial, ir } = useApp()
+  const dialogo = useRef(null)
+  useEffect(() => {
+    const elemento = dialogo.current
+    const anterior = document.activeElement
+    elemento.showModal()
+    return () => { elemento.close(); if (anterior?.isConnected) anterior.focus() }
+  }, [])
+
+  const { usuario, setTutorial, ir, dados } = useApp()
   const [passo, setPasso] = useState(0)
   const atual = PASSOS[passo]
   const ultimo = passo === PASSOS.length - 1
@@ -30,7 +37,7 @@ export default function Tutorial() {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Tutorial do Energia Aberta" className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 p-3 md:items-center">
+    <dialog ref={dialogo} onCancel={e => e.preventDefault()} aria-modal="true" aria-label="Tutorial do Energia Aberta" className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none text-texto z-[70] flex items-end justify-center bg-black/55 p-3 md:items-center">
       <div key={passo} className="w-full max-w-md animate-subir rounded-3xl bg-cartao p-5 shadow-2xl md:animate-entrar">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-black tracking-wide text-marca uppercase">
@@ -47,7 +54,7 @@ export default function Tutorial() {
           <h2 className="text-2xl leading-tight font-black">{atual.titulo}</h2>
         </div>
         <div className="mt-3 flex items-start gap-3">
-          <p className="flex-1 text-lg font-semibold text-suave">{atual.texto}</p>
+          <p className="flex-1 text-lg font-semibold text-suave">{dados.casa && passo === 0 ? 'O Início mostra a fatura e as estimativas da última casa que você aplicou ao painel.' : atual.texto}</p>
           {passo === 0 && <Faisca tamanho={44} />}
         </div>
 
@@ -67,6 +74,6 @@ export default function Tutorial() {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

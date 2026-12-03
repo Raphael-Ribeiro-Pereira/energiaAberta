@@ -1,5 +1,5 @@
 // De onde vem o número: cor + texto (nunca só a cor)
-const CORES = { real: 'var(--ciano)', estimado: 'var(--amarelo)', exemplo: 'var(--g6)' }
+const CORES = { projetado: 'var(--amarelo)', real: 'var(--ciano)', estimado: 'var(--amarelo)', exemplo: 'var(--g6)' }
 
 export default function Etiqueta({ tipo, texto }) {
   return (

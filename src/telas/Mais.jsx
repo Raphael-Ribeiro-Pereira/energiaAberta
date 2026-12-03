@@ -1,4 +1,4 @@
-import { ChartColumn, GraduationCap, House, LogOut, Moon, Radar, Route, Scale, Sparkles, Sun, Users } from 'lucide-react'
+import { ChartColumn, GraduationCap, House, LogOut, Moon, Radar, Scale, Sparkles, Sun, Users } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Tela from '../components/Tela.jsx'
 import Segmentos from '../components/Segmentos.jsx'
@@ -10,12 +10,11 @@ import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
 export default function Mais() {
   const { ir, modo, setModo, tema, setTema, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
   const atalhos = [
-    { id: 'caminho', nome: 'Caminho da energia', texto: 'De onde vem e pra onde vai o R$', Icone: Route, cor: 'var(--ciano)' },
-    { id: 'casa-demo', nome: 'Controle remoto da casa', texto: 'Abra a planta e conecte um celular', Icone: House, cor: 'var(--ciano)' },
+    { id: 'casa-demo', nome: 'Controle remoto da casa', texto: 'Conecte o celular e ligue os aparelhos', Icone: House, cor: 'var(--ciano)' },
     { id: 'casa', nome: 'Minha casa', texto: 'Simule com os seus dados', Icone: House, cor: 'var(--laranja)' },
     { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Sua conta em várias empresas', Icone: Scale, cor: 'var(--marca)' },
     { id: 'sensor', nome: 'Conectar sensor', texto: 'Como instalar', Icone: Radar, cor: 'var(--amarelo)' },
-    { id: 'interesse', nome: 'Quero usar o app', texto: 'Deixe seu contato para testar', Icone: Users, cor: 'var(--g6)', largo: true },
+    { id: 'interesse', nome: 'Pesquisa da demonstração', texto: 'Vote nos recursos que mais interessam', Icone: Users, cor: 'var(--g6)', largo: true },
   ]
 
   return (
@@ -24,7 +23,7 @@ export default function Mais() {
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-marca text-xl font-black text-sobre-marca">{usuario.nome[0].toUpperCase()}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-extrabold">{usuario.nome}</span>
-          <span className="block truncate text-sm font-semibold text-suave">{usuario.email || 'Conhecendo o app sem conta'}</span>
+          <span className="block truncate text-sm font-semibold text-suave">{usuario.email || usuario.local ? 'Perfil neste navegador' : 'Modo visitante'}</span>
         </span>
         <button onClick={() => setTutorial(true)} className="botao min-h-11 bg-fundo-2 px-4 text-sm">
           <GraduationCap size={18} aria-hidden="true" /> Ver tutorial
@@ -33,9 +32,9 @@ export default function Mais() {
           <LogOut size={18} aria-hidden="true" /> Sair
         </button>
       </section>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 md:grid-cols-3">
         {atalhos.map((a) => (
-          <button key={a.id} onClick={() => ir(a.id)} className={`cartao flex flex-col items-start gap-2 text-left ${a.largo ? 'col-span-2' : ''}`}>
+          <button key={a.id} onClick={() => ir(a.id)} className={`cartao flex flex-col items-start gap-2 text-left ${a.largo ? 'min-[390px]:col-span-2' : ''}`}>
             <span className="grid size-12 place-items-center rounded-2xl" style={{ background: fundoDaCor(a.cor), color: iconeDaCor(a.cor) }}>
               <a.Icone size={26} aria-hidden="true" />
             </span>

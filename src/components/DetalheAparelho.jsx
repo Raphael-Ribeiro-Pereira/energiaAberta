@@ -6,6 +6,7 @@ import { brl, brl0, capitalizar, faixasHorarias, kwh, num, pct } from '../lib/fo
 import { dicaGrafico, eixo } from '../lib/graficos'
 import Icone from './Icone.jsx'
 import Etiqueta from './Etiqueta.jsx'
+import ValoresGrafico from './ValoresGrafico.jsx'
 import Dica from './Dica.jsx'
 import { fundoDaCor, iconeDaCor } from './LinhaAparelho.jsx'
 
@@ -19,7 +20,7 @@ export default function DetalheAparelho({ ap }) {
           {brl0(ap.reais)}
           <span className="text-lg font-bold text-suave"> por mês</span>
         </p>
-        <Etiqueta tipo={ap.origem} texto={ap.origem === 'real' ? 'medido' : undefined} />
+        <Etiqueta tipo={ap.origem} texto={ap.origem === 'projetado' ? 'projeção a partir de leitura' : undefined} />
         <div className="grid grid-cols-2 gap-2">
           <Dado nome="Consumo no mês" valor={kwh(ap.kwhMes, 1)} />
           <Dado nome="Parte da energia" valor={pct(ap.parte)} />
@@ -62,7 +63,7 @@ export default function DetalheAparelho({ ap }) {
       </p>
 
       <div>
-        <h3 className="text-lg font-extrabold">Quando ele gasta (dia típico)</h3>
+        <h3 className="text-lg font-extrabold">Gasto por hora em um dia típico da simulação</h3>
         <div className="mt-1 h-44">
           <ResponsiveContainer>
             <BarChart data={porHora} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
@@ -72,6 +73,7 @@ export default function DetalheAparelho({ ap }) {
             </BarChart>
           </ResponsiveContainer>
         </div>
+        <ValoresGrafico titulo="Gasto por hora" colunas={['Hora', 'Energia (R$)']} linhas={porHora.map(p => [p.hora, brl(p.reais)])}/>
       </div>
 
       {modo === 'completo' && (
@@ -94,6 +96,7 @@ export default function DetalheAparelho({ ap }) {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+            <ValoresGrafico titulo="Consumo diário do aparelho" colunas={['Dia', 'Consumo']} linhas={ap.serie.map(p => [p.dia, kwh(p.kwh, 2)])}/>
           </div>
         </>
       )}

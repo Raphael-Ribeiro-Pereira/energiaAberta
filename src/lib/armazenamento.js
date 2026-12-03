@@ -39,3 +39,13 @@ export function limparTudo() {
     // idem
   }
 }
+
+const fallback = new Map()
+export function chaveSessao(nome, valor) {
+  try {
+    if (valor === undefined) return sessionStorage.getItem(nome) ?? fallback.get(nome)
+    sessionStorage.setItem(nome, valor)
+  } catch { /* Usa a memória da aba quando o navegador restringe o armazenamento. */ }
+  if (valor !== undefined) fallback.set(nome, valor)
+  return fallback.get(nome)
+}
