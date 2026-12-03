@@ -279,8 +279,6 @@ function Conectar() {
   const [fase, setFase] = useState(sensor ? 'pronto' : 'parado')
   const [instalado, setInstalado] = useState(false)
   const [rede, setRede] = useState(null)
-  const [senha, setSenha] = useState('')
-  const [verSenha, setVerSenha] = useState(false)
   const [erro, setErro] = useState('')
 
   useEffect(() => {
@@ -301,14 +299,11 @@ function Conectar() {
     if (nome.includes('5G')) return setErro('Esse sensor usa a rede 2,4 GHz. Escolha a rede com o mesmo nome, sem o "5G" no fim.')
     setErro('')
     setRede(nome)
-    setSenha('')
     setFase('senha')
   }
 
   function conectar(evento) {
     evento.preventDefault()
-    // WPA2 exige pelo menos 8 caracteres
-    if (senha.length < 8) return setErro('A senha do Wi-Fi tem pelo menos 8 letras ou números. Confira na etiqueta do roteador.')
     setErro('')
     setFase('conectando')
   }
@@ -383,29 +378,7 @@ function Conectar() {
 
       {fase === 'senha' && (
         <form onSubmit={conectar} className="text-left" noValidate>
-          <label htmlFor="senha-wifi" className="text-lg font-black">
-            Senha do Wi-Fi {rede}
-          </label>
-          <p className="font-semibold text-suave">Costuma estar na etiqueta embaixo do roteador. Letras maiúsculas e minúsculas fazem diferença.</p>
-          <input
-            id="senha-wifi"
-            type={verSenha ? 'text' : 'password'}
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            className="mt-3 min-h-14 w-full rounded-2xl border-2 border-borda bg-fundo-2 px-4 text-lg font-bold"
-          />
-          <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 font-bold">
-            <input type="checkbox" checked={verSenha} onChange={(e) => setVerSenha(e.target.checked)} className="size-6 accent-[var(--marca)]" />
-            Mostrar a senha
-          </label>
-          {erro && (
-            <p role="alert" className="mt-3 rounded-2xl bg-amarelo/20 p-3 font-bold">
-              {erro}
-            </p>
-          )}
+          <p className="font-semibold">Parear sensor fictício com {rede}. Esta demonstração usa dados de exemplo.</p>
           <button type="submit" className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
             Conectar
           </button>
@@ -443,7 +416,7 @@ function Conectar() {
           </div>
           <p className="mt-3 text-3xl font-black">Sensor conectado</p>
           <p className="font-semibold text-suave">(simulação) Agora o app receberia as medições em tempo real.</p>
-          <p className="mt-2 font-semibold text-suave">Nos primeiros dias o app ainda está aprendendo a sua casa. Se o sensor ficar sem sinal, não abra o quadro: veja se o roteador está ligado.</p>
+          <p className="mt-2 font-semibold text-suave">Durante o ensaio, o painel continua mostrando dados de exemplo. Você pode repetir o pareamento abaixo.</p>
           <button onClick={() => ir('inicio')} className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">
             Ver meu painel
           </button>

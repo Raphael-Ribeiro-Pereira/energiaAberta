@@ -9,7 +9,7 @@ export default function Tela({ titulo, subtitulo, voltar, extra, ampla = false, 
     <main className={`mx-auto ${ampla ? 'max-w-xl md:max-w-6xl' : 'max-w-xl md:max-w-3xl'} animate-entrar px-4 pt-4 pb-32 md:px-8 md:pt-6 md:pb-12`}>
       {voltar && (
         <button
-          onClick={() => (history.length > 1 ? history.back() : ir(voltar))}
+          onClick={() => ir(voltar)}
           className="-ml-3 mb-1 inline-flex min-h-11 items-center gap-1 rounded-full px-3 font-extrabold text-marca"
         >
           <ChevronLeft aria-hidden="true" /> Voltar

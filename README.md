@@ -6,7 +6,7 @@ Painel de consumo de energia **por aparelho e por cômodo**, com conta de luz ex
 
 Projeto da disciplina **Inovações para Engenharia (UFABC) · Grupo 2**. Serve para mostrar a ideia e testar a proposta de valor. **Não é produto final.**
 
-> ⚠️ **Todos os dados são simulados.** Tarifas, ofertas, fornecedores e medições são fictícios e aparecem rotulados como exemplo. A regra de retorno ao mercado regulado está marcada como **"a confirmar"**.
+> O painel identifica a origem dos valores. A homologação calcula energia pelas potências e comandos da sessão. A tarifa é fictícia.
 
 ---
 
@@ -48,7 +48,7 @@ Também funciona o comando do jeito tradicional: `npm run dev -- --host`.
 - **Android (Chrome):** menu ⋮ → **"Adicionar à tela inicial"** (ou "Instalar app").
 - **iPhone (Safari):** botão Compartilhar → **"Adicionar à Tela de Início"**.
 
-**Sobre funcionar sem internet:** os navegadores só deixam o app "guardar tudo" (service worker) em `localhost` ou HTTPS. Pelo IP local (`http://192.168...`) o ícone na tela inicial funciona, mas o modo offline não. Na prática: **depois de aberto, o app roda inteiro no celular**. Tudo já foi carregado, então ele continua funcionando mesmo se o Wi-Fi cair. Só **não recarregue a página**.
+**Sobre funcionar sem internet:** os navegadores só deixam o app "guardar tudo" (service worker) em `localhost` ou HTTPS. Pelo IP local (`http://192.168...`) o ícone na tela inicial funciona, mas o modo offline não. Na prática: o controle e a conta de homologação precisam de conexão com o servidor. Para a feira, rode `npm run aula` no computador e toque em **Conectar controle da casa** no Início ou em **Controle remoto da casa** no Mais. O QR aparece direto. Quando o celular entra pelo convite, o computador volta ao Início e a fatura acompanha os comandos. Outras abas do Início no mesmo endereço e perfil do navegador também acompanham a sessão. Os avanços de 1 h, 24 h e 720 h somam o uso contínuo dos aparelhos ligados. Para hospedar a experiência em outro ambiente, ele precisa servir também a API de sessões.
 
 ## 5. Plano B: versão final (estática)
 
@@ -182,4 +182,4 @@ scripts/
 
 ## Tecnologias
 
-React 19 + Vite + Tailwind CSS 4 · Recharts (gráficos) · Lucide (ícones) · fonte Nunito Sans. Sem backend, sem banco de dados, sem envio de dados.
+React 19 + Vite + Tailwind CSS 4 · Recharts (gráficos) · Lucide (ícones) · fonte Nunito Sans. A casa de homologação usa uma API local em memória para sincronizar os controles. A fatura pessoal fica no navegador.

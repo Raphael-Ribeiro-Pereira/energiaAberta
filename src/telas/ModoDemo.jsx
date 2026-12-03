@@ -40,7 +40,7 @@ export default function ModoDemo() {
         ))}
       </div>
       <button
-        onClick={() => confirm('Resetar a demonstração? Apaga as escolhas e os interessados salvos neste aparelho.') && resetar()}
+        onClick={() => confirm('Resetar a demonstração? Apaga o perfil, preferências, votos e a versão aplicada da casa. O rascunho da casa fica neste navegador.') && resetar()}
         className="botao mt-4 w-full border-2 border-laranja text-laranja"
       >
         <RotateCcw aria-hidden="true" /> Resetar demonstração

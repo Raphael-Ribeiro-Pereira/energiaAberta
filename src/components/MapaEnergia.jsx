@@ -6,7 +6,6 @@ import { brl } from '../lib/formato'
 import malha from '../data/mapa-brasil.json'
 import rota from '../data/rota.json'
 import Icone from './Icone.jsx'
-import NumeroAnimado from './NumeroAnimado.jsx'
 
 const LARGURA = 500
 const ALTURA = 448
@@ -93,7 +92,7 @@ export const nomeDoMix = (ids = MIX) => ids.map((id) => rota.fontes.find((f) => 
 const BARREIRAS = [0, 0.42, SUBESTACAO, 1]
 
 export default function MapaEnergia() {
-  const { dados } = useApp()
+  const { dadosSemCalor: dados } = useApp()
   const [selecao, setSelecao] = useState(MIX) // fontes cuja rota aparece acesa
   const [etapa, setEtapa] = useState(0)
   const [seguindo, setSeguindo] = useState(false)
@@ -114,7 +113,7 @@ export default function MapaEnergia() {
       titulo: escolhidas.map((f) => f.nome).join(' + '),
       icone: fonte.icone,
       texto: minhaMistura
-        ? `Sua energia vem de: ${nomeDoMix()} (mistura simulada).`
+        ? `Mistura do exemplo: ${nomeDoMix()} (mistura simulada).`
         : fonte.texto,
       local: escolhidas.map((f) => f.mapa.local).join(' · '),
       onde: 'na usina',
@@ -191,7 +190,7 @@ export default function MapaEnergia() {
   }
 
   const fichas = [
-    { ids: MIX, nome: `Sua energia vem de: ${nomeDoMix()} (mistura simulada)`, icone: 'Zap' },
+    { ids: MIX, nome: `Mistura do exemplo: ${nomeDoMix()} (mistura simulada)`, icone: 'Zap' },
     ...FONTES.map((f) => ({ ids: [f.id], nome: f.nome, icone: f.icone, pct: f.participacao })),
   ]
 
@@ -352,7 +351,7 @@ export default function MapaEnergia() {
               <p className="shrink-0 text-right leading-tight">
                 <span className="block text-xs font-bold text-[var(--mapa-texto)]">Conta até aqui</span>
                 <b className="text-xl font-black text-[var(--mapa-energia)]">
-                  <NumeroAnimado valor={atual.acumulado} formatar={brl} />
+                  {brl(atual.acumulado)}
                 </b>
               </p>
             </div>

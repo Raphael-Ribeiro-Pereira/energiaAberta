@@ -89,6 +89,12 @@ export function relatorioDeTroca(dados, { empresas }, meuNivel = 'nenhum') {
 // Para onde vai cada real da conta (valores de exemplo). A soma dá o total da fatura.
 export function destinosDaConta(dados) {
   const { energia, taxas } = dados.contaAnterior
+  if (dados.casa) return [
+    { id: 'energia', nome: 'Energia informada', valor: energia, icone: 'Zap', cor: 'var(--g4)' },
+    { id: 'iluminacao', nome: 'Iluminação pública', valor: taxas.iluminacaoPublica, icone: 'Lightbulb', cor: 'var(--g6)' },
+    { id: 'bandeira', nome: 'Bandeira tarifária', valor: taxas.bandeira, icone: 'Flag', cor: 'var(--g6)' },
+    { id: 'outros', nome: 'Outras cobranças informadas', valor: taxas.impostosOutros, icone: 'Coins', cor: 'var(--g6)' },
+  ].filter(x => x.valor > 0)
   const parte = Object.fromEntries(rota.dinheiro.map(({ id, pct }) => [id, (energia * pct) / 100]))
   const federal = parte.impostos * rota.dinheiro.find(({ id }) => id === 'impostos').fracaoFederal
   return [

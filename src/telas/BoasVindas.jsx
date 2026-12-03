@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ChartColumn, ChevronRight, Sparkles } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Logo from '../components/Logo.jsx'
@@ -5,9 +6,17 @@ import Faisca from '../components/Faisca.jsx'
 
 // Primeira abertura: a porta abre, o raio cai, e a pessoa escolhe o jeito de ver (Simples ou Completo)
 export default function BoasVindas() {
+  const dialogo = useRef(null)
+  useEffect(() => {
+    const elemento = dialogo.current
+    const anterior = document.activeElement
+    elemento.showModal()
+    return () => { elemento.close(); if (anterior?.isConnected) anterior.focus() }
+  }, [])
+
   const { setModo } = useApp()
   return (
-    <div role="dialog" aria-modal="true" aria-label="Boas-vindas ao Energia Aberta" className="fixed inset-0 z-[70] overflow-y-auto bg-fundo">
+    <dialog ref={dialogo} onCancel={e => e.preventDefault()} aria-modal="true" aria-label="Boas-vindas ao Energia Aberta" className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none text-texto z-[70] overflow-y-auto bg-fundo">
       <div className="mx-auto flex min-h-full max-w-md flex-col items-center px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-8 text-center">
         <Logo tamanho={150} entrada />
         <h1 className="mt-1 animate-entrar text-4xl font-black text-[var(--logo-porta)] [animation-delay:1.3s] dark:text-texto">Energia Aberta</h1>
@@ -27,7 +36,7 @@ export default function BoasVindas() {
         <p className="mt-4 text-sm font-semibold text-suave">Dá pra trocar depois, a qualquer hora.</p>
         <p className="mt-auto pt-6 text-sm font-bold text-suave">Protótipo · Dados de demonstração · UFABC, Grupo 2</p>
       </div>
-    </div>
+    </dialog>
   )
 }
 

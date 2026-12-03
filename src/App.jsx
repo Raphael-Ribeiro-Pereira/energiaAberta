@@ -16,7 +16,9 @@ import Empresas from './telas/Empresas.jsx'
 import MinhaCasa from './telas/MinhaCasa.jsx'
 import Sensor from './telas/Sensor.jsx'
 import CasaDemo from './telas/CasaDemo.jsx'
+import ConectarControle from './telas/ConectarControle.jsx'
 import Interesse from './telas/Interesse.jsx'
+import Relatorio from './telas/Relatorio.jsx'
 
 // Cada endereço (#/nome) abre uma tela
 const telas = {
@@ -31,7 +33,8 @@ const telas = {
   casa: MinhaCasa,
   sensor: Sensor,
   interesse: Interesse,
-  'casa-demo': CasaDemo,
+  'casa-demo': ConectarControle,
+  relatorio: Relatorio,
 }
 
 export default function App() {

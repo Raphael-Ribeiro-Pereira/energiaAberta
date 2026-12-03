@@ -11,13 +11,35 @@ export default function Folha({ aberta, aoFechar, titulo, children }) {
 
   useEffect(() => {
     if (!aberta) return
+    const anterior = document.activeElement
+    const raiz = document.getElementById('root')
+    const inertAnterior = raiz?.inert
+    const overflow = document.body.style.overflow
+    if (raiz) raiz.inert = true
     painel.current?.focus()
-    const tecla = (e) => e.key === 'Escape' && fechar.current()
+    const tecla = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        fechar.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const focaveis = [...painel.current.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')]
+        .filter(el => !el.disabled && el.getClientRects().length)
+      const primeiro = focaveis[0]
+      const ultimo = focaveis.at(-1)
+      if (!primeiro || (e.shiftKey && document.activeElement === primeiro) || (!e.shiftKey && document.activeElement === ultimo) || document.activeElement === painel.current) {
+        e.preventDefault()
+        ;(e.shiftKey ? ultimo : primeiro)?.focus()
+      }
+    }
     addEventListener('keydown', tecla)
     document.body.style.overflow = 'hidden' // trava a rolagem da página por trás
     return () => {
       removeEventListener('keydown', tecla)
-      document.body.style.overflow = ''
+      document.body.style.overflow = overflow
+      if (raiz) raiz.inert = inertAnterior
+      if (anterior?.isConnected) anterior.focus()
     }
   }, [aberta])
 
