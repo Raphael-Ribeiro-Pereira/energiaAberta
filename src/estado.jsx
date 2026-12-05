@@ -35,7 +35,7 @@ export function Provedor({ children }) {
     return () => window.removeEventListener('storage', sincronizar)
   }, [])
   const [endereco, setEndereco] = useState(lerEndereco)
-  const tema = 'escuro' // modo escuro permanente
+  const [tema, setTema] = useState(() => ler('tema', 'escuro'))
   const [modo, setModo] = useState(() => ler('modo', null)) // null = ainda não escolheu (mostra as boas-vindas)
   const [textoGrande, setTextoGrande] = useState(() => ler('textoGrande', false))
   const [sensor, setSensor] = useState(() => ler('sensor', false))
@@ -81,6 +81,7 @@ export function Provedor({ children }) {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', tema === 'escuro')
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema === 'escuro' ? '#0E1113' : '#01617B')
+    salvar('tema', tema)
   }, [tema])
   useEffect(() => {
     document.documentElement.classList.toggle('texto-grande', textoGrande)
@@ -156,6 +157,7 @@ export function Provedor({ children }) {
     sub: endereco.sub,
     ir,
     tema,
+    alternarTema: () => setTema((x) => (x === 'escuro' ? 'claro' : 'escuro')),
     modo,
     setModo,
     usuario,

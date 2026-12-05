@@ -1,5 +1,5 @@
 import { Bar, BarChart, Cell, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
-import { ChevronRight, Lightbulb, ReceiptText, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, Sun, Lightbulb, ReceiptText, TrendingDown, TrendingUp } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { usePainelRemoto } from '../lib/usePainelRemoto'
 import { dicaDoAparelho, dicasDoMes, relatorioDemo } from '../lib/relatorio'
@@ -26,6 +26,7 @@ export default function Relatorio() {
         <ChevronRight className="text-suave" aria-hidden="true" />
       </button>
       <div className="grid gap-4 lg:grid-cols-2 [&>*]:h-full">
+        {nivel === 'solar' && <Solar />}
         {d.ano ? <><ContaDoAno /><TarifaDoAno /></> : <p className="cartao">Os gráficos do ano aparecem com a casa de exemplo.</p>}
         {expandida && <><MapaCalor /><Comparativo /></>}
         {expandida && (nivel === 'simples'
@@ -36,6 +37,30 @@ export default function Relatorio() {
           </>)}
       </div>
     </Tela>
+  )
+}
+
+// Nível 4: placas solares. Valores simulados: sistema de R$ 13.200 que gera 220 kWh por mês, instalado há 20 meses.
+const SOLAR = { custo: 13200, kwhMes: 220, meses: 20 }
+function Solar() {
+  const { dados: d } = useApp()
+  const porMes = SOLAR.kwhMes * d.tarifa
+  const pago = porMes * SOLAR.meses
+  const faltam = Math.max(0, Math.ceil((SOLAR.custo - pago) / porMes))
+  return (
+    <section className="cartao lg:col-span-2">
+      <h2 className="flex items-center gap-2 text-xl font-black"><Sun size={24} aria-hidden="true" className="text-amarelo" /> Sua energia solar</h2>
+      <p className="mt-1 text-lg font-semibold">As placas já se pagaram <b>{pct(pago / SOLAR.custo)}</b>. Faltam <b>{Math.floor(faltam / 12)} anos e {faltam % 12} meses</b> para ficarem de graça.</p>
+      <div className="mt-3 h-5 overflow-hidden rounded-full bg-fundo-2">
+        <div className="barra-crescer h-full rounded-full bg-amarelo" style={{ width: pct(pago / SOLAR.custo) }} />
+      </div>
+      <p className="mt-1 flex justify-between text-sm font-bold text-suave"><span>{brl(pago)} economizados</span><span>Placas: {brl(SOLAR.custo)}</span></p>
+      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+        {[['Este mês', brl(porMes)], ['No ano', brl(porMes * 12)], ['O sol gerou', kwh(SOLAR.kwhMes) + '/mês']].map(([a, b]) => (
+          <div key={a} className="rounded-2xl bg-fundo-2 p-2"><dt className="text-sm font-bold text-suave">{a}</dt><dd className="text-lg font-black tabular-nums">{b}</dd></div>
+        ))}
+      </dl>
+    </section>
   )
 }
 

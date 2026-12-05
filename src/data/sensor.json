@@ -70,6 +70,43 @@
         "Ele faz a instalação, com a casa sem luz por cerca de 1 hora.",
         "Ele testa tudo e compara a medição com um aparelho conhecido.",
         "Com você do lado, conecta o medidor ao Wi-Fi da casa."
+      ],
+      "manual": [
+        {
+          "icones": [
+            "HardHat",
+            "Power"
+          ],
+          "texto": "O eletricista desliga o disjuntor geral. A casa fica sem luz por cerca de 1 hora."
+        },
+        {
+          "icones": [
+            "Wrench",
+            "Gauge"
+          ],
+          "texto": "Ele encaixa o medidor no trilho do quadro, do lado dos disjuntores."
+        },
+        {
+          "icones": [
+            "Cable",
+            "Radar"
+          ],
+          "texto": "Os sensores-alicate abraçam os fios que entram na casa. Nada é cortado."
+        },
+        {
+          "icones": [
+            "Zap",
+            "ShieldCheck"
+          ],
+          "texto": "Ele religa a energia e confere a medição com um aparelho conhecido."
+        },
+        {
+          "icones": [
+            "Wifi",
+            "Smartphone"
+          ],
+          "texto": "Com você do lado, o medidor entra no Wi-Fi. Falta só conectar no app, aqui embaixo."
+        }
       ]
     },
     {
@@ -123,6 +160,45 @@
         "Ele entrega uma lista dos circuitos e testa as proteções.",
         "Você liga as tomadas inteligentes e dá um nome para cada uma no app.",
         "Com você do lado, conecta o medidor ao Wi-Fi da casa."
+      ],
+      "manual": [
+        {
+          "icones": [
+            "HardHat",
+            "House"
+          ],
+          "texto": "O eletricista avalia o quadro e anota o que cada disjuntor liga."
+        },
+        {
+          "icones": [
+            "Cable",
+            "ShowerHead",
+            "AirVent"
+          ],
+          "texto": "Ele põe alicates nos circuitos que mais gastam: chuveiro, ar e cozinha."
+        },
+        {
+          "icones": [
+            "ShieldCheck",
+            "Zap"
+          ],
+          "texto": "Ele instala o DR de 30 mA, que corta a energia sozinho se houver fuga."
+        },
+        {
+          "icones": [
+            "Plug",
+            "Tv",
+            "Refrigerator"
+          ],
+          "texto": "Você liga as tomadas inteligentes na geladeira, TV e micro-ondas."
+        },
+        {
+          "icones": [
+            "Smartphone",
+            "Wifi"
+          ],
+          "texto": "No app, você dá um nome para cada tomada e cada circuito."
+        }
       ]
     },
     {
@@ -180,6 +256,118 @@
         "Ele testa cada proteção e o desligamento de cada circuito.",
         "Ele entrega a lista dos circuitos e a responsabilidade técnica (ART/TRT).",
         "Com você do lado, conecta o medidor ao Wi-Fi da casa."
+      ],
+      "manual": [
+        {
+          "icones": [
+            "HardHat",
+            "House"
+          ],
+          "texto": "O eletricista avalia e diz se o quadro precisa ser trocado por um maior."
+        },
+        {
+          "icones": [
+            "Zap",
+            "Wifi"
+          ],
+          "texto": "Ele troca os disjuntores por disjuntores inteligentes, do tamanho certo para cada fio."
+        },
+        {
+          "icones": [
+            "Flame",
+            "ShieldCheck"
+          ],
+          "texto": "Ele instala o detector de faísca (arco) e o protetor contra raios (DPS)."
+        },
+        {
+          "icones": [
+            "Smartphone",
+            "Power"
+          ],
+          "texto": "Ele testa: cada circuito desliga sozinho e também pelo app."
+        },
+        {
+          "icones": [
+            "Lock",
+            "HardHat"
+          ],
+          "texto": "Ele entrega a lista dos circuitos e a responsabilidade técnica (ART)."
+        }
+      ]
+    },
+    {
+      "id": "solar",
+      "nome": "Solar",
+      "resumo": "Quanto o sol já pagou",
+      "tempo": "1 a 2 dias (placas) + troca do relógio pela distribuidora",
+      "faz": [
+        "Tudo do Completo",
+        "Mostra quanto o sol gerou e quanto a casa usou dele",
+        "Mostra quanto você já economizou e quando as placas se pagam"
+      ],
+      "naoFaz": [
+        "Não gera energia à noite: de noite a casa usa a rede",
+        "Não instala as placas: isso é com a empresa de energia solar"
+      ],
+      "equipamentos": [
+        {
+          "nome": "Placas solares",
+          "detalhe": "No telhado, viradas para o norte.",
+          "icone": "Sun"
+        },
+        {
+          "nome": "Inversor com Wi-Fi",
+          "detalhe": "Transforma a energia das placas na energia da tomada e informa quanto gerou.",
+          "icone": "Zap"
+        },
+        {
+          "nome": "Relógio bidirecional",
+          "detalhe": "A distribuidora instala. Mede a energia que entra e a que sobra e vai para a rede.",
+          "icone": "UtilityPole"
+        },
+        {
+          "nome": "Sensor-alicate do inversor",
+          "detalhe": "Mede a energia do sol que a casa usou na hora.",
+          "icone": "Cable"
+        }
+      ],
+      "passos": [],
+      "manual": [
+        {
+          "icones": [
+            "Sun",
+            "House"
+          ],
+          "texto": "A empresa de energia solar instala as placas no telhado."
+        },
+        {
+          "icones": [
+            "Zap",
+            "Wifi"
+          ],
+          "texto": "O inversor fica perto do quadro e manda pelo Wi-Fi quanto o sol gerou."
+        },
+        {
+          "icones": [
+            "UtilityPole",
+            "Gauge"
+          ],
+          "texto": "A distribuidora troca o relógio por um que mede a energia que entra e a que sai."
+        },
+        {
+          "icones": [
+            "Cable",
+            "Radar"
+          ],
+          "texto": "Um alicate na saída do inversor mostra ao app quanto a casa usou do próprio sol."
+        },
+        {
+          "icones": [
+            "Smartphone",
+            "Coins"
+          ],
+          "texto": "No app, você digita quanto pagou pelas placas para ver quando elas se pagam."
+        }
       ]
     }
   ]

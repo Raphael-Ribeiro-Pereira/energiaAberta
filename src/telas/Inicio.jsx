@@ -51,7 +51,7 @@ export default function Inicio() {
           ]}
         />
         {/* para a apresentação: troca o nível de instalação na hora */}
-        <Segmentos rotulo="Nível de instalação" valor={nivel} aoMudar={(n) => { setNivel(n); setSensor(true) }} opcoes={[{ id: 'simples', nome: 'Nível 1' }, { id: 'medio', nome: 'Nível 2' }, { id: 'completo', nome: 'Nível 3' }]} />
+        <Segmentos rotulo="Nível de instalação" valor={nivel} aoMudar={(n) => { setNivel(n); setSensor(true) }} opcoes={[{ id: 'simples', nome: 'Nível 1' }, { id: 'medio', nome: 'Nível 2' }, { id: 'completo', nome: 'Nível 3' }, { id: 'solar', nome: 'Nível 4' }]} />
       </div>
       {!inicioAoVivo && d.casa && !aplicadaSalva && <p role="alert" className="mb-3">Esta fatura está na memória da aba. Acesse Minha casa para exportar seus dados.</p>}
       {!inicioAoVivo && d.casa && rascunhoAlterado && <p className="mb-3">Você está vendo a última fatura aplicada. <a className="font-bold text-marca underline" href="#/casa/resultado">Revisar mudanças do rascunho</a></p>}
@@ -60,7 +60,7 @@ export default function Inicio() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col gap-4">
           {/* no PC, o valor e a dica crescem até as duas colunas terminarem juntas */}
-          <div className="flex-1 [&>section]:h-full">{inicioAoVivo ? consumo ? <Destaque consumo={consumo} status={statusDoControle(estado, consumo)} /> : !erro && <p role="status" className="cartao">Buscando a fatura da casa…</p> : d.casa ? <DestaqueCasa /> : <Destaque />}</div>
+          <button onClick={() => ir('conta')} aria-label="Abrir a conta" className="flex-1 rounded-3xl text-left [&>section]:h-full">{inicioAoVivo ? consumo ? <Destaque consumo={consumo} status={statusDoControle(estado, consumo)} /> : !erro && <p role="status" className="cartao">Buscando a fatura da casa…</p> : d.casa ? <DestaqueCasa /> : <Destaque />}</button>
           {!inicioAoVivo && calor && <CartaoCalor />}
         </div>
         <div className="flex flex-col gap-4">

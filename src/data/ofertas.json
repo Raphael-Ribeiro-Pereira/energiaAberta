@@ -9,7 +9,9 @@
       "nome": "Polaris Energia (fictícia)",
       "icone": "Zap",
       "resumo": "Preço único: o mesmo valor por kWh a qualquer hora",
-      "cobranca": { "tipo": "unico" },
+      "cobranca": {
+        "tipo": "unico"
+      },
       "precoKwh": 0.97,
       "taxaFixa": 0,
       "nivel": "nenhum",
@@ -17,14 +19,26 @@
       "renovavel": false,
       "fidelidadeMeses": 0,
       "multaSaida": false,
-      "atendimento": 3.8
+      "atendimento": 3.8,
+      "vantagens": [
+        "Mesmo preço a qualquer hora",
+        "Sem fidelidade"
+      ],
+      "desvantagens": [
+        "Nenhum horário mais barato"
+      ]
     },
     {
       "id": "vega",
       "nome": "Vega Luz (fictícia)",
       "icone": "Wind",
       "resumo": "Por horário: madrugada barata, 18h às 21h cara",
-      "cobranca": { "tipo": "horario", "ponta": 1.6, "madrugada": 0.62, "normal": 0.9 },
+      "cobranca": {
+        "tipo": "horario",
+        "ponta": 1.6,
+        "madrugada": 0.55,
+        "normal": 0.9
+      },
       "taxaFixa": 0,
       "nivel": "simples",
       "porqueNivel": "Precisa medir a energia hora a hora.",
@@ -32,28 +46,51 @@
       "renovavel": true,
       "fidelidadeMeses": 6,
       "multaSaida": false,
-      "atendimento": 4.6
+      "atendimento": 4.6,
+      "vantagens": [
+        "Madrugada bem mais barata",
+        "100% eólica"
+      ],
+      "desvantagens": [
+        "18h às 21h mais cara",
+        "Fidelidade de 6 meses"
+      ]
     },
     {
       "id": "orion",
       "nome": "Órion Energia (fictícia)",
       "icone": "Droplets",
       "resumo": "Pacote: valor fixo até 250 kWh, o que passar é mais caro",
-      "cobranca": { "tipo": "pacote", "valor": 235, "franquiaKwh": 250, "excedente": 1.25 },
+      "cobranca": {
+        "tipo": "pacote",
+        "valor": 235,
+        "franquiaKwh": 250,
+        "excedente": 1.25
+      },
       "nivel": "simples",
       "porqueNivel": "O app precisa medir quanto do pacote você já usou.",
       "origem": "Hidrelétricas",
       "renovavel": true,
       "fidelidadeMeses": 12,
       "multaSaida": true,
-      "atendimento": 4.0
+      "atendimento": 4,
+      "vantagens": [
+        "Conta previsível (pacote)",
+        "Hidrelétrica"
+      ],
+      "desvantagens": [
+        "Paga o pacote mesmo gastando pouco",
+        "Multa para sair"
+      ]
     },
     {
       "id": "sirius",
       "nome": "Sirius Watts (fictícia)",
       "icone": "Lock",
       "resumo": "Preço travado por 2 anos, com seguro de aparelhos",
-      "cobranca": { "tipo": "unico" },
+      "cobranca": {
+        "tipo": "unico"
+      },
       "precoKwh": 0.86,
       "taxaFixa": 19.9,
       "nivel": "medio",
@@ -62,14 +99,25 @@
       "renovavel": false,
       "fidelidadeMeses": 24,
       "multaSaida": true,
-      "atendimento": 3.4
+      "atendimento": 3.4,
+      "vantagens": [
+        "Preço travado por 2 anos",
+        "Seguro de aparelhos"
+      ],
+      "desvantagens": [
+        "Taxa fixa de R$ 19,90",
+        "Multa para sair"
+      ]
     },
     {
       "id": "andromeda",
       "nome": "Andrômeda Energia (fictícia)",
       "icone": "Sun",
       "resumo": "Rede inteligente: 18% de desconto se a empresa puder desligar o ar no pico",
-      "cobranca": { "tipo": "unico", "desconto": 0.18 },
+      "cobranca": {
+        "tipo": "unico",
+        "desconto": 0.18
+      },
       "precoKwh": 0.95,
       "taxaFixa": 9.9,
       "nivel": "completo",
@@ -79,7 +127,15 @@
       "renovavel": true,
       "fidelidadeMeses": 0,
       "multaSaida": false,
-      "atendimento": 4.3
+      "atendimento": 4.3,
+      "vantagens": [
+        "18% de desconto",
+        "100% solar"
+      ],
+      "desvantagens": [
+        "Pode desligar o ar no pico",
+        "Taxa fixa de R$ 9,90"
+      ]
     }
   ]
 }

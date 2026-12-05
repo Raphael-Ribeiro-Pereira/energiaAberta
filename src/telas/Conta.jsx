@@ -25,12 +25,11 @@ export default function Conta() {
   const [empresaId, setEmpresaId] = useState(() => ler('empresa', null))
   const contratar = (id) => { setEmpresaId(id); salvar('empresa', id) }
   const empresa = ofertas.empresas.find((e) => e.id === empresaId)
-  const vencimento = new Date(d.agora.getFullYear(), d.agora.getMonth(), 15).toLocaleDateString('pt-BR', { day: 'numeric', month: 'numeric' })
   const fatias = [...destinos].sort((a, b) => b.valor - a.valor)
   const [visao, setVisao] = useState('fatias')
 
   return (
-    <Tela ampla titulo="Sua conta" subtitulo={`Toque no ? para entender cada parte. ${d.casa ? 'Com os valores que você digitou.' : 'Conta fictícia.'}`}>
+    <Tela ampla titulo="Sua conta" subtitulo={d.casa ? 'Com os valores que você digitou.' : 'Conta fictícia.'}>
       <div className="space-y-4">
         {/* a conta "sai da impressora": primeiro para onde vai o dinheiro, o total vem pequeno no fim */}
         <article className="animate-imprimir overflow-hidden rounded-3xl border border-borda bg-cartao shadow-lg">
@@ -50,11 +49,9 @@ export default function Conta() {
               {modo === 'completo' && visao === 'lista' && <Lista fatias={fatias} total={total} aoAjuda={setTermo} />}
             </div>
           </div>
-          <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-dashed border-borda bg-fundo-2/60 px-5 py-3 text-sm">
-            <span className="font-semibold text-suave">
-              Conta de {d.mesAnteriorNome}{!d.casa && ` · vence em ${vencimento}`} · {kwh(consumo)}
-            </span>
-            <span className="font-bold">Total <span className="tabular-nums">{brl(total)}</span></span>
+          <footer className="flex items-baseline justify-between gap-4 border-t border-dashed border-borda bg-fundo-2/60 px-5 py-4">
+            <span className="text-xl font-black">Total</span>
+            <span className="text-4xl font-black tabular-nums">{brl(total)}</span>
           </footer>
         </article>
 
@@ -220,52 +217,75 @@ function Lista({ fatias, total, aoAjuda }) {
   )
 }
 
-// "Dá pra pagar menos?": o mesmo mês (mesmo consumo e mesmas taxas) em cada empresa fictícia
+// "Dá pra pagar menos?": o mesmo mês (mesmo consumo e mesmas taxas) em cada empresa fictícia.
+// "Trabalho de noite" mostra o nicho: quem gasta de madrugada ganha com a empresa de madrugada barata.
+const PERFIL_NOITE = { ponta: 0.05, madrugada: 0.5 }
 function OutrasEmpresas({ consumo, total, contratada, aoContratar }) {
-  const { dados: d, ir } = useApp()
-  const perfil = d.casa ? undefined : perfilDeHorario(d) // sem medição por hora, a cobrança por horário usa só o preço normal
+  const { dados: d, ir, modo } = useApp()
+  const [jeito, setJeito] = useState('dia')
+  const perfil = jeito === 'noite' ? PERFIL_NOITE : d.casa ? undefined : perfilDeHorario(d) // sem medição por hora, a cobrança por horário usa só o preço normal
   const taxas = d.contaAnterior.taxas.total
   const empresas = ofertas.empresas
-    .map((e) => ({ ...e, conta: energiaNaEmpresa(consumo, e, perfil) + taxas }))
+    .map((e) => ({ ...e, nomeCurto: e.nome.replace(' (fictícia)', ''), conta: energiaNaEmpresa(consumo, e, perfil) + taxas }))
     .sort((a, b) => a.conta - b.conta)
-  const maisBarata = empresas[0]
+  const melhor = empresas[0]
+  const economia = total - melhor.conta
   return (
     <section className="cartao">
       <div className="flex items-start gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ciano/20"><Scale size={26} aria-hidden="true" /></span>
         <div className="flex-1">
           <h2 className="text-lg leading-tight font-extrabold">Dá pra pagar menos?</h2>
-          <p className="text-sm font-semibold text-suave">Se o seu mês de {d.mesAnteriorNome} tivesse sido em outra empresa</p>
+          <p className="text-sm font-semibold text-suave">Com o seu consumo de {d.mesAnteriorNome} ({kwh(consumo)})</p>
         </div>
       </div>
-      <ul className="mt-3 divide-y divide-borda">
-        <li className="flex items-center gap-3 py-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fundo-2"><Icone nome="UtilityPole" size={18} /></span>
-          <span className="flex-1 font-bold">Sua distribuidora (hoje)</span>
-          <b className="tabular-nums">{brl(total)}</b>
-        </li>
-        {empresas.map((e) => {
-          const diferenca = e.conta - total
-          return (
-            <li key={e.id} className="flex items-center gap-3 py-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fundo-2"><Icone nome={e.icone} size={18} /></span>
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block font-bold">{e.nome.replace(' (fictícia)', '')}</span>
-                {e.id === maisBarata.id && diferenca < 0 && <span className="mt-0.5 mr-2 inline-block rounded-full bg-ciano/20 px-2 py-0.5 text-xs font-extrabold">mais barata</span>}
-                {e.nivel !== 'nenhum' && <span className="inline-flex items-center gap-1 text-xs font-semibold text-suave"><Radar size={12} aria-hidden="true" /> exige sensor</span>}
-              </span>
-              <span className="text-right leading-tight">
-                <b className="block tabular-nums">{brl(e.conta)}</b>
-                <span className={`text-xs font-bold ${diferenca < 0 ? 'text-ciano' : 'text-suave'}`}>{diferenca < 0 ? `${brl(-diferenca)} a menos` : `${brl(diferenca)} a mais`}</span>
-              </span>
-              {e.id === contratada
-                ? <span className="w-24 shrink-0 text-center text-xs font-extrabold text-ciano">Contratada</span>
-                : <button onClick={() => aoContratar(e.id)} className="botao min-h-10 w-24 shrink-0 bg-fundo-2 px-2 text-sm text-marca" aria-label={`Contratar ${e.nome}`}>Contratar</button>}
-            </li>
-          )
-        })}
-      </ul>
-      <p className="mt-1 text-xs font-semibold text-suave">Empresas fictícias. Mesmo consumo e mesmas taxas; só muda o preço da energia.</p>
+      <div className="mt-3">
+        <Segmentos rotulo="Quando você mais usa energia" valor={jeito} aoMudar={setJeito} opcoes={[{ id: 'dia', nome: 'Rotina comum' }, { id: 'noite', nome: 'Trabalho de noite' }]} />
+      </div>
+      <p className="mt-3 rounded-2xl bg-ciano/15 p-3 font-semibold">
+        {jeito === 'noite' ? 'Você usa muita energia de madrugada.' : 'Pelo seu relatório, seu gasto se espalha pelo dia.'}{' '}
+        {economia > 0
+          ? <>Por isso, a <b>{melhor.nomeCurto}</b> é a mais vantajosa ({melhor.vantagens[0].toLowerCase()}): <b>{brl(economia)} a menos por mês</b>.</>
+          : <>Nenhuma empresa sairia mais barata que a sua distribuidora.</>}
+      </p>
+      {modo !== 'completo' ? (
+        economia > 0 && (melhor.id === contratada
+          ? <p className="mt-3 text-center font-extrabold text-ciano">Contratada</p>
+          : <button onClick={() => aoContratar(melhor.id)} className="botao mt-3 w-full bg-marca text-sobre-marca">Contratar a {melhor.nomeCurto}</button>)
+      ) : (
+        <ul className="mt-3 divide-y divide-borda">
+          <li className="flex items-center gap-3 py-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fundo-2"><Icone nome="UtilityPole" size={18} /></span>
+            <span className="flex-1 font-bold">Sua distribuidora (hoje)</span>
+            <b className="tabular-nums">{brl(total)}</b>
+          </li>
+          {empresas.map((e) => {
+            const diferenca = e.conta - total
+            return (
+              <li key={e.id} className="py-3">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fundo-2"><Icone nome={e.icone} size={18} /></span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block font-bold">{e.nomeCurto}</span>
+                    {e.nivel !== 'nenhum' && <span className="inline-flex items-center gap-1 text-xs font-semibold text-suave"><Radar size={12} aria-hidden="true" /> exige sensor</span>}
+                  </span>
+                  <span className="text-right leading-tight">
+                    <b className="block tabular-nums">{brl(e.conta)}</b>
+                    <span className={`text-xs font-bold ${diferenca < 0 ? 'text-ciano' : 'text-suave'}`}>{diferenca < 0 ? `${brl(-diferenca)} a menos` : `${brl(diferenca)} a mais`}</span>
+                  </span>
+                  {e.id === contratada
+                    ? <span className="w-24 shrink-0 text-center text-xs font-extrabold text-ciano">Contratada</span>
+                    : <button onClick={() => aoContratar(e.id)} className="botao min-h-10 w-24 shrink-0 bg-fundo-2 px-2 text-sm text-marca" aria-label={`Contratar ${e.nome}`}>Contratar</button>}
+                </div>
+                <ul className="mt-2 ml-12 flex flex-wrap gap-1.5 text-xs font-bold">
+                  {e.vantagens.map((v) => <li key={v} className="rounded-full bg-[#1f8a4c]/20 px-2 py-0.5 text-[#2fbf6b]">+ {v}</li>)}
+                  {e.desvantagens.map((v) => <li key={v} className="rounded-full bg-[#c0392b]/20 px-2 py-0.5 text-[#ff6b5b]">− {v}</li>)}
+                </ul>
+              </li>
+            )
+          })}
+        </ul>
+      )}
       <button onClick={() => ir('empresas')} className="botao mt-3 min-h-11 w-full bg-fundo-2 text-marca">
         Ver o relatório de 3 meses <ChevronRight size={20} aria-hidden="true" />
       </button>

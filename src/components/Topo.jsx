@@ -1,11 +1,11 @@
 import { useRef } from 'react'
-import { Info, Settings } from 'lucide-react'
+import { Info, Power } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Logo from './Logo.jsx'
 
 // Cabeçalho fixo: logo, ajustes e a faixa de dados de demonstração
 export default function Topo() {
-  const { ir, abrirDemo, tela, modoDados, inicioAoVivo } = useApp()
+  const { ir, abrirDemo, tela, modoDados, inicioAoVivo, tema, alternarTema } = useApp()
   const toques = useRef([])
 
   // 1 toque no logo: volta ao início. 3 toques rápidos: abre o modo demonstração (escondido).
@@ -30,8 +30,9 @@ export default function Topo() {
           </span>
         </button>
         <div className="ml-auto flex items-center gap-1.5">
-          <button onClick={() => ir('mais')} aria-label="Perfil e ajustes" title="Perfil e ajustes" className="grid size-12 place-items-center rounded-full hover:bg-fundo-2">
-            <Settings size={27} aria-hidden="true" />
+          {/* "interruptor": apaga a luz (tema escuro) ou acende (claro) */}
+          <button onClick={alternarTema} aria-pressed={tema === 'claro'} aria-label={tema === 'escuro' ? 'Acender a luz (tema claro)' : 'Apagar a luz (tema escuro)'} title="Claro / escuro" className="grid size-12 place-items-center rounded-full hover:bg-fundo-2">
+            <Power size={27} aria-hidden="true" className={tema === 'claro' ? 'text-laranja' : ''} />
           </button>
         </div>
       </div>
