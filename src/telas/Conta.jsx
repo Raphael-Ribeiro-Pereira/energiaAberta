@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, CircleHelp, Clock, MapPinned, Radar, Scale } from 'lucide-react'
+import { ChevronRight, CircleHelp, MapPinned, Radar, Scale } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { destinosDaConta, energiaNaEmpresa, parteNaPonta, perfilDeHorario, simularTarifaBranca, TARIFA_BRANCA } from '../lib/conta'
+import { destinosDaConta, energiaNaEmpresa, parteNaPonta, perfilDeHorario } from '../lib/conta'
+import { ler, salvar } from '../lib/armazenamento'
 import { brl, kwh, pct } from '../lib/formato'
 import fatura from '../data/fatura.json'
 import Tela from '../components/Tela.jsx'
@@ -21,8 +22,9 @@ export default function Conta() {
   const consumo = d.casa ? d.kwhMesAnterior : Math.round(d.kwhMesAnterior)
   const destinos = destinosDaConta(d)
   // sem medição por hora (modo casa) não dá para simular a Tarifa Branca
-  const ponta = d.casa ? 0 : parteNaPonta(d)
-  const branca = simularTarifaBranca(consumo, ponta, d.tarifa)
+  const [empresaId, setEmpresaId] = useState(() => ler('empresa', null))
+  const contratar = (id) => { setEmpresaId(id); salvar('empresa', id) }
+  const empresa = ofertas.empresas.find((e) => e.id === empresaId)
   const vencimento = new Date(d.agora.getFullYear(), d.agora.getMonth(), 15).toLocaleDateString('pt-BR', { day: 'numeric', month: 'numeric' })
   const fatias = [...destinos].sort((a, b) => b.valor - a.valor)
   const [visao, setVisao] = useState('fatias')
@@ -58,30 +60,7 @@ export default function Conta() {
 
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <div className="space-y-4">
-          {/* simulação da taxa do horário de ponta (Tarifa Branca) */}
-          {!d.casa && (
-          <section className="cartao">
-            <div className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amarelo/20">
-                <Clock size={22} aria-hidden="true" />
-              </span>
-              <div className="flex-1">
-                <h2 className="text-lg leading-tight font-black">Taxa do horário de ponta</h2>
-                <p className="text-sm font-semibold text-suave">{pct(ponta)} do seu consumo é entre 18h e 21h</p>
-              </div>
-              <Ajuda id="ponta" aoAjuda={setTermo} />
-            </div>
-            <p className="mt-3 font-semibold">
-              Na sua tarifa atual, o horário não muda o preço. Na <b>Tarifa Branca</b> (ponta {brl(TARIFA_BRANCA.ponta)}/kWh, fora dela {brl(TARIFA_BRANCA.fora)}/kWh, exemplo),
-              esta conta ficaria{' '}
-              <b>
-                {brl(Math.abs(branca.diferenca))} {branca.diferenca > 0 ? 'mais cara' : 'mais barata'}
-              </b>
-              .
-            </p>
-            <p className="mt-2 text-sm font-semibold text-suave">Tirar o banho e a máquina de lavar do horário de ponta é o que mais muda esse valor.</p>
-          </section>
-          )}
+          <SuaEmpresa empresa={empresa} consumo={consumo} aoSair={() => contratar(null)} />
 
           <button onClick={() => ir('caminho')} className="mapa flex w-full items-center gap-3 rounded-3xl p-4 text-left text-white shadow-lg">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--mapa-energia)] text-[#1E2226]">
@@ -95,7 +74,7 @@ export default function Conta() {
           </button>
 
           </div>
-          <OutrasEmpresas consumo={consumo} total={total} />
+          <OutrasEmpresas consumo={consumo} total={total} contratada={empresaId} aoContratar={contratar} />
         </div>
       </div>
       <p className="mt-3 text-sm font-semibold text-suave">{d.casa ? 'Estimativa, não é a fatura oficial.' : 'Conta fictícia: a divisão do dinheiro e os preços são exemplos, não tarifas reais.'}</p>
@@ -242,7 +221,7 @@ function Lista({ fatias, total, aoAjuda }) {
 }
 
 // "Dá pra pagar menos?": o mesmo mês (mesmo consumo e mesmas taxas) em cada empresa fictícia
-function OutrasEmpresas({ consumo, total }) {
+function OutrasEmpresas({ consumo, total, contratada, aoContratar }) {
   const { dados: d, ir } = useApp()
   const perfil = d.casa ? undefined : perfilDeHorario(d) // sem medição por hora, a cobrança por horário usa só o preço normal
   const taxas = d.contaAnterior.taxas.total
@@ -279,6 +258,9 @@ function OutrasEmpresas({ consumo, total }) {
                 <b className="block tabular-nums">{brl(e.conta)}</b>
                 <span className={`text-xs font-bold ${diferenca < 0 ? 'text-ciano' : 'text-suave'}`}>{diferenca < 0 ? `${brl(-diferenca)} a menos` : `${brl(diferenca)} a mais`}</span>
               </span>
+              {e.id === contratada
+                ? <span className="w-24 shrink-0 text-center text-xs font-extrabold text-ciano">Contratada</span>
+                : <button onClick={() => aoContratar(e.id)} className="botao min-h-10 w-24 shrink-0 bg-fundo-2 px-2 text-sm text-marca" aria-label={`Contratar ${e.nome}`}>Contratar</button>}
             </li>
           )
         })}
@@ -287,6 +269,46 @@ function OutrasEmpresas({ consumo, total }) {
       <button onClick={() => ir('empresas')} className="botao mt-3 min-h-11 w-full bg-fundo-2 text-marca">
         Ver o relatório de 3 meses <ChevronRight size={20} aria-hidden="true" />
       </button>
+    </section>
+  )
+}
+
+// No lugar da Tarifa Branca: como cobra a empresa que a pessoa contratou na lista
+function SuaEmpresa({ empresa, consumo, aoSair }) {
+  const { dados: d } = useApp()
+  if (!empresa) return (
+    <section className="cartao">
+      <h2 className="text-lg leading-tight font-black">Sua empresa de energia</h2>
+      <p className="mt-2 font-semibold text-suave">Você está na distribuidora. Toque em <b className="text-texto">Contratar</b> numa empresa da lista para ver como ela cobra.</p>
+    </section>
+  )
+  const c = empresa.cobranca
+  const ponta = d.casa ? 0 : parteNaPonta(d)
+  const regras = c.tipo === 'horario'
+    ? [['Das 18h às 21h', `${brl(c.ponta)}/kWh`], ['Madrugada (0h às 6h)', `${brl(c.madrugada)}/kWh`], ['Resto do dia', `${brl(c.normal)}/kWh`]]
+    : c.tipo === 'pacote'
+      ? [['Pacote do mês', brl(c.valor)], ['Inclui', kwh(c.franquiaKwh)], ['Cada kWh a mais', brl(c.excedente)]]
+      : [['Preço do kWh', brl(empresa.precoKwh)], ...(c.desconto ? [['Desconto', pct(c.desconto)]] : [])]
+  if (empresa.taxaFixa) regras.push(['Taxa fixa por mês', brl(empresa.taxaFixa)])
+  regras.push(['Fidelidade', empresa.fidelidadeMeses ? `${empresa.fidelidadeMeses} meses${empresa.multaSaida ? ', com multa' : ''}` : 'Nenhuma'], ['Origem', empresa.origem])
+  return (
+    <section className="cartao">
+      <div className="flex items-start gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ciano/20"><Icone nome={empresa.icone} size={22} /></span>
+        <div className="flex-1">
+          <p className="text-sm font-bold text-suave">Sua empresa de energia</p>
+          <h2 className="text-lg leading-tight font-black">{empresa.nome.replace(' (fictícia)', '')}</h2>
+        </div>
+      </div>
+      <p className="mt-3 font-semibold">{empresa.resumo}</p>
+      <dl className="mt-2 divide-y divide-borda text-sm">
+        {regras.map(([nome, valor]) => (
+          <div key={nome} className="flex justify-between gap-3 py-1.5"><dt className="text-suave">{nome}</dt><dd className="font-bold">{valor}</dd></div>
+        ))}
+      </dl>
+      {c.tipo === 'horario' && !d.casa && <p className="mt-2 text-sm font-semibold text-suave">{pct(ponta)} do seu consumo cai das 18h às 21h, o horário mais caro dela.</p>}
+      <p className="mt-2 font-semibold">Seu último mês nela: <b>{brl(energiaNaEmpresa(consumo, empresa, d.casa ? undefined : perfilDeHorario(d)) + d.contaAnterior.taxas.total)}</b></p>
+      <button onClick={aoSair} className="mt-2 text-sm font-bold text-marca underline">Voltar para a distribuidora</button>
     </section>
   )
 }

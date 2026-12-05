@@ -7,7 +7,7 @@ import Faisca from '../components/Faisca.jsx'
 // Cada passo leva a pessoa para a tela que está sendo explicada (o tutorial fica por cima).
 const PASSOS = [
   { tela: 'inicio', Icone: House, titulo: 'Seu painel de energia', texto: 'No Início você vê quanto a conta do mês deve dar, o que está ligado e a dica da semana.' },
-  { tela: 'relatorio', Icone: LayoutGrid, titulo: 'Relatório do mês', texto: 'Quem mais pesou, cada cômodo, a comparação com o mês anterior e dicas para economizar.' },
+  { tela: 'relatorio', Icone: LayoutGrid, titulo: 'Seu consumo', texto: 'Gráficos de como a casa gasta e, lá dentro, o relatório do mês fechado.' },
   { tela: 'conta', Icone: ReceiptText, titulo: 'Para onde vai o seu dinheiro', texto: 'A conta dividida em fatias e, no mapa, o caminho da energia até a sua casa.' },
   { tela: 'casa-demo', Icone: Smartphone, titulo: 'Controle a casa de demonstração', texto: 'Conecte um celular pelo QR, ligue os aparelhos e feche o mês para ver o relatório.' },
 ]

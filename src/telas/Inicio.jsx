@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CalendarDays, ChartColumn, ChevronRight, Clock, Flag, House, Lightbulb, Moon, Plug, Radar, Scale, Sun, Zap } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { COR_OUTROS, MEDIA_CASAS_PARECIDAS } from '../lib/simulador'
+import { COR_OUTROS } from '../lib/simulador'
 import { brl, brl0, DIAS_SEMANA, kwh, num, pct } from '../lib/formato'
 import { dicaGrafico, eixo } from '../lib/graficos'
 import { usePainelRemoto } from '../lib/usePainelRemoto'
@@ -32,7 +32,7 @@ export default function Inicio() {
   const numeroFechamento = estado ? (estado.fechamento?.numero ?? 0) : null
   useEffect(() => {
     if (numeroFechamento === null) return
-    if (fechamentoVisto.current !== null && numeroFechamento > fechamentoVisto.current) ir('relatorio')
+    if (fechamentoVisto.current !== null && numeroFechamento > fechamentoVisto.current) ir('relatorio-mes')
     fechamentoVisto.current = numeroFechamento
   }, [numeroFechamento, ir])
   const aberto = d.porAparelho.find((a) => a.id === abertoId)
@@ -175,7 +175,7 @@ function statusDoControle(estado, consumo) {
 // Atalho para o relatório do mês (no lugar das listas que antes ficavam no Início)
 function CartaoRelatorio({ aoVivo }) {
   const { ir } = useApp()
-  return <Atalho Desenho={ChartColumn} titulo="Relatório do mês" texto={aoVivo ? 'Feche o mês no celular e ele abre aqui' : 'Quem mais pesou, comparação e dicas'} aoTocar={() => ir('relatorio')} />
+  return <Atalho Desenho={ChartColumn} titulo="Relatório do mês" texto={aoVivo ? 'Feche o mês no celular e ele abre aqui' : 'Quem mais pesou, comparação e dicas'} aoTocar={() => ir('relatorio-mes')} />
 }
 
 function Atalho({ Desenho, titulo, texto, aoTocar }) {
@@ -259,7 +259,7 @@ function QuemMaisPesa({ abrir }) {
 function VerComodos() {
   const { ir } = useApp()
   return (
-    <button onClick={() => ir('relatorio')} className="botao mt-3 w-full bg-fundo-2 text-marca">
+    <button onClick={() => ir('relatorio-mes')} className="botao mt-3 w-full bg-fundo-2 text-marca">
       Ver o relatório do mês <ChevronRight size={20} aria-hidden="true" />
     </button>
   )
@@ -513,37 +513,6 @@ export function Participacao() {
   )
 }
 
-export function CasasParecidas() {
-  const { dados: d } = useApp()
-  const maior = Math.max(d.kwhPrevisto, MEDIA_CASAS_PARECIDAS)
-  const diferenca = d.kwhPrevisto / MEDIA_CASAS_PARECIDAS - 1
-  const barras = [
-    { nome: 'Sua casa', valor: d.kwhPrevisto, cor: 'var(--marca)' },
-    { nome: 'Casas parecidas', valor: MEDIA_CASAS_PARECIDAS, cor: 'var(--suave)' },
-  ]
-  return (
-    <section className="cartao">
-      <h2 className="text-xl font-black">Você × casas parecidas</h2>
-      <p className="font-semibold text-suave">Famílias de 4 pessoas com ar-condicionado (média de exemplo)</p>
-      <div className="mt-3 space-y-3">
-        {barras.map((b) => (
-          <div key={b.nome}>
-            <div className="flex justify-between font-bold">
-              <span>{b.nome}</span>
-              <span className="tabular-nums">{kwh(b.valor)}</span>
-            </div>
-            <div className="mt-1 h-4 overflow-hidden rounded-full bg-fundo-2">
-              <div className="h-full rounded-full transition-[width] duration-700" style={{ width: pct(b.valor / maior), background: b.cor }} />
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 font-semibold">
-        Sua casa gasta <b>{pct(Math.abs(diferenca))} {diferenca > 0 ? 'a mais' : 'a menos'}</b> que casas parecidas.
-      </p>
-    </section>
-  )
-}
 
 export function Tabela({ abrir }) {
   const { dados: d } = useApp()

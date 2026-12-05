@@ -36,7 +36,7 @@ export default function Topo() {
         </div>
       </div>
       <p className="flex items-center justify-center gap-1.5 border-y border-borda bg-amarelo/15 py-1 text-sm font-bold">
-        <Info size={15} aria-hidden="true" /> {tela === 'casa-demo' || (['inicio', 'relatorio'].includes(tela) && inicioAoVivo) ? 'Homologação · conta dos aparelhos controlados' : tela === 'caminho' ? 'Rota e fatura didáticas' : modoDados === 'casa' ? 'Seus dados · estimativa, não é a fatura oficial' : 'Dados de demonstração · valores fictícios'}
+        <Info size={15} aria-hidden="true" /> {tela === 'casa-demo' || (['inicio', 'relatorio-mes'].includes(tela) && inicioAoVivo) ? 'Homologação · conta dos aparelhos controlados' : tela === 'caminho' ? 'Rota e fatura didáticas' : modoDados === 'casa' ? 'Seus dados · estimativa, não é a fatura oficial' : 'Dados de demonstração · valores fictícios'}
       </p>
     </header>
   )

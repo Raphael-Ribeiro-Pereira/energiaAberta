@@ -12,7 +12,7 @@ const abas = [
 
 export default function Navegacao() {
   const { tela, ir } = useApp()
-  const atual = ['empresas', 'caminho'].includes(tela) ? 'conta' : tela // o mapa e as empresas saem da Conta
+  const atual = ['empresas', 'caminho'].includes(tela) ? 'conta' : tela === 'relatorio-mes' ? 'relatorio' : tela // o mapa e as empresas saem da Conta
   const ativa = abas.some((a) => a.id === atual) ? atual : 'mais' // telas extras acendem a aba "Mais"
   return (
     <nav

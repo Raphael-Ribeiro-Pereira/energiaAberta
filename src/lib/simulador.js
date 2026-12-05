@@ -9,7 +9,6 @@ import { calcularConta } from './conta.js'
 const TARIFA = casa.tarifaExemplo // R$ por kWh. EXEMPLO, não é tarifa real.
 export const aparelhos = casa.aparelhos
 export const comodos = casa.comodos
-export const MEDIA_CASAS_PARECIDAS = casa.mediaCasasParecidasKwh
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 export const nomeMes = (data) => MESES[data.getMonth()]

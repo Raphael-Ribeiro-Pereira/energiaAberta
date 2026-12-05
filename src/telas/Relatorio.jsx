@@ -1,4 +1,4 @@
-import { Lightbulb, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, Lightbulb, ReceiptText, TrendingDown, TrendingUp } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { usePainelRemoto } from '../lib/usePainelRemoto'
 import { dicaDoAparelho, relatorioDemo } from '../lib/relatorio'
@@ -6,22 +6,44 @@ import { brl, kwh, pct } from '../lib/formato'
 import Tela from '../components/Tela.jsx'
 import Icone from '../components/Icone.jsx'
 import { iconeDoAparelho } from '../components/IconeAparelho.jsx'
-import { CasasParecidas, Comparativo, DicaDaSemana, MapaCalor } from './Inicio.jsx'
+import { Comparativo, DicaDaSemana, MapaCalor } from './Inicio.jsx'
 
-// Relatório do mês: tudo o que aconteceu, quem mais pesou, comparação e dicas.
-// Com o controle remoto ligado, mostra o mês que o celular fechou; sem ele, a casa de exemplo.
+// Aba Relatório: como a casa gasta (gráficos) e a entrada para o relatório do mês fechado
 export default function Relatorio() {
+  const { ir } = useApp()
+  return (
+    <Tela ampla titulo="Seu consumo" subtitulo="Casa de exemplo · valores fictícios">
+      <button onClick={() => ir('relatorio-mes')} className="cartao mb-4 flex w-full items-center gap-3 text-left">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ciano/20"><ReceiptText size={26} aria-hidden="true" /></span>
+        <span className="flex-1">
+          <span className="block text-lg leading-tight font-extrabold">Relatório do mês</span>
+          <span className="font-semibold text-suave">Total, quem mais pesou e como economizar</span>
+        </span>
+        <ChevronRight className="text-suave" aria-hidden="true" />
+      </button>
+      <div className="grid gap-4 lg:grid-cols-2 [&>*]:h-full">
+        <Comparativo />
+        <MapaCalor />
+        <DicaDaSemana />
+      </div>
+    </Tela>
+  )
+}
+
+// Relatório do mês: total, quem mais pesou, cômodos e dicas.
+// Com o controle remoto ligado, mostra o mês que o celular fechou; sem ele, a casa de exemplo.
+export function RelatorioMes() {
   const { dados: d, chavePainel } = useApp()
   const { estado } = usePainelRemoto(chavePainel)
 
   let r, titulo, aoVivo = Boolean(chavePainel)
   if (aoVivo) {
-    if (!estado) return <Tela ampla titulo="Relatório do mês"><p role="status">Buscando os dados da casa…</p></Tela>
+    if (!estado) return <Tela ampla voltar="relatorio" titulo="Relatório do mês"><p role="status">Buscando os dados da casa…</p></Tela>
     const f = estado.fechamento
     r = f ? relatorioDemo(f.aparelhos, f.anterior) : relatorioDemo(estado.aparelhos)
     r.ranking = r.ranking.map((a) => ({ ...a, Desenho: iconeDoAparelho(a.nome), dica: dicaDoAparelho(a.nome) }))
     titulo = f ? `Mês ${f.numero} fechado` : 'Mês em andamento'
-    if (!r.kwh) return <Tela ampla titulo={titulo}><p className="cartao">Ligue aparelhos no celular e avance o tempo para ver o relatório.</p></Tela>
+    if (!r.kwh) return <Tela ampla voltar="relatorio" titulo={titulo}><p className="cartao">Ligue aparelhos no celular e avance o tempo para ver o relatório.</p></Tela>
   } else {
     r = {
       kwh: d.kwhPrevisto,
@@ -40,7 +62,7 @@ export default function Relatorio() {
   const maiorComodo = r.porComodo[0]?.custo || 1
 
   return (
-    <Tela ampla titulo={titulo} subtitulo={aoVivo ? 'Casa de demonstração · conta dos aparelhos controlados pelo celular' : 'Casa de exemplo · valores fictícios'}>
+    <Tela ampla voltar="relatorio" titulo={titulo} subtitulo={aoVivo ? 'Casa de demonstração · conta dos aparelhos controlados pelo celular' : 'Casa de exemplo · valores fictícios'}>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <section className="rounded-3xl p-5 text-white shadow-xl" style={{ background: 'linear-gradient(140deg, var(--heroi-1), var(--heroi-2))' }}>
@@ -108,15 +130,6 @@ export default function Relatorio() {
         </div>
       </div>
 
-      {/* gráficos detalhados da casa de exemplo */}
-      {!aoVivo && (
-        <div className="mt-4 grid gap-4 lg:grid-cols-2 [&>*]:h-full">
-          <Comparativo />
-          <MapaCalor />
-          <CasasParecidas />
-          <DicaDaSemana />
-        </div>
-      )}
     </Tela>
   )
 }

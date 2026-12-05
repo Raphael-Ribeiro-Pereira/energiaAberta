@@ -1,4 +1,4 @@
-import { ChartColumn, GraduationCap, House, LogOut, Moon, Radar, Scale, Sparkles, Sun, Users } from 'lucide-react'
+import { ChartColumn, GraduationCap, House, LogOut, Radar, Scale, Sparkles, Users } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Tela from '../components/Tela.jsx'
 import Segmentos from '../components/Segmentos.jsx'
@@ -6,9 +6,9 @@ import Chave from '../components/Chave.jsx'
 import Logo from '../components/Logo.jsx'
 import { fundoDaCor, iconeDaCor } from '../components/LinhaAparelho.jsx'
 
-// Menu "Mais": atalhos para as outras telas + ajustes (modo, tema, texto maior)
+// Menu "Mais": atalhos para as outras telas + ajustes (modo, texto maior)
 export default function Mais() {
-  const { ir, modo, setModo, tema, setTema, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
+  const { ir, modo, setModo, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
   const atalhos = [
     { id: 'casa-demo', nome: 'Controle remoto da casa', texto: 'Conecte o celular e ligue os aparelhos', Icone: House, cor: 'var(--ciano)' },
     { id: 'casa', nome: 'Minha casa', texto: 'Simule com os seus dados', Icone: House, cor: 'var(--laranja)' },
@@ -57,19 +57,6 @@ export default function Mais() {
             opcoes={[
               { id: 'simples', nome: 'Simples', Icone: Sparkles },
               { id: 'completo', nome: 'Completo', Icone: ChartColumn },
-            ]}
-          />
-        </div>
-        <div>
-          <p className="mb-2 font-extrabold">Tema</p>
-          <Segmentos
-            cheio
-            rotulo="Tema"
-            valor={tema}
-            aoMudar={setTema}
-            opcoes={[
-              { id: 'claro', nome: 'Claro', Icone: Sun },
-              { id: 'escuro', nome: 'Escuro', Icone: Moon },
             ]}
           />
         </div>

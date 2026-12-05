@@ -18,7 +18,6 @@ function lerCasaAplicada() {
   const antiga = ler('modoDados', 'demo') === 'casa' ? ler('casa', null) : null
   return conferirCasa(ler('casaAplicada', antiga))
 }
-const temaDoSistema = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
 
 export function Provedor({ children }) {
   const [chavePainel, atualizarChavePainel] = useState(() => ler('painel-remoto', chaveSessao('ea:inicio-ao-vivo') === 'sim' ? chaveSessao('ea:casa-demo') : ''))
@@ -36,7 +35,7 @@ export function Provedor({ children }) {
     return () => window.removeEventListener('storage', sincronizar)
   }, [])
   const [endereco, setEndereco] = useState(lerEndereco)
-  const [tema, setTema] = useState(() => ler('tema', temaDoSistema()))
+  const tema = 'escuro' // modo escuro permanente
   const [modo, setModo] = useState(() => ler('modo', null)) // null = ainda não escolheu (mostra as boas-vindas)
   const [textoGrande, setTextoGrande] = useState(() => ler('textoGrande', false))
   const [sensor, setSensor] = useState(() => ler('sensor', false))
@@ -79,7 +78,6 @@ export function Provedor({ children }) {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', tema === 'escuro')
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema === 'escuro' ? '#0E1113' : '#01617B')
-    salvar('tema', tema)
   }, [tema])
   useEffect(() => {
     document.documentElement.classList.toggle('texto-grande', textoGrande)
@@ -137,7 +135,6 @@ export function Provedor({ children }) {
     limparTudo()
     setUsuario(null)
     setTutorial(false)
-    setTema(temaDoSistema())
     setModo(null)
     setTextoGrande(false)
     setSensor(false)
@@ -156,7 +153,6 @@ export function Provedor({ children }) {
     sub: endereco.sub,
     ir,
     tema,
-    setTema,
     modo,
     setModo,
     usuario,
