@@ -42,7 +42,7 @@ export function memoria() {
 // Recebe o pedido já lido ({ acao, ... }) e devolve { status, corpo }
 export async function tratar(pedido, banco, agora = Date.now()) {
   const erro = (status, texto) => ({ status, corpo: { erro: texto } })
-  const { acao, chave, codigo, celular, id, ligar, horas } = pedido ?? {}
+  const { acao, chave, codigo, celular, id, ligar, horas, modo } = pedido ?? {}
   const salvar = casa => banco.gravar('casa:' + casa.chave, casa, VIDA_CASA)
 
   if (acao === 'criar') {
@@ -58,13 +58,16 @@ export async function tratar(pedido, banco, agora = Date.now()) {
   if (!casa || (!anfitriao && casa.convite?.codigo !== codigo) || (!anfitriao && casa.convite.fim <= agora))
     return erro(410, anfitriao || !codigo ? 'Casa indisponível. Abra uma nova demonstração.' : 'Este QR expirou. Gere um novo no computador.')
 
-  let contato = casa.convite ? await banco.ler('contato:' + casa.convite.codigo) : null
+  let contato = null
+  if (anfitriao && casa.convite) contato = await banco.ler('contato:' + casa.convite.codigo)
   if (!anfitriao) {
     if (typeof celular !== 'string' || !/^[a-f0-9]{48}$/.test(celular)) return erro(403, 'Celular inválido.')
-    if (acao === 'entrar' && !casa.convite.celular) { casa.convite.celular = celular; await salvar(casa) }
+    const entrouAgora = acao === 'entrar' && !casa.convite.celular
+    if (entrouAgora) casa.convite.celular = celular
     if (casa.convite.celular !== celular) return erro(403, 'Este QR já está em uso em outro celular. Gere um novo no computador.')
     contato = agora
-    await banco.gravar('contato:' + codigo, agora, 60) // separado da casa: o "estou aqui" do celular não sobrescreve comandos
+    // separado da casa: o "estou aqui" do celular não sobrescreve comandos
+    await Promise.all([banco.gravar('contato:' + codigo, agora, 60), entrouAgora && salvar(casa)])
   }
 
   const minuto = (agora - casa.inicio) / 1000
@@ -84,6 +87,12 @@ export async function tratar(pedido, banco, agora = Date.now()) {
     for (const item of ativos) item.minutos += horas * 60
     casa.avanco = (casa.avanco ?? 0) + horas * 60
     casa.ultimaAcao = { tipo: 'avanco', horas, origem }
+  } else if (acao === 'simular') {
+    // Um mês de uso normal de 3 pessoas (minutos por dia de cada aparelho × 30). "falha": geladeira com defeito gasta o triplo
+    if (!['normal', 'falha'].includes(modo)) return erro(400, 'Simulação inválida.')
+    for (const a of aparelhos) casa.controles[a.id].minutos += a.minutosDia * 30 * (modo === 'falha' && a.nome === 'Geladeira' ? 3 : 1)
+    casa.avanco = (casa.avanco ?? 0) + 30 * 1440
+    casa.ultimaAcao = { tipo: 'simular', modo, origem }
   } else if (acao === 'finalizar') {
     // Fecha o mês: guarda o consumo de cada aparelho para o relatório e zera a conta do mês seguinte
     const atual = estado(casa, agora)

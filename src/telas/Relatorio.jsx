@@ -1,7 +1,7 @@
 import { ChevronRight, Lightbulb, ReceiptText, TrendingDown, TrendingUp } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import { usePainelRemoto } from '../lib/usePainelRemoto'
-import { dicaDoAparelho, relatorioDemo } from '../lib/relatorio'
+import { dicaDoAparelho, dicasDoMes, relatorioDemo } from '../lib/relatorio'
 import { brl, kwh, pct } from '../lib/formato'
 import Tela from '../components/Tela.jsx'
 import Icone from '../components/Icone.jsx'
@@ -57,7 +57,8 @@ export function RelatorioMes() {
   }
 
   const subiu = r.variacao > 0
-  const top = r.ranking.slice(0, 3)
+  // casa ao vivo: dicas do mês (com alerta de geladeira e dica extra); exemplo: as 3 que mais pesaram
+  const dicas = aoVivo ? dicasDoMes(r) : r.ranking.slice(0, 3).map((a) => ({ titulo: `${a.nome}: usar 20% menos economiza ${brl(a.custo * 0.2)} por mês`, texto: a.dica }))
   const maior = r.ranking[0]?.custo || 1
   const maiorComodo = r.porComodo[0]?.custo || 1
 
@@ -118,10 +119,10 @@ export function RelatorioMes() {
           <section className="cartao flex-1">
             <h2 className="flex items-center gap-2 text-xl font-black"><Lightbulb size={22} aria-hidden="true" className="text-amarelo" /> Como economizar no próximo mês</h2>
             <ul className="mt-3 space-y-3">
-              {top.map((a) => (
-                <li key={a.id} className="rounded-2xl bg-fundo-2 p-3">
-                  <p className="font-bold">{a.nome}: usar 20% menos economiza {brl(a.custo * 0.2)} por mês</p>
-                  <p className="mt-1 text-sm text-suave">{a.dica}</p>
+              {dicas.map((x) => (
+                <li key={x.titulo} className={`rounded-2xl p-3 ${x.alerta ? 'border-2 border-laranja bg-laranja/10' : x.extra ? 'border border-dashed border-amarelo bg-amarelo/10' : 'bg-fundo-2'}`}>
+                  <p className="font-bold">{x.titulo}</p>
+                  {x.texto && <p className="mt-1 text-sm text-suave">{x.texto}</p>}
                 </li>
               ))}
             </ul>

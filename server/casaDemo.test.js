@@ -68,6 +68,16 @@ test('celular fecha o mês: o computador recebe o consumo e a conta seguinte com
   expect(painel.aparelhos.find(a => a.id === tv).ativo).toBe(true)
 })
 
+test('simular um mês normal e com a geladeira com defeito', async () => {
+  const controle = { codigo, celular }
+  const normal = await pedir('simular', controle, { modo: 'normal' })
+  const gel = kwh(normal, id('Geladeira'))
+  expect(gel).toBeCloseTo(0.05 * 24 * 30)
+  const falha = await pedir('simular', controle, { modo: 'falha' })
+  expect(kwh(falha, id('Geladeira')) - gel).toBeCloseTo(3 * 0.05 * 24 * 30)
+  expect((await pedir('simular', controle, { modo: 'x' })).status).toBe(400)
+})
+
 test('pedido sem chave nem QR válido é recusado', async () => {
   expect((await pedir('estado', {})).status).toBe(400)
   expect((await pedir('estado', { chave: 'f'.repeat(48) })).status).toBe(410)

@@ -4,7 +4,6 @@ import { aparelhos, comodos, mesSimulado, tarifa } from './casaDemo.js'
 const DICAS = [
   ['Chuveiro', 'Banho de 8 minutos e a chave no "verão" nos dias quentes. É o que mais pesa na conta.'],
   ['Geladeira', 'Não deixe a porta aberta e confira a borracha: uma folha de papel presa na porta não pode escorregar.'],
-  ['Freezer', 'Mantenha cheio e descongele quando o gelo passar de meio dedo: gelo grosso faz o motor trabalhar mais.'],
   ['Forno', 'Para pouca comida, o micro-ondas gasta bem menos que o forno.'],
   ['Cooktop', 'Tampe a panela: a água ferve mais rápido e a boca fica menos tempo ligada.'],
   ['Micro-ondas', 'Use para esquentar porções pequenas no lugar do forno.'],
@@ -37,3 +36,27 @@ export function relatorioDemo(kwhDoMes, kwhAnterior = null) {
     variacao: kwh / kwhReferencia - 1,
   }
 }
+
+// Dicas do mês fechado: o que mais pesou (sem os que ficam sempre ligados), alerta de geladeira
+// com defeito e uma dica extra mostrando o ganho que a casa já tem com as lâmpadas LED.
+export function dicasDoMes(r) {
+  // aparelhos iguais em cômodos diferentes (os dois chuveiros) viram uma dica só
+  const porNome = new Map()
+  for (const a of r.ranking.filter((a) => !a.automatico)) porNome.set(a.nome, { nome: a.nome, custo: (porNome.get(a.nome)?.custo ?? 0) + a.custo })
+  const dicas = [...porNome.values()].sort((x, y) => y.custo - x.custo).slice(0, 3).map((a) => ({
+    titulo: `${a.nome}: usar 20% menos economiza ${dinheiro(a.custo * 0.2)} por mês`, texto: dicaDoAparelho(a.nome),
+  }))
+  // geladeira e freezer ficam ligados o mesmo tempo: se a geladeira gasta muito mais que o freezer, algo está errado
+  const geladeira = r.ranking.find((a) => a.nome === 'Geladeira')
+  const freezer = r.ranking.find((a) => a.nome === 'Freezer')
+  if (geladeira && freezer && geladeira.kwh > 2 * freezer.kwh) {
+    const normal = freezer.kwh * (50 / 45)
+    dicas.unshift({ alerta: true, titulo: `Sua geladeira gastou ${dinheiro((geladeira.kwh - normal) * tarifa)} a mais que o normal`,
+      texto: 'Pode ser borracha da porta gasta, gelo acumulado ou defeito no motor. Uma visita técnica costuma sair mais barata que esse rombo todo mês.' })
+  }
+  const luz = r.ranking.filter((a) => a.nome === 'Luz LED').reduce((s, a) => s + a.kwh, 0)
+  if (luz > 0) dicas.push({ extra: true, titulo: `Dica extra: suas luzes LED economizaram ${dinheiro(luz * (60 / 9 - 1) * tarifa)}`,
+    texto: 'Com lâmpadas comuns (60 W) no lugar das LED (9 W), a mesma luz teria custado esse valor a mais neste mês.' })
+  return dicas
+}
+const dinheiro = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

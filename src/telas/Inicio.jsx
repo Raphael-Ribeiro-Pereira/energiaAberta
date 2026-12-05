@@ -83,10 +83,10 @@ export default function Inicio() {
 function Ligados({ itens }) {
   const sempre = itens.filter((a) => a.automatico)
   const agora = itens.filter((a) => !a.automatico)
-  const Icone = ({ a, fraco }) => {
+  const icone = (a, fraco) => {
     const Desenho = iconeDoAparelho(a.nome)
     return (
-      <li title={`${a.nome} · ${comodosRemotos[a.comodo].nome} · ${num(a.watts)} W`} className="animate-entrar">
+      <li key={a.id} title={`${a.nome} · ${comodosRemotos[a.comodo].nome} · ${num(a.watts)} W`} className="animate-entrar">
         <span className={`grid size-11 place-items-center rounded-2xl ${fraco ? 'bg-white/10 text-white/60' : 'bg-amarelo text-[#1E2226]'}`}>
           <Desenho size={22} aria-hidden="true" />
         </span>
@@ -98,12 +98,12 @@ function Ligados({ itens }) {
     <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-3">
       <div className="min-w-0 flex-1">
         <p className="mb-1.5 text-sm font-bold text-white/85">{agora.length ? `Ligados agora · ${agora.length}` : 'Nada ligado agora'}</p>
-        <ul className="flex flex-wrap gap-2">{agora.map((a) => <Icone key={a.id} a={a} />)}</ul>
+        <ul className="flex flex-wrap gap-2">{agora.map((a) => icone(a))}</ul>
       </div>
       {sempre.length > 0 && (
         <div className="shrink-0 border-l border-white/20 pl-4">
           <p className="mb-1.5 text-sm font-bold text-white/60">Sempre ligados</p>
-          <ul className="flex gap-2">{sempre.map((a) => <Icone key={a.id} a={a} fraco />)}</ul>
+          <ul className="flex gap-2">{sempre.map((a) => icone(a, true))}</ul>
         </div>
       )}
     </div>
