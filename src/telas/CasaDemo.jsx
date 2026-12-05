@@ -1,15 +1,14 @@
 import { chaveSessao } from '../lib/armazenamento'
 import { useEffect, useRef, useState } from 'react'
 import { chamar } from '../lib/apiCasaDemo.js'
-import { FileText, Play } from 'lucide-react'
+import { FileText, Lock } from 'lucide-react'
 import { iconeDoAparelho } from '../components/IconeAparelho.jsx'
 import Tela from '../components/Tela.jsx'
 import { comodos, consumoDaSessao } from '../lib/casaDemo.js'
 
 const numero = (n, casas = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
 const dinheiro = n => 'R$ ' + numero(n)
-const botao = 'botao min-h-11 border border-borda bg-fundo-2 px-4'
-const avancos = [[1, '1 hora'], [24, '1 dia'], [720, '30 dias']]
+const avancos = [[1, '+1 hora'], [168, '+1 semana'], [720, '+1 mês']]
 function idCelular(convite) {
   const nome = 'ea:controle:' + convite
   let id = chaveSessao(nome)
@@ -26,7 +25,6 @@ export default function CasaDemo({ convite }) {
   const [estado, setEstado] = useState(null)
   const [erro, setErro] = useState('')
   const [pendente, setPendente] = useState(false)
-  const [comodo, setComodo] = useState(null)
   const [aviso, setAviso] = useState('')
   useEffect(() => {
     let ativo = true
@@ -75,7 +73,7 @@ export default function CasaDemo({ convite }) {
       const resultado = await chamar({ acao, codigo: convite, celular: celular.current, ...dados })
       setEstado(atual => !atual || resultado.agora >= atual.agora ? resultado : atual)
       setErro('')
-      if (acao === 'avancar') setAviso('Consumo adicionado à conta da sessão.')
+      if (acao === 'avancar') setAviso(`Pronto: ${avancos.find(([h]) => h === dados.horas)[1].slice(1)} de uso foi para a conta.`)
       if (acao === 'finalizar') setAviso('Mês fechado. O relatório abriu no computador e a conta deste mês começou do zero.')
     } catch (e) {
       setAviso(e.name === 'TimeoutError' || e instanceof TypeError ? 'Confira o último comando confirmado ao reconectar antes de repetir.' : '')
@@ -88,47 +86,55 @@ export default function CasaDemo({ convite }) {
 
   const consumo = estado && consumoDaSessao(estado)
   const { kwh, watts, custo } = consumo ?? {}
-  const relogio = Math.floor(estado?.minuto ?? 0)
   const quantidade = consumo?.ligados.length ?? 0
-  const acao = estado?.ultimaAcao
-  const visiveis = consumo?.itens.filter(a => comodo === null || (comodo === 'ligados' ? a.ativo : a.comodo === comodo))
 
   return (
-    <Tela titulo="Minha casa" subtitulo="Controle remoto · homologação" ampla>
+    <Tela titulo="Controle da casa" subtitulo="Ligue e desligue os aparelhos. A conta aparece no computador." ampla>
       {erro && <p role="alert" className="cartao mb-3">{erro}</p>}
       {!estado && !erro && <p role="status">Conectando à casa…</p>}
       {estado && <>
-        <header className="cartao mb-4">
-          <h2 className="font-black">Avançar o tempo</h2>
-          <p className="mb-2 text-sm text-suave">{quantidade} ligados · {numero(watts, 0)} W. Cada avanço mantém esses aparelhos na potência indicada.</p>
-          <div className="grid grid-cols-3 gap-2">{avancos.map(([horas, texto], i) =>
-            <button key={horas} className="botao min-h-12 flex-col gap-1 bg-marca px-1 text-sobre-marca disabled:opacity-50" disabled={!quantidade || pendente || Boolean(erro)} onClick={() => comando('avancar',{horas})}>
-              <span aria-hidden="true" className="flex -space-x-1">{Array.from({length: i+1}, (_, j) => <Play key={j} size={13} fill="currentColor"/>)}</span>{texto}
-            </button>)}</div>
-          <p className="mt-2 text-sm font-bold">Conta da sessão · {dinheiro(custo)}</p>
-          <button className="botao mt-3 min-h-12 w-full border-2 border-marca text-marca" disabled={!kwh || pendente || Boolean(erro)} onClick={() => comando('finalizar')}>
-            <FileText size={20} aria-hidden="true" /> Finalizar mês e ver o relatório
-          </button>
-          {acao?.tipo === 'avanco' && <p className="text-sm text-suave">Último avanço confirmado · {acao.horas} h</p>}
+        {/* resumo fixo no topo: o que está ligado agora e quanto já deu a conta */}
+        <header className="cartao sticky top-24 z-10 mb-4 flex items-center justify-between gap-3">
+          <span className="leading-tight"><span className="block text-sm font-bold text-suave">Ligados agora</span><b className="text-lg">{quantidade} · {numero(watts, 0)} W</b></span>
+          <span className="text-right leading-tight"><span className="block text-sm font-bold text-suave">Conta até agora</span><b className="text-2xl tabular-nums">{dinheiro(custo)}</b></span>
         </header>
-        {aviso && <p role="status" className="mb-2 text-sm">{aviso}</p>}
-        <section className="min-w-0">
-            <nav aria-label="Filtrar aparelhos" className="mb-3 flex gap-2 overflow-x-auto pb-1">{[null, 'ligados', ...comodos.map((_,i)=>i)].map(i =>
-              <button key={i ?? 'todos'} aria-pressed={comodo === i} onClick={() => setComodo(i)} className={botao + ' shrink-0 ' + (comodo === i ? ' text-marca font-black' : '')}>{i === 'ligados' ? `Ligados (${quantidade})` : comodos[i]?.nome ?? 'Todos'}</button>)}</nav>
-            {!visiveis.length && <p>Todos os aparelhos estão desligados.</p>}
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">{visiveis.map(a => {
-              const Icone = iconeDoAparelho(a.nome)
-              return (
-              <button key={a.id} aria-pressed={a.ativo} disabled={pendente || Boolean(erro)} onClick={() => comando('alternar',{id:a.id,ligar:!a.ativo})}
-                className={'cartao min-w-0 text-left border-2 transition-colors ' + (a.ativo ? 'border-marca bg-marca/10' : 'border-borda')}>
-                <span className="flex items-center justify-between gap-1"><Icone size={22} aria-hidden="true" className={a.ativo ? 'text-marca' : 'text-suave'}/>
-                  <span aria-hidden="true" className={'inline-flex w-10 rounded-full border p-0.5 ' + (a.ativo ? 'justify-end bg-marca' : 'justify-start bg-fundo-2')}><span className={'size-4 rounded-full ' + (a.ativo ? 'bg-white' : 'bg-suave')}/></span>
-                </span>
-                <strong className="mt-2 block">{a.nome}</strong><small>{comodos[a.comodo].nome}</small>
-                <span className="mt-2 block font-bold">{a.ativo ? 'Ligado' : 'Desligado'} · {a.watts} W</span>
-              </button>)})}</div>
+
+        <div className="space-y-4">
+          {comodos.map((c, i) => (
+            <section key={c.nome}>
+              <h2 className="mb-2 text-lg font-black"><span aria-hidden="true">{c.icone}</span> {c.nome}</h2>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {consumo.itens.filter(a => a.comodo === i).map(a => {
+                  const Icone = iconeDoAparelho(a.nome)
+                  return (
+                    <button key={a.id} aria-pressed={a.ativo} disabled={a.automatico || pendente || Boolean(erro)} onClick={() => comando('alternar', { id: a.id, ligar: !a.ativo })}
+                      className={'cartao min-h-24 min-w-0 border-2 text-left transition-colors ' + (a.ativo ? 'border-amarelo bg-amarelo/10' : 'border-borda')}>
+                      <span className="flex items-center justify-between gap-1">
+                        <Icone size={24} aria-hidden="true" className={a.ativo ? 'text-amarelo' : 'text-suave'} />
+                        {a.automatico ? <Lock size={16} aria-hidden="true" className="text-suave" /> : <span aria-hidden="true" className={'inline-flex w-10 rounded-full p-0.5 ' + (a.ativo ? 'justify-end bg-amarelo' : 'justify-start bg-fundo-2')}><span className={'size-4 rounded-full ' + (a.ativo ? 'bg-white' : 'bg-suave')} /></span>}
+                      </span>
+                      <strong className="mt-2 block leading-tight">{a.nome}</strong>
+                      <span className="text-sm font-semibold text-suave">{a.automatico ? 'Sempre ligado' : a.ativo ? 'Ligado' : 'Desligado'} · {a.watts} W</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <section className="cartao mt-5">
+          <h2 className="font-black">Adiantar o tempo</h2>
+          <p className="mb-2 text-sm text-suave">Conta como se o que está ligado ficasse ligado por esse tempo.</p>
+          <div className="grid grid-cols-3 gap-2">{avancos.map(([horas, texto]) =>
+            <button key={horas} className="botao min-h-12 bg-marca px-1 text-sobre-marca disabled:opacity-50" disabled={pendente || Boolean(erro)} onClick={() => comando('avancar', { horas })}>{texto}</button>)}
+          </div>
+          {aviso && <p role="status" className="mt-2 text-sm font-semibold">{aviso}</p>}
+          <button className="botao mt-3 min-h-12 w-full border-2 border-marca text-marca" disabled={!kwh || pendente || Boolean(erro)} onClick={() => comando('finalizar')}>
+            <FileText size={20} aria-hidden="true" /> Finalizar o mês
+          </button>
         </section>
-        <p className="mt-3 text-sm text-suave">{numero(kwh < 1 ? kwh * 1000 : kwh, 2)} {kwh < 1 ? 'Wh' : 'kWh'} · {relogio} min simulados · 1 s real = 1 min simulado</p>
+        <p className="mt-3 text-sm text-suave">{numero(kwh, 1)} kWh · na casa, cada segundo real conta como 1 minuto</p>
       </>}
     </Tela>
   )

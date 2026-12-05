@@ -1,19 +1,23 @@
-import { randomBytes } from 'node:crypto'
-import { networkInterfaces } from 'node:os'
 import { aparelhos } from '../src/lib/casaDemo.js'
 
-const duracao = 15 * 60_000
-const token = () => randomBytes(24).toString('hex')
-const novoControle = () => Object.fromEntries(aparelhos.map(a => [a.id, { minutos: 0, inicio: null }]))
+// API do controle remoto da casa de demonstração.
+// A mesma regra roda no Vite (computador, memória) e no Vercel (api/casa-demo.js, banco Redis).
+const DURACAO_CONVITE = 2 * 3600_000 // o QR vale 2 horas: tempo de uma apresentação
+const VIDA_CASA = 6 * 3600 // segundos: casa sem uso some sozinha do banco
+const PASSOS = [1, 168, 720] // avanço rápido: 1 hora, 1 semana, 1 mês
 
-function estado(casa, agora) {
-  const minuto = Math.max(0, (agora - casa.inicio) / 1000)
+const token = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, '0')).join('')
+// geladeira e freezer já começam ligados
+const novoControle = () => Object.fromEntries(aparelhos.map(a => [a.id, { minutos: 0, inicio: a.automatico ? 0 : null }]))
+
+function estado(casa, agora, contato) {
+  const minuto = Math.max(0, (agora - casa.inicio) / 1000) // 1 segundo real = 1 minuto na casa
   return {
     minuto: minuto + (casa.avanco ?? 0),
     ultimaAcao: casa.ultimaAcao ?? null,
     fechamento: casa.fechamento ?? null,
     expiraEm: casa.convite?.fim ?? 0,
-    conectado: Boolean(casa.convite?.celular && agora - casa.convite.ultimoContato < 5000),
+    conectado: Boolean(casa.convite?.celular && agora - (contato ?? 0) < 5000),
     celularEntrou: Boolean(casa.convite?.celular),
     agora,
     aparelhos: aparelhos.map(a => {
@@ -25,113 +29,116 @@ function estado(casa, agora) {
   }
 }
 
-export default function casaDemoApi() {
-  const casas = new Map()
-  const convites = new Map()
+// Guarda em memória (computador e testes). O Vercel usa o Redis com as mesmas três funções.
+export function memoria() {
+  const dados = new Map()
+  return {
+    ler: async k => { const d = dados.get(k); return d && d.fim > Date.now() ? d.valor : null },
+    gravar: async (k, valor, segundos) => { dados.set(k, { valor, fim: Date.now() + segundos * 1000 }) },
+    apagar: async k => { dados.delete(k) },
+  }
+}
 
-  function encerrar(casa) {
-    if (casa.convite) convites.delete(casa.convite.codigo)
+// Recebe o pedido já lido ({ acao, ... }) e devolve { status, corpo }
+export async function tratar(pedido, banco, agora = Date.now()) {
+  const erro = (status, texto) => ({ status, corpo: { erro: texto } })
+  const { acao, chave, codigo, celular, id, ligar, horas } = pedido ?? {}
+  const salvar = casa => banco.gravar('casa:' + casa.chave, casa, VIDA_CASA)
+
+  if (acao === 'criar') {
+    const casa = { chave: token(), inicio: agora, controles: novoControle(), convite: null }
+    await salvar(casa)
+    return { status: 200, corpo: { chave: casa.chave, ...estado(casa, agora) } }
+  }
+
+  const anfitriao = typeof chave === 'string' && /^[a-f0-9]{48}$/.test(chave)
+  if (!anfitriao && (typeof codigo !== 'string' || !/^[a-f0-9]{48}$/.test(codigo))) return erro(400, 'Pedido inválido.')
+  const chaveDaCasa = anfitriao ? chave : await banco.ler('convite:' + codigo)
+  const casa = chaveDaCasa && await banco.ler('casa:' + chaveDaCasa)
+  if (!casa || (!anfitriao && casa.convite?.codigo !== codigo) || (!anfitriao && casa.convite.fim <= agora))
+    return erro(410, anfitriao || !codigo ? 'Casa indisponível. Abra uma nova demonstração.' : 'Este QR expirou. Gere um novo no computador.')
+
+  let contato = casa.convite ? await banco.ler('contato:' + casa.convite.codigo) : null
+  if (!anfitriao) {
+    if (typeof celular !== 'string' || !/^[a-f0-9]{48}$/.test(celular)) return erro(403, 'Celular inválido.')
+    if (acao === 'entrar' && !casa.convite.celular) { casa.convite.celular = celular; await salvar(casa) }
+    if (casa.convite.celular !== celular) return erro(403, 'Este QR já está em uso em outro celular. Gere um novo no computador.')
+    contato = agora
+    await banco.gravar('contato:' + codigo, agora, 60) // separado da casa: o "estou aqui" do celular não sobrescreve comandos
+  }
+
+  const minuto = (agora - casa.inicio) / 1000
+  const origem = anfitriao ? 'computador' : 'celular'
+  if (acao === 'convidar' && anfitriao) {
+    if (casa.convite) await banco.apagar('convite:' + casa.convite.codigo)
+    casa.convite = { codigo: token(), fim: agora + DURACAO_CONVITE, celular: null }
+    await banco.gravar('convite:' + casa.convite.codigo, casa.chave, DURACAO_CONVITE / 1000)
+  } else if (acao === 'encerrar' && anfitriao) {
+    if (casa.convite) await banco.apagar('convite:' + casa.convite.codigo)
     casa.convite = null
+  } else if (acao === 'reiniciar' && anfitriao) {
+    Object.assign(casa, { inicio: agora, avanco: 0, controles: novoControle(), ultimaAcao: null, fechamento: null })
+  } else if (acao === 'avancar') {
+    if (!PASSOS.includes(horas)) return erro(400, 'Período inválido.')
+    const ativos = Object.values(casa.controles).filter(item => item.inicio !== null)
+    for (const item of ativos) item.minutos += horas * 60
+    casa.avanco = (casa.avanco ?? 0) + horas * 60
+    casa.ultimaAcao = { tipo: 'avanco', horas, origem }
+  } else if (acao === 'finalizar') {
+    // Fecha o mês: guarda o consumo de cada aparelho para o relatório e zera a conta do mês seguinte
+    const atual = estado(casa, agora)
+    if (!atual.aparelhos.some(a => a.kwh > 0)) return erro(409, 'Use algum aparelho antes de fechar o mês.')
+    for (const item of Object.values(casa.controles)) {
+      item.minutos = 0
+      if (item.inicio !== null) item.inicio = minuto
+    }
+    casa.fechamento = { numero: (casa.fechamento?.numero ?? 0) + 1, aparelhos: atual.aparelhos.map(({ id, kwh }) => ({ id, kwh })), anterior: casa.fechamento?.aparelhos ?? null }
+    casa.ultimaAcao = { tipo: 'finalizar', origem }
+  } else if (acao === 'alternar') {
+    const aparelho = aparelhos.find(a => a.id === id)
+    if (!aparelho || typeof ligar !== 'boolean' || aparelho.automatico) return erro(400, 'Comando inválido.')
+    const item = casa.controles[id]
+    if (ligar !== (item.inicio !== null)) {
+      if (!ligar) item.minutos += minuto - item.inicio
+      item.inicio = ligar ? minuto : null
+      casa.ultimaAcao = { id, ligar, origem }
+    }
+  } else if (!['estado', 'entrar'].includes(acao)) {
+    return erro(403, 'Ação indisponível.')
   }
 
-  async function middleware(req, res, next) {
-    if (req.url?.split('?')[0] !== '/api/casa-demo') return next()
-    const responder = (status, data) => {
-      res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-      res.end(JSON.stringify(data))
-    }
-    if (req.method !== 'POST') return responder(405, { erro: 'Método inválido.' })
-    try {
-      let corpo = ''
-      for await (const parte of req) {
-        corpo += parte
-        if (corpo.length > 4096) return responder(413, { erro: 'Pedido muito grande.' })
-      }
-      const { acao, chave, codigo, celular, id, ligar, horas } = JSON.parse(corpo)
-      const agora = Date.now()
-      for (const [key, casa] of casas) {
-        if (casa.convite?.fim <= agora) encerrar(casa)
-        if (agora - casa.acesso > 3 * 3600_000) {
-          encerrar(casa)
-          casas.delete(key)
-        }
-      }
-      if (acao === 'criar') {
-        if (casas.size >= 200) return responder(503, { erro: 'As 200 casas estão em uso. Retome uma aba que já tem uma casa. Esta página tentará novamente quando uma vaga estiver livre.' })
-        const chave = token()
-        const casa = { inicio: agora, acesso: agora, controles: novoControle(), convite: null }
-        casas.set(chave, casa)
-        return responder(200, { chave, ...estado(casa, agora) })
-      }
+  if (!['estado', 'entrar'].includes(acao)) await salvar(casa) // consultar não grava: evita apagar o comando do outro aparelho
+  return { status: 200, corpo: { ...estado(casa, agora, contato), ...(anfitriao ? { codigo: casa.convite?.codigo } : {}) } }
+}
 
-      const anfitriao = casas.has(chave)
-      const casa = anfitriao ? casas.get(chave) : convites.get(codigo)
-      if (!casa) return responder(410, { erro: anfitriao || !codigo ? 'Casa indisponível. Abra uma nova demonstração.' : 'Sessão encerrada. Peça um novo QR code.' })
-      if (!anfitriao) {
-        const convite = casa.convite
-        if (typeof celular !== 'string' || !/^[a-f0-9]{48}$/.test(celular)) return responder(403, { erro: 'Celular inválido.' })
-        if (acao === 'entrar' && !convite.celular) convite.celular = celular
-        if (convite.celular !== celular) return responder(403, { erro: 'Este convite já está em uso ou foi encerrado.' })
-        convite.ultimoContato = agora
-      }
-      casa.acesso = agora
-
-      if (acao === 'convidar' && anfitriao) {
-        encerrar(casa)
-        const codigo = token()
-        casa.convite = { codigo, fim: agora + duracao, celular: null }
-        convites.set(codigo, casa)
-      } else if (acao === 'encerrar' && anfitriao) {
-        encerrar(casa)
-      } else if (acao === 'reiniciar' && anfitriao) {
-        casa.inicio = agora
-        casa.avanco = 0
-        casa.controles = novoControle()
-        casa.ultimaAcao = null
-      } else if (acao === 'avancar') {
-        if (![1, 24, 720].includes(horas)) return responder(400, { erro: 'Período inválido.' })
-        const ativos = Object.values(casa.controles).filter(item => item.inicio !== null)
-        if (!ativos.length) return responder(409, { erro: 'Ligue pelo menos um aparelho.' })
-        for (const item of ativos) item.minutos += horas * 60
-        casa.avanco = (casa.avanco ?? 0) + horas * 60
-        casa.ultimaAcao = { tipo: 'avanco', horas, origem: anfitriao ? 'computador' : 'celular' }
-      } else if (acao === 'finalizar') {
-        // Fecha o mês: guarda o consumo de cada aparelho para o relatório e zera a conta do mês seguinte
-        const atual = estado(casa, agora)
-        if (!atual.aparelhos.some(a => a.kwh > 0)) return responder(409, { erro: 'Use algum aparelho antes de fechar o mês.' })
-        const minuto = (agora - casa.inicio) / 1000
-        for (const item of Object.values(casa.controles)) {
-          item.minutos = 0
-          if (item.inicio !== null) item.inicio = minuto
-        }
-        casa.fechamento = { numero: (casa.fechamento?.numero ?? 0) + 1, aparelhos: atual.aparelhos.map(({ id, kwh }) => ({ id, kwh })), anterior: casa.fechamento?.aparelhos ?? null }
-        casa.ultimaAcao = { tipo: 'finalizar', origem: anfitriao ? 'computador' : 'celular' }
-      } else if (acao === 'alternar') {
-        const aparelho = aparelhos.find(a => a.id === id)
-        if (!aparelho || typeof ligar !== 'boolean') return responder(400, { erro: 'Comando inválido.' })
-        const minuto = (agora - casa.inicio) / 1000
-        const item = casa.controles[id]
-        if (ligar !== (item.inicio !== null)) {
-          if (!ligar) item.minutos += minuto - item.inicio
-          item.inicio = ligar ? minuto : null
-          casa.ultimaAcao = { id, ligar, origem: anfitriao ? 'computador' : 'celular' }
-        }
-      } else if (!['estado', 'entrar'].includes(acao)) {
-        return responder(403, { erro: 'Ação indisponível.' })
-      }
-
-      const prioridade = ip => ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2
-      const ips = anfitriao ? Object.values(networkInterfaces()).flat()
-        .filter(i => i?.family === 'IPv4' && !i.internal).map(i => i.address)
-        .sort((a, b) => prioridade(a) - prioridade(b)) : []
-      return responder(200, {
-        ...estado(casa, agora),
-        ...(anfitriao ? { codigo: casa.convite?.codigo, ips } : {}),
-      })
-    } catch {
-      return responder(400, { erro: 'Pedido inválido.' })
-    }
+// Lê o corpo do pedido HTTP com limite de tamanho
+export async function lerCorpo(req) {
+  let corpo = ''
+  for await (const parte of req) {
+    corpo += parte
+    if (corpo.length > 4096) throw Object.assign(new Error('Pedido muito grande.'), { status: 413 })
   }
+  return JSON.parse(corpo)
+}
+
+export async function responderHttp(req, res, banco) {
+  const enviar = (status, dados) => {
+    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify(dados))
+  }
+  if (req.method !== 'POST') return enviar(405, { erro: 'Método inválido.' })
+  try {
+    const { status, corpo } = await tratar(await lerCorpo(req), banco)
+    enviar(status, corpo)
+  } catch (e) {
+    enviar(e.status ?? 400, { erro: e.status ? e.message : 'Pedido inválido.' })
+  }
+}
+
+// Plugin do Vite: a API roda dentro do npm run dev / preview
+export default function casaDemoApi() {
+  const banco = memoria()
+  const middleware = (req, res, next) => req.url?.split('?')[0] === '/api/casa-demo' ? responderHttp(req, res, banco) : next()
   return {
     name: 'casa-demo-api',
     configureServer(server) { server.middlewares.use(middleware) },

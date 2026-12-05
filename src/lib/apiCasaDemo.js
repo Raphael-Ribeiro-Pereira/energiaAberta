@@ -7,7 +7,7 @@ export async function chamar(dados, signal) {
   })
   const json = await resposta.json().catch(() => null)
   if (!resposta.ok || !json) {
-    const erro = new Error(json?.erro ?? 'Servidor da demonstração indisponível. Use npm run celular na rede local.')
+    const erro = new Error(json?.erro ?? 'Sem conexão com o servidor da demonstração.')
     erro.status = resposta.status
     throw erro
   }

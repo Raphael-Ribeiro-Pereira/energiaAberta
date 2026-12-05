@@ -2,17 +2,14 @@ import { aparelhos, comodos, mesSimulado, tarifa } from './casaDemo.js'
 
 // Dica de economia para cada aparelho da casa de demonstração (o primeiro nome que bater)
 const DICAS = [
-  ['Chuveiro', 'Banhos de 8 minutos e a chave na posição "verão" nos dias quentes cortam boa parte do gasto.'],
-  ['Torneira', 'Use água fria para lavar a louça mais leve; a torneira elétrica gasta quase como um chuveiro.'],
-  ['Ar-condicionado', 'Use o timer para desligar de madrugada e mantenha portas e janelas fechadas. Cada grau a mais no termostato economiza.'],
-  ['Aquecedor', 'Aqueça só o cômodo em uso e com a porta fechada. Desligue ao sair.'],
-  ['Geladeira', 'Não deixe a porta aberta e confira a borracha de vedação: uma folha de papel presa na porta não pode escorregar.'],
-  ['Forno', 'Para pouca comida, a air fryer ou o micro-ondas gastam menos que o forno.'],
-  ['Defumador', 'É um dos aparelhos de maior potência na cozinha: junte o preparo em menos sessões.'],
-  ['Air fryer', 'Prepare mais de uma porção por vez para aproveitar o aquecimento.'],
+  ['Chuveiro', 'Banho de 8 minutos e a chave no "verão" nos dias quentes. É o que mais pesa na conta.'],
+  ['Geladeira', 'Não deixe a porta aberta e confira a borracha: uma folha de papel presa na porta não pode escorregar.'],
+  ['Freezer', 'Mantenha cheio e descongele quando o gelo passar de meio dedo: gelo grosso faz o motor trabalhar mais.'],
+  ['Forno', 'Para pouca comida, o micro-ondas gasta bem menos que o forno.'],
   ['Cooktop', 'Tampe a panela: a água ferve mais rápido e a boca fica menos tempo ligada.'],
-  ['TV', 'Desligue da tomada quem fica em espera a noite toda, ou use uma régua com botão.'],
-  ['Videogame', 'Desative o modo de espera com atualização automática; ele consome a noite inteira.'],
+  ['Micro-ondas', 'Use para esquentar porções pequenas no lugar do forno.'],
+  ['TV', 'Tire da tomada ou use uma régua com botão: em espera a noite toda ela continua gastando.'],
+  ['Luz', 'Apague ao sair do cômodo. LED já é a lâmpada que menos gasta.'],
 ]
 export const dicaDoAparelho = (nome) => DICAS.find(([chave]) => nome.startsWith(chave))?.[1] ?? 'Desligue quando ninguém estiver usando.'
 
@@ -30,7 +27,7 @@ export function relatorioDemo(kwhDoMes, kwhAnterior = null) {
     .map((c) => ({ nome: c.nome, custo: itens.filter((a) => a.comodo === c.nome).reduce((s, a) => s + a.custo, 0) }))
     .filter((c) => c.custo > 0)
     .sort((a, b) => b.custo - a.custo)
-  const kwhReferencia = kwhAnterior ? kwhAnterior.reduce((s, a) => s + a.kwh, 0) : mesSimulado('habitual').kwh
+  const kwhReferencia = kwhAnterior ? kwhAnterior.reduce((s, a) => s + a.kwh, 0) : mesSimulado().kwh
   return {
     kwh,
     custo: kwh * tarifa,

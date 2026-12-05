@@ -1,89 +1,74 @@
-import { createServer } from 'node:http'
-import { once } from 'node:events'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import casaDemoApi from './casaDemo.js'
+import { beforeEach, expect, test } from 'vitest'
+import { memoria, tratar } from './casaDemo.js'
+import { aparelhos } from '../src/lib/casaDemo.js'
 
-let servidor, agora, chave, codigo
+let banco, agora, chave, codigo
 const celular = '1'.repeat(48)
-
-async function pedir(acao, credencial, dados = {}) {
-  const resposta = await fetch(`http://127.0.0.1:${servidor.address().port}/api/casa-demo`, {
-    method: 'POST',
-    body: JSON.stringify({ acao, ...credencial, ...dados }),
-  })
-  return { status: resposta.status, ...await resposta.json() }
+const pedir = async (acao, credencial, dados = {}) => {
+  const { status, corpo } = await tratar({ acao, ...credencial, ...dados }, banco, agora)
+  return { status, ...corpo }
 }
+const id = nome => aparelhos.find(a => a.nome === nome).id
+const kwh = (estado, i) => estado.aparelhos.find(a => a.id === i).kwh
 
 beforeEach(async () => {
-  casaDemoApi().configurePreviewServer({ middlewares: { use: tratar => { servidor = createServer(tratar) } } })
-  servidor.listen(0, '127.0.0.1')
-  await once(servidor, 'listening')
+  banco = memoria()
   agora = Date.now()
-  vi.spyOn(Date, 'now').mockImplementation(() => agora)
   chave = (await pedir('criar')).chave
   codigo = (await pedir('convidar', { chave })).codigo
   await pedir('entrar', { codigo, celular })
 })
 
-afterEach(async () => {
-  vi.restoreAllMocks()
-  await new Promise(resolve => servidor.close(resolve))
+test('geladeira e freezer começam ligados e não podem ser desligados', async () => {
+  const inicio = await pedir('estado', { chave })
+  const ligados = inicio.aparelhos.filter(a => a.ativo).map(a => aparelhos.find(x => x.id === a.id).nome)
+  expect(ligados.sort()).toEqual(['Freezer', 'Geladeira'])
+  expect((await pedir('alternar', { codigo, celular }, { id: id('Geladeira'), ligar: false })).status).toBe(400)
 })
 
-test('celular e painel acumulam apenas os aparelhos ligados em cada avanço', async () => {
+test('avanço de 1 hora, 1 semana e 1 mês soma só o que está ligado', async () => {
   const controle = { codigo, celular }
-  for (const id of ['0-2','0-4']) await pedir('alternar', controle, { id, ligar: true })
-  const valor = (estado, id) => estado.aparelhos.find(a => a.id === id).kwh
-  await pedir('avancar', controle, { horas: 1 })
-  expect(valor(await pedir('estado', { chave }), '0-2')).toBeCloseTo(0.9)
-  await pedir('avancar', controle, { horas: 24 })
-  await pedir('alternar', controle, { id: '0-4', ligar: false })
-  const estado = await pedir('avancar', controle, { horas: 720 })
-  expect(valor(estado, '0-4')).toBeCloseTo(0.025)
-  expect(valor(estado, '0-2')).toBeCloseTo(670.5)
-  expect(estado.aparelhos.filter(a => a.kwh > 0)).toHaveLength(2)
-  agora += 30000
-  const painel = await pedir('estado', { chave })
-  expect(valor(painel, '0-2')).toBeCloseTo(670.95)
-  expect(valor(painel, '0-4')).toBeCloseTo(0.025)
-  expect(painel.conectado).toBe(false)
-  expect((await pedir('estado', controle)).status).toBe(200)
-  expect((await pedir('estado', { chave })).conectado).toBe(true)
-  const zerado = await pedir('reiniciar', { chave })
-  expect(zerado.aparelhos.every(a => !a.ativo && a.kwh === 0)).toBe(true)
+  const chuveiro = id('Chuveiro elétrico')
+  await pedir('alternar', controle, { id: chuveiro, ligar: true })
+  expect(kwh(await pedir('avancar', controle, { horas: 1 }), chuveiro)).toBeCloseTo(5.5)
+  await pedir('alternar', controle, { id: chuveiro, ligar: false })
+  expect((await pedir('avancar', controle, { horas: 24 })).status).toBe(400)
+  const semana = await pedir('avancar', controle, { horas: 168 })
+  expect(kwh(semana, chuveiro)).toBeCloseTo(5.5)
+  expect(kwh(semana, id('Geladeira'))).toBeCloseTo(0.05 * 169)
+  expect((await pedir('avancar', controle, { horas: 720 })).status).toBe(200)
 })
 
-test('convite reserva um celular, pode ser substituído e expira em minutos reais', async () => {
+test('o celular aparece conectado no computador e o QR é de um celular só', async () => {
+  expect((await pedir('estado', { chave })).conectado).toBe(true)
   expect((await pedir('entrar', { codigo, celular: '2'.repeat(48) })).status).toBe(403)
+  agora += 6000
+  expect((await pedir('estado', { chave })).conectado).toBe(false)
+})
+
+test('QR novo derruba o antigo; QR vale 2 horas', async () => {
   const novo = await pedir('convidar', { chave })
   expect((await pedir('estado', { codigo, celular })).status).toBe(410)
   await pedir('entrar', { codigo: novo.codigo, celular })
-  agora += 15 * 60000
+  agora += 2 * 3600_000
   expect((await pedir('estado', { codigo: novo.codigo, celular })).status).toBe(410)
-  expect((await pedir('estado', { chave })).status).toBe(200)
 })
 
-test('uma casa em uso permanece acessível quando as vagas acabam e quando as ociosas expiram', async () => {
-  for (let i = 1; i < 200; i++) expect((await pedir('criar')).status).toBe(200)
-  expect((await pedir('criar')).status).toBe(503)
-  agora += 2 * 3600000
-  expect((await pedir('estado', { chave })).status).toBe(200)
-  agora += 2 * 3600000
-  expect((await pedir('criar')).status).toBe(200)
-  expect((await pedir('estado', { chave })).status).toBe(200)
-})
-
-test('celular fecha o mês: o painel recebe o consumo do mês e a conta seguinte começa do zero', async () => {
+test('celular fecha o mês: o computador recebe o consumo e a conta seguinte começa do zero', async () => {
   const controle = { codigo, celular }
-  expect((await pedir('finalizar', controle)).status).toBe(409)
-  await pedir('alternar', controle, { id: '0-2', ligar: true })
-  await pedir('avancar', controle, { horas: 24 })
+  const tv = id('TV')
+  await pedir('alternar', controle, { id: tv, ligar: true })
+  await pedir('avancar', controle, { horas: 1 })
   const fechado = await pedir('finalizar', controle)
   expect(fechado.fechamento.numero).toBe(1)
-  expect(fechado.fechamento.aparelhos.find(a => a.id === '0-2').kwh).toBeCloseTo(21.6)
+  expect(fechado.fechamento.aparelhos.find(a => a.id === tv).kwh).toBeCloseTo(0.1)
   const painel = await pedir('estado', { chave })
   expect(painel.fechamento.numero).toBe(1)
-  const ar = painel.aparelhos.find(a => a.id === '0-2')
-  expect(ar.ativo).toBe(true)
-  expect(ar.kwh).toBeCloseTo(0)
+  expect(kwh(painel, tv)).toBeCloseTo(0)
+  expect(painel.aparelhos.find(a => a.id === tv).ativo).toBe(true)
+})
+
+test('pedido sem chave nem QR válido é recusado', async () => {
+  expect((await pedir('estado', {})).status).toBe(400)
+  expect((await pedir('estado', { chave: 'f'.repeat(48) })).status).toBe(410)
 })

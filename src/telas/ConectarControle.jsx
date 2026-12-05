@@ -9,15 +9,12 @@ const botao = 'botao border border-borda bg-fundo-2 px-4'
 export default function ConectarControle() {
   const { chavePainel, vincularPainel, ir, tutorial } = useApp()
   const { estado, erro, comando } = usePainelRemoto(tutorial ? '' : chavePainel, tutorial ? undefined : vincularPainel)
-  const [endereco, setEndereco] = useState('')
   const [imagem, setImagem] = useState(null)
   const [aviso, setAviso] = useState('')
   const [pendente, setPendente] = useState(false)
   const aguardando = useRef(null)
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   const url = new URL(location.pathname, location.origin)
-  const ip = endereco || estado?.ips?.[0]
-  if (local && ip) url.hostname = ip
   url.searchParams.set('controle', estado?.codigo ?? '')
   const link = estado?.codigo ? url.href : ''
   const segundos = Math.max(0, Math.ceil(((estado?.expiraEm ?? 0) - (estado?.agora ?? 0)) / 1000))
@@ -55,13 +52,11 @@ export default function ConectarControle() {
         {erro && <p role="alert">{erro}</p>}
         {!estado && !erro && <p role="status">Preparando o QR code…</p>}
         {link && <>
-          <p className="font-bold">Escaneie com a câmera do celular no mesmo Wi-Fi.</p>
+          <p className="text-lg font-bold">Aponte a câmera do celular para o QR</p>
+          {local && <p className="text-sm font-semibold text-suave">Você está no app do seu computador (localhost): o celular não chega aqui. Para a apresentação, use o site publicado.</p>}
           {imagem?.link === link && <img src={imagem.src} width="300" height="300" className="mx-auto h-auto max-w-full rounded-xl" alt="QR code do controle remoto da casa"/>}
-          <p role="status">{estado.celularEntrou ? (estado.conectado ? 'Celular conectado' : 'Celular desconectado') : 'Aguardando o celular'} · {Math.floor(segundos / 60)}:{String(segundos % 60).padStart(2, '0')}</p>
+          <p role="status">{estado.celularEntrou ? (estado.conectado ? 'Celular conectado' : 'Celular desconectado') : 'Aguardando o celular'} · QR vale por mais {Math.ceil(segundos / 60)} min</p>
           {estado.celularEntrou && <p className="text-sm text-suave">Este convite já está vinculado. Para conectar outro celular, gere um novo QR.</p>}
-          {local && estado.ips?.length > 1 && <label className="block">Rede do computador
-            <select className="mt-1 block w-full bg-fundo-2 p-2" value={ip} onChange={e => setEndereco(e.target.value)}>{estado.ips.map(v => <option key={v}>{v}</option>)}</select>
-          </label>}
           <a href={link} className="block font-bold text-marca underline" target="_blank" rel="noreferrer">Abrir link do convite</a>
         </>}
         {estado && <>
