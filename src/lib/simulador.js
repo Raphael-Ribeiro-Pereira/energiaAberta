@@ -10,6 +10,9 @@ const TARIFA = casa.tarifaExemplo // R$ por kWh. EXEMPLO, não é tarifa real.
 export const aparelhos = casa.aparelhos
 export const comodos = casa.comodos
 
+// Bandeiras tarifárias: quanto a mais por kWh (valores de exemplo)
+const BANDEIRAS = { verde: 0, amarela: 0.0188, vermelha: 0.0446 }
+const BANDEIRA_DO_MES = ['verde', 'verde', 'verde', 'verde', 'verde', 'amarela', 'vermelha', 'vermelha', 'vermelha', 'amarela', 'verde', 'verde']
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 export const nomeMes = (data) => MESES[data.getMonth()]
 
@@ -107,6 +110,8 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
       ...ap,
       cor: CORES[i] ?? COR_OUTROS,
       kwhMes,
+      kwhAnterior,
+      reaisAnterior: emReais(kwhAnterior),
       reais: emReais(kwhMes),
       parte: kwhMes / kwhPrevisto,
       variacao: kwhMes / kwhAnterior - 1,
@@ -133,6 +138,7 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
       itens,
       kwhMes,
       reais: emReais(kwhMes),
+      reaisAnterior: emReais(soma(itens.map((ap) => (ap.comodo === 'todos' ? ap.kwhAnterior / comodos.length : ap.kwhAnterior)))),
       parte: kwhMes / kwhPrevisto,
       ligado: itens.some((ap) => ap.ligado && ap.comodo === c.id && !ap.standby),
     }
@@ -177,7 +183,21 @@ export function calcular({ calor = false, agora = new Date() } = {}) {
     }
   })
 
+  // Ano inteiro (12 meses até este): consumo, tarifa e conta. Tudo fictício.
+  // Tarifa: reajuste anual de 6% em julho + bandeira do mês (seca de junho a outubro deixa a energia mais cara).
+  // Este mês e o anterior ficam na bandeira verde para bater com a conta mostrada no Início e na Conta.
+  const ano12 = Array.from({ length: 12 }, (_, i) => {
+    const data = new Date(ano, mes - 11 + i, 1)
+    const ultimoReajuste = new Date(mes >= 6 ? ano : ano - 1, 6, 1)
+    const bandeira = i >= 10 ? 'verde' : BANDEIRA_DO_MES[data.getMonth()]
+    const tarifa = (data >= ultimoReajuste ? TARIFA : TARIFA / 1.06) + BANDEIRAS[bandeira]
+    const kwhDoMes = i === 11 ? kwhPrevisto : i === 10 ? kwhMesAnterior : soma(diasDoMes(data.getFullYear(), data.getMonth(), null, casa.ajusteMesAnterior).map((d) => d.total))
+    const total = calcularConta({ kwh: Math.round(kwhDoMes), tarifaKwh: tarifa, taxas: fatura.taxas }).total
+    return { mes: nomeMes(data), kwh: kwhDoMes, tarifa, bandeira, conta: total, previsao: i === 11 }
+  })
+
   return {
+    ano: ano12,
     agora,
     diaHoje,
     diasNoMes,

@@ -23,7 +23,7 @@ const saudacao = (hora) => (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'B
 
 // Tela inicial (painel). Tem dois jeitos: Simples (o essencial) e Completo (gráficos e análises).
 export default function Inicio() {
-  const { dados: d, modo, setModo, calor, inicioAoVivo, chavePainel, vincularPainel, rascunhoAlterado, aplicadaSalva, ir } = useApp()
+  const { dados: d, modo, setModo, nivel, setNivel, setSensor, calor, inicioAoVivo, chavePainel, vincularPainel, rascunhoAlterado, aplicadaSalva, ir } = useApp()
   const { estado, erro } = usePainelRemoto(chavePainel)
   const consumo = estado && consumoDaSessao(estado)
   const [abertoId, setAbertoId] = useState(null)
@@ -50,6 +50,8 @@ export default function Inicio() {
             { id: 'completo', nome: 'Expandida' },
           ]}
         />
+        {/* para a apresentação: troca o nível de instalação na hora */}
+        <Segmentos rotulo="Nível de instalação" valor={nivel} aoMudar={(n) => { setNivel(n); setSensor(true) }} opcoes={[{ id: 'simples', nome: 'Nível 1' }, { id: 'medio', nome: 'Nível 2' }, { id: 'completo', nome: 'Nível 3' }]} />
       </div>
       {!inicioAoVivo && d.casa && !aplicadaSalva && <p role="alert" className="mb-3">Esta fatura está na memória da aba. Acesse Minha casa para exportar seus dados.</p>}
       {!inicioAoVivo && d.casa && rascunhoAlterado && <p className="mb-3">Você está vendo a última fatura aplicada. <a className="font-bold text-marca underline" href="#/casa/resultado">Revisar mudanças do rascunho</a></p>}
@@ -174,8 +176,8 @@ function statusDoControle(estado, consumo) {
 
 // Atalho para o relatório do mês (no lugar das listas que antes ficavam no Início)
 function CartaoRelatorio({ aoVivo }) {
-  const { ir } = useApp()
-  return <Atalho Desenho={ChartColumn} titulo="Relatório do mês" texto={aoVivo ? 'Feche o mês no celular e ele abre aqui' : 'Quem mais pesou, comparação e dicas'} aoTocar={() => ir('relatorio-mes')} />
+  const { ir, dados: d } = useApp()
+  return <Atalho Desenho={ChartColumn} titulo="Relatório do mês" texto={aoVivo ? 'Feche o mês no celular e ele abre aqui' : `Como foi ${d.mesAnteriorNome}`} aoTocar={() => ir('relatorio-mes')} />
 }
 
 function Atalho({ Desenho, titulo, texto, aoTocar }) {
@@ -344,7 +346,7 @@ function Indicador({ titulo, valor, detalhe }) {
   )
 }
 
-function Grafico({ titulo, texto, altura = 'h-60', children, rodape, tabela }) {
+export function Grafico({ titulo, texto, altura = 'h-60', children, rodape, tabela }) {
   return (
     <section className="cartao">
       <h2 className="text-xl font-black">{titulo}</h2>
@@ -358,7 +360,7 @@ function Grafico({ titulo, texto, altura = 'h-60', children, rodape, tabela }) {
   )
 }
 
-function Legenda({ itens }) {
+export function Legenda({ itens }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
       {itens.map(({ nome, cor }) => (

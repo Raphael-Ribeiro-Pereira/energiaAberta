@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight, Clock, Radar, TriangleAlert, Wifi, X } from 'lucide-react'
 import { useApp } from '../estado.jsx'
-import { ler, salvar } from '../lib/armazenamento'
 import info from '../data/sensor.json'
 import Tela from '../components/Tela.jsx'
 import Icone from '../components/Icone.jsx'
@@ -12,13 +11,9 @@ const ETAPAS = ['O que é', 'Nível', 'Materiais', 'Instalação', 'Conectar']
 
 // Passo a passo do sensor (padrão de configuração do Google Home): só visual, nada é conectado de verdade
 export default function Sensor() {
-  const { sensor, ir } = useApp()
+  const { sensor, ir, nivel: nivelId, setNivel: setNivelId } = useApp()
   const [etapa, setEtapa] = useState(sensor ? 4 : 0)
-  const [nivelId, setNivelId] = useState(() => ler('nivel', 'simples'))
   const nivel = info.niveis.find((n) => n.id === nivelId) ?? info.niveis[0]
-  useEffect(() => {
-    salvar('nivel', nivelId)
-  }, [nivelId])
 
   return (
     <Tela titulo="Conectar sensor" subtitulo="Simulação: nenhum aparelho real é conectado" voltar="mais">

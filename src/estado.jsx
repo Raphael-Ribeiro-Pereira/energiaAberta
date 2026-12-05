@@ -39,6 +39,9 @@ export function Provedor({ children }) {
   const [modo, setModo] = useState(() => ler('modo', null)) // null = ainda não escolheu (mostra as boas-vindas)
   const [textoGrande, setTextoGrande] = useState(() => ler('textoGrande', false))
   const [sensor, setSensor] = useState(() => ler('sensor', false))
+  // Nível de instalação do sensor: simples (1), medio (2), completo (3)
+  const [nivel, setNivelSalvo] = useState(() => ler('nivel', 'simples'))
+  const setNivel = (n) => { salvar('nivel', n); setNivelSalvo(n) }
   const [interesses, setInteresses] = useState(() => ler('interesses', []))
   // Conta do protótipo: só nome e e-mail, salvos neste aparelho. A senha nunca é guardada.
   const [usuario, setUsuario] = useState(() => ler('usuario', null))
@@ -175,6 +178,8 @@ export function Provedor({ children }) {
     setTextoGrande,
     sensor,
     setSensor,
+    nivel,
+    setNivel,
     interesses,
     setInteresses,
     casa,
