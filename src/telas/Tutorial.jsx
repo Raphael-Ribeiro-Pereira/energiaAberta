@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, House, LayoutGrid, Smartphone, ReceiptText } from 'lucide-react'
+import { ChevronLeft, ChevronRight, House, LayoutGrid, Radar, Smartphone, ReceiptText } from 'lucide-react'
 import { useApp } from '../estado.jsx'
 import Faisca from '../components/Faisca.jsx'
 
 // Tutorial para quem acabou de criar a conta: um passo por área do app.
 // Cada passo leva a pessoa para a tela que está sendo explicada (o tutorial fica por cima).
 const PASSOS = [
-  { tela: 'inicio', Icone: House, titulo: 'Seu painel de energia', texto: 'No Início você vê quanto a conta do mês deve dar, o que está ligado e a dica da semana.' },
-  { tela: 'relatorio', Icone: LayoutGrid, titulo: 'Seu consumo', texto: 'Gráficos de como a casa gasta e, lá dentro, o relatório do mês fechado.' },
-  { tela: 'conta', Icone: ReceiptText, titulo: 'Para onde vai o seu dinheiro', texto: 'A conta dividida em fatias e, no mapa, o caminho da energia até a sua casa.' },
+  { tela: 'inicio', Icone: House, titulo: 'Seu painel de energia', texto: 'Quanto a conta do mês deve dar. Toque no valor para abrir a conta. No alto você troca entre Simplificada e Expandida.' },
+  { tela: 'relatorio', Icone: LayoutGrid, titulo: 'Seu relatório', texto: 'Quanto a conta e o preço do kWh subiram no ano, e como foi o mês passado.' },
+  { tela: 'conta', Icone: ReceiptText, titulo: 'Sua conta', texto: 'Para onde vai cada real e qual empresa sairia mais barata para o seu jeito de usar energia.' },
   { tela: 'casa-demo', Icone: Smartphone, titulo: 'Controle a casa de demonstração', texto: 'Conecte um celular pelo QR, ligue os aparelhos e feche o mês para ver o relatório.' },
+  { tela: 'inicio', Icone: Radar, titulo: 'Você está no nível 0', texto: 'Por enquanto o app só sabe o que vem na conta da distribuidora. Cada sensor instalado libera mais coisas: gasto por cômodo, por tomada, proteção e energia solar.' },
 ]
 
 export default function Tutorial() {
@@ -21,7 +22,7 @@ export default function Tutorial() {
     return () => { elemento.close(); if (anterior?.isConnected) anterior.focus() }
   }, [])
 
-  const { usuario, setTutorial, ir, dados } = useApp()
+  const { usuario, setTutorial, ir } = useApp()
   const [passo, setPasso] = useState(0)
   const atual = PASSOS[passo]
   const ultimo = passo === PASSOS.length - 1
@@ -31,9 +32,9 @@ export default function Tutorial() {
     ir(PASSOS[n].tela, true)
   }
 
-  function terminar() {
+  function terminar(destino = 'inicio') {
     setTutorial(false)
-    ir('inicio', true)
+    ir(destino, true)
   }
 
   return (
@@ -43,7 +44,7 @@ export default function Tutorial() {
           <p className="text-sm font-black tracking-wide text-marca uppercase">
             {passo === 0 ? `Oi, ${usuario.nome.split(' ')[0]}!` : `Passo ${passo + 1} de ${PASSOS.length}`}
           </p>
-          <button onClick={terminar} className="min-h-11 rounded-full px-3 text-sm font-extrabold text-suave">
+          <button onClick={() => terminar()} className="min-h-11 rounded-full px-3 text-sm font-extrabold text-suave">
             Pular
           </button>
         </div>
@@ -54,14 +55,14 @@ export default function Tutorial() {
           <h2 className="text-2xl leading-tight font-black">{atual.titulo}</h2>
         </div>
         <div className="mt-3 flex items-start gap-3">
-          <p className="flex-1 text-lg font-semibold text-suave">{dados.casa && passo === 0 ? 'O Início mostra a fatura e as estimativas da última casa que você aplicou ao painel.' : atual.texto}</p>
+          <p className="flex-1 text-lg font-semibold text-suave">{atual.texto}</p>
           {passo === 0 && <Faisca tamanho={44} />}
         </div>
 
         <div className="mt-5 flex items-center gap-3">
           <div className="flex flex-1 gap-1.5" aria-hidden="true">
             {PASSOS.map((p, i) => (
-              <span key={p.tela} className={`h-2 rounded-full transition-all ${i === passo ? 'w-6 bg-marca' : 'w-2 bg-borda'}`} />
+              <span key={p.titulo} className={`h-2 rounded-full transition-all ${i === passo ? 'w-6 bg-marca' : 'w-2 bg-borda'}`} />
             ))}
           </div>
           {passo > 0 && (
@@ -69,10 +70,9 @@ export default function Tutorial() {
               <ChevronLeft aria-hidden="true" />
             </button>
           )}
-          <button onClick={() => (ultimo ? terminar() : ir_para(passo + 1))} className="botao bg-marca px-5 text-sobre-marca">
-            {ultimo ? 'Começar' : 'Próximo'} {!ultimo && <ChevronRight size={20} aria-hidden="true" />}
-          </button>
+          {!ultimo && <button onClick={() => ir_para(passo + 1)} className="botao bg-marca px-5 text-sobre-marca">Próximo <ChevronRight size={20} aria-hidden="true" /></button>}
         </div>
+        {ultimo && <button onClick={() => terminar('sensor')} className="botao mt-4 w-full bg-marca text-lg text-sobre-marca">Vamos instalar seu primeiro sensor? <ChevronRight aria-hidden="true" /></button>}
       </div>
     </dialog>
   )

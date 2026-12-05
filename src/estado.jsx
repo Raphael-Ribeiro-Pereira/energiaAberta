@@ -126,7 +126,8 @@ export function Provedor({ children }) {
   }, [modoEscolhido, perfilLocal])
 
   // Sem conta e aparelhos completos, o app mostra a demonstração
-  const modoDados = useMemo(() => (modoEscolhido === 'casa' && casaAplicada && resultado(casaAplicada).pronta ? 'casa' : 'demo'), [modoEscolhido, casaAplicada])
+  // "Minha casa" saiu do app: sempre a casa de exemplo. shortcut: o resto do código de casa digitada ficou, apagar numa limpeza
+  const modoDados = 'demo'
   const dados = useMemo(() => (modoDados === 'casa' ? dadosDaCasa(casaAplicada) : calcular({ calor })), [modoDados, casaAplicada, calor, dia])
   const dadosSemCalor = useMemo(() => calcular(), [dia])
 
@@ -171,6 +172,7 @@ export function Provedor({ children }) {
       setConflito(false)
       setUsuario(conta)
       setTutorial(novo)
+      if (novo) setSensor(false) // conta nova começa no nível 0
       ir('inicio', true)
     },
     sair: () => { vincularPainel(''); chaveSessao('ea:casa-demo', ''); setUsuario(null); setCasa(null); setCasaAplicada(null); setModoDados('demo') },

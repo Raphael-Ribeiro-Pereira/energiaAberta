@@ -13,7 +13,7 @@ import { Comparativo, Grafico, Legenda, MapaCalor } from './Inicio.jsx'
 // Aba Relatório: o ano inteiro (conta e tarifa), este mês e o passado.
 // Expandida: também a grade de horários e, do Nível 2 em diante, o gasto por cômodo e por tomada.
 export default function Relatorio() {
-  const { ir, modo, nivel, dados: d } = useApp()
+  const { ir, modo, nivel, sensor, dados: d } = useApp()
   const expandida = modo === 'completo'
   return (
     <Tela ampla titulo="Relatório" subtitulo="O ano todo, este mês e o passado · valores fictícios">
@@ -26,11 +26,11 @@ export default function Relatorio() {
         <ChevronRight className="text-suave" aria-hidden="true" />
       </button>
       <div className="grid gap-4 lg:grid-cols-2 [&>*]:h-full">
-        {nivel === 'solar' && <Solar />}
+        {sensor && nivel === 'solar' && <Solar />}
         {d.ano ? <><ContaDoAno /><TarifaDoAno /></> : <p className="cartao">Os gráficos do ano aparecem com a casa de exemplo.</p>}
         {expandida && <><MapaCalor /><Comparativo /></>}
-        {expandida && (nivel === 'simples'
-          ? <p className="cartao lg:col-span-2"><b>Gasto por cômodo e por tomada</b> aparece a partir do Nível 2: o Nível 1 só mede a entrada da casa.</p>
+        {expandida && (!sensor || nivel === 'simples'
+          ? <p className="cartao lg:col-span-2"><b>Gasto por cômodo e por tomada</b> aparece a partir do Nível 2: o Nível 1 só mede a entrada da casa e o Nível 0 só tem a conta.</p>
           : <>
             <Barras titulo="Por cômodo" cor="bg-ciano" itens={[...d.porComodo].sort((a, b) => b.reais - a.reais).map((c) => ({ nome: c.nome, custo: c.reais }))} />
             <Barras titulo="Por tomada" texto="Cada aparelho ligado na sua tomada, neste mês" cor="bg-marca" itens={d.porAparelho.map((a) => ({ nome: a.nome, extra: d.porComodo.find((c) => c.id === a.comodo)?.nome ?? 'Casa toda', custo: a.reais }))} />
@@ -128,7 +128,7 @@ function Barras({ titulo, texto, itens, cor }) {
 // Relatório do mês: total, quem mais pesou, cômodos e dicas.
 // Com o controle remoto ligado, mostra o mês que o celular fechou; sem ele, a casa de exemplo.
 export function RelatorioMes() {
-  const { dados: d, chavePainel, modo, nivel } = useApp()
+  const { dados: d, chavePainel, modo, nivel, sensor } = useApp()
   const expandida = modo === 'completo'
   const { estado } = usePainelRemoto(chavePainel)
 
@@ -199,7 +199,7 @@ export function RelatorioMes() {
         </div>
 
         <div className="flex flex-col gap-4">
-          {expandida && nivel !== 'simples' && <Barras titulo="Por cômodo" cor="bg-ciano" itens={r.porComodo} />}
+          {expandida && sensor && nivel !== 'simples' && <Barras titulo="Por cômodo" cor="bg-ciano" itens={r.porComodo} />}
 
           <section className="cartao flex-1">
             <h2 className="flex items-center gap-2 text-xl font-black"><Lightbulb size={22} aria-hidden="true" className="text-amarelo" /> Como economizar no próximo mês</h2>

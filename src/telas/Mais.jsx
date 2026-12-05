@@ -11,7 +11,6 @@ export default function Mais() {
   const { ir, modo, setModo, textoGrande, setTextoGrande, usuario, sair, setTutorial } = useApp()
   const atalhos = [
     { id: 'casa-demo', nome: 'Controle remoto da casa', texto: 'Conecte o celular e ligue os aparelhos', Icone: House, cor: 'var(--ciano)' },
-    { id: 'casa', nome: 'Minha casa', texto: 'Simule com os seus dados', Icone: House, cor: 'var(--laranja)' },
     { id: 'comparador', nome: 'Comparar fornecedores', texto: 'Sua conta em várias empresas', Icone: Scale, cor: 'var(--marca)' },
     { id: 'sensor', nome: 'Conectar sensor', texto: 'Como instalar', Icone: Radar, cor: 'var(--amarelo)' },
     { id: 'interesse', nome: 'Pesquisa da demonstração', texto: 'Vote nos recursos que mais interessam', Icone: Users, cor: 'var(--g6)', largo: true },

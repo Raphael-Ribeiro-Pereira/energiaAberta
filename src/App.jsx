@@ -13,7 +13,6 @@ import Mais from './telas/Mais.jsx'
 import Caminho from './telas/Caminho.jsx'
 import Comparador from './telas/Comparador.jsx'
 import Empresas from './telas/Empresas.jsx'
-import MinhaCasa from './telas/MinhaCasa.jsx'
 import Sensor from './telas/Sensor.jsx'
 import CasaDemo from './telas/CasaDemo.jsx'
 import ConectarControle from './telas/ConectarControle.jsx'
@@ -30,7 +29,6 @@ const telas = {
   caminho: Caminho,
   comparador: Comparador,
   empresas: Empresas,
-  casa: MinhaCasa,
   sensor: Sensor,
   interesse: Interesse,
   'casa-demo': ConectarControle,
@@ -47,7 +45,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [tela])
 
-  // Ordem da primeira vez: entrar/cadastrar → tutorial → escolher Simples ou Completo
+  // Ordem da primeira vez: entrar/cadastrar → escolher Simplificada ou Expandida → tutorial (nível 0)
   const convite = new URLSearchParams(location.search).get('controle')
   if (convite) return <CasaDemo convite={convite} />
   if (!usuario) return <Entrar />
@@ -60,7 +58,7 @@ export default function App() {
       </div>
       <Navegacao />
       <ModoDemo />
-      {tutorial ? <Tutorial /> : modo === null && <BoasVindas />}
+      {modo === null ? <BoasVindas /> : tutorial && <Tutorial />}
     </>
   )
 }

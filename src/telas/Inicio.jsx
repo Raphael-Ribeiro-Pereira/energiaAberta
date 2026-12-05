@@ -23,7 +23,7 @@ const saudacao = (hora) => (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'B
 
 // Tela inicial (painel). Tem dois jeitos: Simples (o essencial) e Completo (gráficos e análises).
 export default function Inicio() {
-  const { dados: d, modo, setModo, nivel, setNivel, setSensor, calor, inicioAoVivo, chavePainel, vincularPainel, rascunhoAlterado, aplicadaSalva, ir } = useApp()
+  const { dados: d, modo, setModo, nivel, setNivel, sensor, setSensor, calor, inicioAoVivo, chavePainel, vincularPainel, rascunhoAlterado, aplicadaSalva, ir } = useApp()
   const { estado, erro } = usePainelRemoto(chavePainel)
   const consumo = estado && consumoDaSessao(estado)
   const [abertoId, setAbertoId] = useState(null)
@@ -51,7 +51,7 @@ export default function Inicio() {
           ]}
         />
         {/* para a apresentação: troca o nível de instalação na hora */}
-        <Segmentos rotulo="Nível de instalação" valor={nivel} aoMudar={(n) => { setNivel(n); setSensor(true) }} opcoes={[{ id: 'simples', nome: 'Nível 1' }, { id: 'medio', nome: 'Nível 2' }, { id: 'completo', nome: 'Nível 3' }, { id: 'solar', nome: 'Nível 4' }]} />
+        <Segmentos rotulo="Nível de instalação" valor={sensor ? nivel : 'nenhum'} aoMudar={(n) => { if (n !== 'nenhum') setNivel(n); setSensor(n !== 'nenhum') }} opcoes={[{ id: 'nenhum', nome: 'Nível 0' }, { id: 'simples', nome: 'Nível 1' }, { id: 'medio', nome: 'Nível 2' }, { id: 'completo', nome: 'Nível 3' }, { id: 'solar', nome: 'Nível 4' }]} />
       </div>
       {!inicioAoVivo && d.casa && !aplicadaSalva && <p role="alert" className="mb-3">Esta fatura está na memória da aba. Acesse Minha casa para exportar seus dados.</p>}
       {!inicioAoVivo && d.casa && rascunhoAlterado && <p className="mb-3">Você está vendo a última fatura aplicada. <a className="font-bold text-marca underline" href="#/casa/resultado">Revisar mudanças do rascunho</a></p>}
@@ -568,7 +568,6 @@ function Atalhos() {
     <div className="grid gap-3 sm:grid-cols-2">
       <Atalho Desenho={House} titulo={inicioAoVivo ? 'Controle da casa' : 'Conectar controle da casa'} texto={inicioAoVivo ? 'Novo QR ou outro celular' : 'Ligue os aparelhos pelo celular'} aoTocar={() => ir('casa-demo')} />
       <Atalho Desenho={Radar} titulo={sensor ? 'Sensor conectado' : 'Como conectar o sensor?'} texto={sensor ? 'Simulação ativa' : 'Materiais e passo a passo'} aoTocar={() => ir('sensor')} />
-      <Atalho Desenho={House} titulo={modoDados === 'casa' ? 'Editar minha casa' : 'Usar os dados da minha casa'} texto="Digite sua conta e seus aparelhos" aoTocar={() => ir('casa')} />
       <Atalho Desenho={Scale} titulo="Escolher seu fornecedor" texto="Compare preços e condições simulados" aoTocar={() => ir('comparador')} />
       {inicioAoVivo && <button className="botao bg-fundo-2 sm:col-span-2" onClick={() => vincularPainel('')}>Voltar à fatura anterior</button>}
     </div>
