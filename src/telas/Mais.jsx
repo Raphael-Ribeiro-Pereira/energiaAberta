@@ -48,15 +48,15 @@ export default function Mais() {
         <h2 className="text-xl font-black">Do seu jeito</h2>
         <div>
           <p className="font-extrabold">Jeito de ver o painel</p>
-          <p className="mb-2 text-sm font-semibold text-suave">Simples mostra o essencial. Completo mostra gráficos e análises.</p>
+          <p className="mb-2 text-sm font-semibold text-suave">Simplificada mostra só o essencial. Expandida mostra relatório completo e gráficos.</p>
           <Segmentos
             cheio
             rotulo="Jeito de ver o painel"
             valor={modo}
             aoMudar={setModo}
             opcoes={[
-              { id: 'simples', nome: 'Simples', Icone: Sparkles },
-              { id: 'completo', nome: 'Completo', Icone: ChartColumn },
+              { id: 'simples', nome: 'Simplificada', Icone: Sparkles },
+              { id: 'completo', nome: 'Expandida', Icone: ChartColumn },
             ]}
           />
         </div>

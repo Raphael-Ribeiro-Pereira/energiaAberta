@@ -10,7 +10,7 @@ import { Comparativo, DicaDaSemana, MapaCalor } from './Inicio.jsx'
 
 // Aba Relatório: como a casa gasta (gráficos) e a entrada para o relatório do mês fechado
 export default function Relatorio() {
-  const { ir } = useApp()
+  const { ir, modo } = useApp()
   return (
     <Tela ampla titulo="Seu consumo" subtitulo="Casa de exemplo · valores fictícios">
       <button onClick={() => ir('relatorio-mes')} className="cartao mb-4 flex w-full items-center gap-3 text-left">
@@ -22,8 +22,7 @@ export default function Relatorio() {
         <ChevronRight className="text-suave" aria-hidden="true" />
       </button>
       <div className="grid gap-4 lg:grid-cols-2 [&>*]:h-full">
-        <Comparativo />
-        <MapaCalor />
+        {modo === 'completo' && <><Comparativo /><MapaCalor /></>}
         <DicaDaSemana />
       </div>
     </Tela>
@@ -33,7 +32,8 @@ export default function Relatorio() {
 // Relatório do mês: total, quem mais pesou, cômodos e dicas.
 // Com o controle remoto ligado, mostra o mês que o celular fechou; sem ele, a casa de exemplo.
 export function RelatorioMes() {
-  const { dados: d, chavePainel } = useApp()
+  const { dados: d, chavePainel, modo } = useApp()
+  const expandida = modo === 'completo'
   const { estado } = usePainelRemoto(chavePainel)
 
   let r, titulo, aoVivo = Boolean(chavePainel)
@@ -78,7 +78,7 @@ export function RelatorioMes() {
           <section className="cartao flex-1">
             <h2 className="text-xl font-black">Quem mais pesou</h2>
             <ul className="mt-3 space-y-3">
-              {r.ranking.slice(0, 8).map((a) => (
+              {r.ranking.slice(0, expandida ? 8 : 3).map((a) => (
                 <li key={a.id}>
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fundo-2"><a.Desenho size={20} aria-hidden="true" /></span>
@@ -101,7 +101,7 @@ export function RelatorioMes() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <section className="cartao">
+          {expandida && <section className="cartao">
             <h2 className="text-xl font-black">Por cômodo</h2>
             <ul className="mt-3 space-y-2.5">
               {r.porComodo.map((c) => (
@@ -113,7 +113,7 @@ export function RelatorioMes() {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
 
           <section className="cartao flex-1">
             <h2 className="flex items-center gap-2 text-xl font-black"><Lightbulb size={22} aria-hidden="true" className="text-amarelo" /> Como economizar no próximo mês</h2>

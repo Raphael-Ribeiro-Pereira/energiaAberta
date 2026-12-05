@@ -30,8 +30,8 @@ export default function BoasVindas() {
         </div>
 
         <div className="mt-4 grid w-full animate-entrar gap-3 [animation-delay:2s]">
-          <Escolha Icone={Sparkles} titulo="Simples" texto="Só o essencial: quanto vou pagar e o que mais gasta." aoTocar={() => setModo('simples')} principal />
-          <Escolha Icone={ChartColumn} titulo="Completo" texto="Gráficos, kWh e análises mais detalhadas." aoTocar={() => setModo('completo')} />
+          <Escolha Icone={Sparkles} titulo="Simplificada" texto="Quanto vou pagar, para onde vai o dinheiro e se dá pra pagar menos. Sem gráficos." aoTocar={() => setModo('simples')} principal />
+          <Escolha Icone={ChartColumn} titulo="Expandida" texto="Relatório completo do mês, gráficos e dicas. Para quem tem sensor, energia solar ou casa inteligente." aoTocar={() => setModo('completo')} />
         </div>
         <p className="mt-4 text-sm font-semibold text-suave">Dá pra trocar depois, a qualquer hora.</p>
         <p className="mt-auto pt-6 text-sm font-bold text-suave">Protótipo · Dados de demonstração · UFABC, Grupo 2</p>

@@ -46,8 +46,8 @@ export default function Inicio() {
           valor={modo}
           aoMudar={setModo}
           opcoes={[
-            { id: 'simples', nome: 'Simples' },
-            { id: 'completo', nome: 'Completo' },
+            { id: 'simples', nome: 'Simplificada' },
+            { id: 'completo', nome: 'Expandida' },
           ]}
         />
       </div>

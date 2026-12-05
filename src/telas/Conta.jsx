@@ -15,7 +15,7 @@ import ofertas from '../data/ofertas.json'
 // A conta de luz como ela é: o valor que a pessoa paga, dividido entre os lugares para onde o dinheiro vai.
 // Cada linha tem um "?" que explica em palavras simples.
 export default function Conta() {
-  const { dados: d, ir } = useApp()
+  const { dados: d, ir, modo } = useApp()
   const [termo, setTermo] = useState(null)
 
   const { total } = d.contaAnterior
@@ -41,13 +41,13 @@ export default function Conta() {
           <div className="px-5 pt-4 pb-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-black">Para onde vai o seu dinheiro</h2>
-              <Segmentos rotulo="Jeito de ver a conta" valor={visao} aoMudar={setVisao} opcoes={[{ id: 'fatias', nome: 'Fatias' }, { id: 'somando', nome: 'Somando' }, { id: 'lista', nome: 'Lista' }]} />
+              {modo === 'completo' && <Segmentos rotulo="Jeito de ver a conta" valor={visao} aoMudar={setVisao} opcoes={[{ id: 'fatias', nome: 'Fatias' }, { id: 'somando', nome: 'Somando' }, { id: 'lista', nome: 'Lista' }]} />}
             </div>
             {d.casa && <p className="text-sm font-semibold text-suave">Valores da fatura digitada.</p>}
-            <div key={visao} className="mt-4">
-              {visao === 'somando' && <Somando fatias={fatias} total={total} aoAjuda={setTermo} />}
-              {visao === 'fatias' && <Fatias fatias={fatias} total={total} aoAjuda={setTermo} />}
-              {visao === 'lista' && <Lista fatias={fatias} total={total} aoAjuda={setTermo} />}
+            <div key={modo === 'completo' ? visao : 'fatias'} className="mt-4">
+              {modo === 'completo' && visao === 'somando' && <Somando fatias={fatias} total={total} aoAjuda={setTermo} />}
+              {(modo !== 'completo' || visao === 'fatias') && <Fatias fatias={fatias} total={total} aoAjuda={setTermo} />}
+              {modo === 'completo' && visao === 'lista' && <Lista fatias={fatias} total={total} aoAjuda={setTermo} />}
             </div>
           </div>
           <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-dashed border-borda bg-fundo-2/60 px-5 py-3 text-sm">

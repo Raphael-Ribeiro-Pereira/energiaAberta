@@ -11,7 +11,7 @@ export default function ModoDemo() {
   // fecha = true: fecha o painel depois, para a plateia ver o efeito
   const botoes = [
     { nome: calor ? 'Desligar dia de calor' : 'Simular dia de calor', Icone: Sun, cor: 'var(--laranja)', acao: alternarCalor, fecha: true, ligado: calor },
-    { nome: modo === 'completo' ? 'Mudar para Simples' : 'Mudar para Completo', Icone: ChartColumn, cor: 'var(--ciano)', acao: () => setModo(modo === 'completo' ? 'simples' : 'completo') },
+    { nome: modo === 'completo' ? 'Mudar para Simplificada' : 'Mudar para Expandida', Icone: ChartColumn, cor: 'var(--ciano)', acao: () => setModo(modo === 'completo' ? 'simples' : 'completo') },
     { nome: sensor ? 'Desconectar sensor' : 'Conectar sensor', Icone: Radar, cor: 'var(--ciano)', acao: () => setSensor(!sensor), ligado: sensor },
     { nome: textoGrande ? 'Texto normal' : 'Texto maior', Icone: Type, cor: 'var(--g6)', acao: () => setTextoGrande(!textoGrande), ligado: textoGrande },
   ]
