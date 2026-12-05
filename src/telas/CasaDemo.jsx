@@ -4,17 +4,19 @@ import { chamar } from '../lib/apiCasaDemo.js'
 import { FileText, Lock } from 'lucide-react'
 import { iconeDoAparelho } from '../components/IconeAparelho.jsx'
 import Tela from '../components/Tela.jsx'
-import { comodos, consumoDaSessao } from '../lib/casaDemo.js'
+import { comodos, consumoDaSessao, USOS } from '../lib/casaDemo.js'
 
 const numero = (n, casas = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
 const dinheiro = n => 'R$ ' + numero(n)
 const avancos = [[1, '+1 hora'], [168, '+1 semana'], [720, '+1 mês']]
-function idCelular(convite) {
-  const nome = 'ea:controle:' + convite
-  let id = chaveSessao(nome)
+// Identidade do celular guardada no navegador (não só na aba): ler o QR de novo ou recarregar não bloqueia o mesmo celular
+function idCelular() {
+  const nome = 'ea:controle:celular'
+  let id
+  try { id = localStorage.getItem(nome) } catch { id = chaveSessao(nome) }
   if (!id) {
     id = Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, '0')).join('')
-    chaveSessao(nome, id)
+    try { localStorage.setItem(nome, id) } catch { chaveSessao(nome, id) }
   }
   return id
 }
@@ -25,6 +27,7 @@ export default function CasaDemo({ convite }) {
   const [estado, setEstado] = useState(null)
   const [erro, setErro] = useState('')
   const [pendente, setPendente] = useState(false)
+  const [enviando, setEnviando] = useState(() => new Set()) // aparelhos esperando o servidor: ficam travados até a resposta
   const emEnvio = useRef(0) // comandos a caminho do servidor: a consulta não pode desfazer o que a pessoa acabou de tocar
   const [aviso, setAviso] = useState('')
   useEffect(() => {
@@ -70,15 +73,18 @@ export default function CasaDemo({ convite }) {
   async function comando(acao, dados = {}) {
     const ligarDesligar = acao === 'alternar'
     if (pendente && !ligarDesligar) return
+    if (ligarDesligar && enviando.has(dados.id)) return // evita toques repetidos (corrida de comandos)
+    if (ligarDesligar) setEnviando(s => new Set(s).add(dados.id))
     // ligar/desligar muda o botão na hora e confirma com o servidor depois
     if (ligarDesligar) setEstado(atual => ({ ...atual, aparelhos: atual.aparelhos.map(a => a.id === dados.id ? { ...a, ativo: dados.ligar } : a) }))
     else setPendente(true)
     emEnvio.current++
     try {
-      const resultado = await chamar({ acao, codigo: convite, celular: celular.current, ...dados })
+      const [resultado] = await Promise.all([chamar({ acao, codigo: convite, celular: celular.current, ...dados }), ligarDesligar && new Promise(r => setTimeout(r, 600))])
       setEstado(atual => !atual || resultado.agora >= atual.agora ? resultado : atual)
       setErro('')
       if (acao === 'avancar') setAviso(`Pronto: ${avancos.find(([h]) => h === dados.horas)[1].slice(1)} de uso foi para a conta.`)
+      if (acao === 'usar') setAviso(`Pronto: ${USOS[consumo.itens.find(a => a.id === dados.id).nome][0].replace(/^./, l => l.toLowerCase())} foi para a conta.`)
       if (acao === 'simular') setAviso(dados.modo === 'falha' ? 'Pronto: um mês com a geladeira com defeito foi para a conta. Finalize o mês para ver o rombo.' : 'Pronto: um mês de uso normal de 3 pessoas foi para a conta.')
       if (acao === 'finalizar') setAviso('Mês fechado. O relatório abriu no computador e a conta deste mês começou do zero.')
     } catch (e) {
@@ -87,6 +93,7 @@ export default function CasaDemo({ convite }) {
       if (convite && [403, 410].includes(e.status)) setEstado(null)
     } finally {
       emEnvio.current--
+      if (ligarDesligar) setEnviando(s => { const n = new Set(s); n.delete(dados.id); return n })
       if (!ligarDesligar) setPendente(false)
     }
   }
@@ -101,9 +108,10 @@ export default function CasaDemo({ convite }) {
       {!estado && !erro && <p role="status">Conectando à casa…</p>}
       {estado && <>
         {/* resumo fixo no topo: o que está ligado agora e quanto já deu a conta */}
-        <header className="cartao sticky top-24 z-10 mb-4 flex items-center justify-between gap-3">
+        <header className="cartao sticky top-0 z-50 mb-4 shadow-lg flex flex-wrap items-center justify-between gap-x-3">
           <span className="leading-tight"><span className="block text-sm font-bold text-suave">Ligados agora</span><b className="text-lg">{quantidade} · {numero(watts, 0)} W</b></span>
           <span className="text-right leading-tight"><span className="block text-sm font-bold text-suave">Conta até agora</span><b className="text-2xl tabular-nums">{dinheiro(custo)}</b></span>
+          {aviso && <p role="status" className="w-full border-t border-borda pt-2 text-sm font-semibold text-amarelo">{aviso}</p>}
         </header>
 
         <div className="space-y-4">
@@ -114,15 +122,21 @@ export default function CasaDemo({ convite }) {
                 {consumo.itens.filter(a => a.comodo === i).map(a => {
                   const Icone = iconeDoAparelho(a.nome)
                   return (
-                    <button key={a.id} aria-pressed={a.ativo} disabled={a.automatico || Boolean(erro)} onClick={() => comando('alternar', { id: a.id, ligar: !a.ativo })}
-                      className={'cartao min-h-24 min-w-0 border-2 text-left transition-colors ' + (a.ativo ? 'border-amarelo bg-amarelo/10' : 'border-borda')}>
+                    <div key={a.id} className={'cartao flex min-w-0 flex-col gap-2 border-2 !p-0 transition-colors ' + (a.ativo ? 'border-amarelo bg-amarelo/10' : 'border-borda')}>
+                    <button aria-pressed={a.ativo} disabled={a.automatico || enviando.has(a.id) || Boolean(erro)} aria-busy={enviando.has(a.id)} onClick={() => comando('alternar', { id: a.id, ligar: !a.ativo })}
+                      aria-label={`${a.nome}, ${comodos[a.comodo].nome}: ${a.automatico ? 'sempre ligado' : a.ativo ? 'ligado' : 'desligado'}`}
+                      className="min-w-0 flex-1 p-4 pb-0 text-left">
                       <span className="flex items-center justify-between gap-1">
                         <Icone size={24} aria-hidden="true" className={a.ativo ? 'text-amarelo' : 'text-suave'} />
-                        {a.automatico ? <Lock size={16} aria-hidden="true" className="text-suave" /> : <span aria-hidden="true" className={'inline-flex w-10 rounded-full p-0.5 ' + (a.ativo ? 'justify-end bg-amarelo' : 'justify-start bg-fundo-2')}><span className={'size-4 rounded-full ' + (a.ativo ? 'bg-white' : 'bg-suave')} /></span>}
+                        {a.automatico ? <Lock size={16} aria-hidden="true" className="text-suave" /> : <span aria-hidden="true" className="chave-demo" data-ligada={a.ativo || undefined} data-esperando={enviando.has(a.id) || undefined}><span /></span>}
                       </span>
                       <strong className="mt-2 block leading-tight">{a.nome}</strong>
-                      <span className="text-sm font-semibold text-suave">{a.automatico ? 'Sempre ligado' : a.ativo ? 'Ligado' : 'Desligado'} · {a.watts} W</span>
+                      {a.automatico && <span className="text-sm font-semibold text-suave">Sempre ligado</span>}
                     </button>
+                    {USOS[a.nome]
+                      ? <button className="mx-2 mb-2 min-h-10 rounded-xl bg-fundo-2 px-2 text-sm font-bold text-marca disabled:opacity-50" disabled={pendente || Boolean(erro)} onClick={() => comando('usar', { id: a.id })}>{USOS[a.nome][0]}</button>
+                      : <span className="pb-2" />}
+                    </div>
                   )
                 })}
               </div>
@@ -141,7 +155,6 @@ export default function CasaDemo({ convite }) {
             <button className="botao min-h-12 bg-fundo-2 text-marca" disabled={pendente || Boolean(erro)} onClick={() => comando('simular', { modo: 'normal' })}>Uso normal (3 pessoas)</button>
             <button className="botao min-h-12 border-2 border-laranja bg-laranja/10" disabled={pendente || Boolean(erro)} onClick={() => comando('simular', { modo: 'falha' })}>Geladeira com defeito</button>
           </div>
-          {aviso && <p role="status" className="mt-2 text-sm font-semibold">{aviso}</p>}
           <button className="botao mt-3 min-h-12 w-full border-2 border-marca text-marca" disabled={!kwh || pendente || Boolean(erro)} onClick={() => comando('finalizar')}>
             <FileText size={20} aria-hidden="true" /> Finalizar o mês
           </button>

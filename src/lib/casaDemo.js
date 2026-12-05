@@ -17,6 +17,11 @@ export const aparelhos = comodos.flatMap(({ aparelhos }, comodo) =>
     automatico: SEMPRE_LIGADOS.includes(nome),
   })),
 )
+// Uso rápido no celular: um toque usa o aparelho por esse tempo (e o tempo passa para a casa toda)
+export const USOS = {
+  'Chuveiro elétrico': ['Banho de 20 min', 20], Cooktop: ['Cozinhar 30 min', 30], 'Micro-ondas': ['Esquentar 5 min', 5],
+  'Forno elétrico': ['Assar 40 min', 40], TV: ['2 h de TV', 120],
+}
 export const tarifa = 1
 export function consumoDaSessao(estado) {
   const porId = new Map(estado.aparelhos.map(item => [item.id, item]))

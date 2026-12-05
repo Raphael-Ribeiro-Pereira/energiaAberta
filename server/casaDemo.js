@@ -1,4 +1,4 @@
-import { aparelhos } from '../src/lib/casaDemo.js'
+import { aparelhos, USOS } from '../src/lib/casaDemo.js'
 
 // API do controle remoto da casa de demonstração.
 // A mesma regra roda no Vite (computador, memória) e no Vercel (api/casa-demo.js, banco Redis).
@@ -87,6 +87,15 @@ export async function tratar(pedido, banco, agora = Date.now()) {
     for (const item of ativos) item.minutos += horas * 60
     casa.avanco = (casa.avanco ?? 0) + horas * 60
     casa.ultimaAcao = { tipo: 'avanco', horas, origem }
+  } else if (acao === 'usar') {
+    // ex.: banho de 20 min: o chuveiro conta 20 min e o que já está ligado também (o tempo passa)
+    const aparelho = aparelhos.find(a => a.id === id)
+    const uso = aparelho && USOS[aparelho.nome]
+    if (!uso) return erro(400, 'Uso inválido.')
+    const [, minutos] = uso
+    for (const [chaveItem, item] of Object.entries(casa.controles)) if (item.inicio !== null || chaveItem === id) item.minutos += minutos
+    casa.avanco = (casa.avanco ?? 0) + minutos
+    casa.ultimaAcao = { tipo: 'usar', id, minutos, origem }
   } else if (acao === 'simular') {
     // Um mês de uso normal de 3 pessoas (minutos por dia de cada aparelho × 30). "falha": geladeira com defeito gasta o triplo
     if (!['normal', 'falha'].includes(modo)) return erro(400, 'Simulação inválida.')

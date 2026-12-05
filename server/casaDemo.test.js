@@ -78,6 +78,17 @@ test('simular um mês normal e com a geladeira com defeito', async () => {
   expect((await pedir('simular', controle, { modo: 'x' })).status).toBe(400)
 })
 
+test('banho de 20 min soma o chuveiro e o que já está ligado', async () => {
+  const controle = { codigo, celular }
+  const chuveiro = id('Chuveiro elétrico')
+  const antes = kwh(await pedir('estado', controle), id('Geladeira'))
+  const depois = await pedir('usar', controle, { id: chuveiro })
+  expect(kwh(depois, chuveiro)).toBeCloseTo(5.5 / 3)
+  expect(kwh(depois, id('Geladeira')) - antes).toBeCloseTo(0.05 / 3)
+  expect(depois.aparelhos.find(a => a.id === chuveiro).ativo).toBe(false)
+  expect((await pedir('usar', controle, { id: id('Luz LED') })).status).toBe(400)
+})
+
 test('pedido sem chave nem QR válido é recusado', async () => {
   expect((await pedir('estado', {})).status).toBe(400)
   expect((await pedir('estado', { chave: 'f'.repeat(48) })).status).toBe(410)
