@@ -85,7 +85,7 @@ export default function CasaDemo({ convite }) {
       setErro('')
       if (acao === 'avancar') setAviso(`Pronto: ${avancos.find(([h]) => h === dados.horas)[1].slice(1)} de uso foi para a conta.`)
       if (acao === 'usar') setAviso(`Pronto: ${USOS[consumo.itens.find(a => a.id === dados.id).nome][0].replace(/^./, l => l.toLowerCase())} foi para a conta.`)
-      if (acao === 'simular') setAviso(dados.modo === 'falha' ? 'Pronto: um mês com a geladeira com defeito foi para a conta. Finalize o mês para ver o rombo.' : 'Pronto: um mês de uso normal de 3 pessoas foi para a conta.')
+      if (acao === 'simular') setAviso('Pronto: um mês de uso normal de 3 pessoas foi para a conta.')
       if (acao === 'finalizar') setAviso('Mês fechado. O relatório abriu no computador e a conta deste mês começou do zero.')
     } catch (e) {
       setAviso(e.name === 'TimeoutError' || e instanceof TypeError ? 'Confira o último comando confirmado ao reconectar antes de repetir.' : '')
@@ -151,9 +151,8 @@ export default function CasaDemo({ convite }) {
             <button key={horas} className="botao min-h-12 bg-marca px-1 text-sobre-marca disabled:opacity-50" disabled={pendente || Boolean(erro)} onClick={() => comando('avancar', { horas })}>{texto}</button>)}
           </div>
           <h2 className="mt-4 font-black">Simular um mês inteiro</h2>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-2 grid gap-2">
             <button className="botao min-h-12 bg-fundo-2 text-marca" disabled={pendente || Boolean(erro)} onClick={() => comando('simular', { modo: 'normal' })}>Uso normal (3 pessoas)</button>
-            <button className="botao min-h-12 border-2 border-laranja bg-laranja/10" disabled={pendente || Boolean(erro)} onClick={() => comando('simular', { modo: 'falha' })}>Geladeira com defeito</button>
           </div>
           <button className="botao mt-3 min-h-12 w-full border-2 border-marca text-marca" disabled={!kwh || pendente || Boolean(erro)} onClick={() => comando('finalizar')}>
             <FileText size={20} aria-hidden="true" /> Finalizar o mês

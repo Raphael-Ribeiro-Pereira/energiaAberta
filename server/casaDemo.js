@@ -97,9 +97,9 @@ export async function tratar(pedido, banco, agora = Date.now()) {
     casa.avanco = (casa.avanco ?? 0) + minutos
     casa.ultimaAcao = { tipo: 'usar', id, minutos, origem }
   } else if (acao === 'simular') {
-    // Um mês de uso normal de 3 pessoas (minutos por dia de cada aparelho × 30). "falha": geladeira com defeito gasta o triplo
-    if (!['normal', 'falha'].includes(modo)) return erro(400, 'Simulação inválida.')
-    for (const a of aparelhos) casa.controles[a.id].minutos += a.minutosDia * 30 * (modo === 'falha' && a.nome === 'Geladeira' ? 3 : 1)
+    // Um mês de uso normal de 3 pessoas (minutos por dia de cada aparelho × 30)
+    if (modo !== 'normal') return erro(400, 'Simulação inválida.')
+    for (const a of aparelhos) casa.controles[a.id].minutos += a.minutosDia * 30
     casa.avanco = (casa.avanco ?? 0) + 30 * 1440
     casa.ultimaAcao = { tipo: 'simular', modo, origem }
   } else if (acao === 'finalizar') {
